@@ -18,8 +18,15 @@ const medicalEnglishData = readFileSync(new URL("../app/medical-english-data.ts"
 const verdauungLesson = readFileSync(new URL("../app/verdauung-lesson.tsx", import.meta.url), "utf8");
 const verdauungData = readFileSync(new URL("../app/verdauung-data.ts", import.meta.url), "utf8");
 
-test("digestion is a dedicated written learning area", () => {
-  assert.match(page, /\/schriftlich\/verdauung/);
+test("the 2026 catalogue replaces digestion as a standalone written area", () => {
+  assert.match(page, /\/schriftlich\/fragenkatalog/);
+  assert.doesNotMatch(page, /title: "Verdauung & Krankheitslehre"/);
+  const catalogue = readFileSync(new URL("../app/exam-preparation-2026-data.ts", import.meta.url), "utf8");
+  const rows = catalogue.split("\n").filter((line) => line.trimStart().startsWith('{"id":'));
+  const questions = rows.map((line) => JSON.parse(line.trim().replace(/,$/, "")));
+  assert.deepEqual(questions.map((item) => item.id), Array.from({ length: 279 }, (_, index) => index + 1));
+  assert.equal(new Set(questions.map((item) => item.topic)).size, 15);
+  assert.ok(questions.every((item) => item.question && item.answer && item.area && item.path && item.reference));
   assert.match(verdauungLesson, /Verdauung verstehen/);
   assert.match(verdauungData, /verdauung-q-10/);
 });

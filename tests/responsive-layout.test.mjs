@@ -7,17 +7,17 @@ const [page, css] = await Promise.all([
   readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
 ]);
 
-test("oral topic availability shows only the dynamic available count", () => {
-  assert.match(page, /source-badge topic-availability-stat/);
-  assert.match(page, /<b>\{READY_TOPIC_NUMBERS\.size\}<\/b><span>verfügbar<\/span>/);
-  assert.match(page, /aria-label=\{`\$\{READY_TOPIC_NUMBERS\.size\} verfügbar`\}/);
-  assert.doesNotMatch(page, /<small><b>\{topics\.length - READY_TOPIC_NUMBERS\.size\}/);
-  assert.match(css, /\.topic-availability-stat\{[\s\S]*?min-width:190px;[\s\S]*?white-space:normal;/);
+test("oral topic overview omits redundant availability labels", () => {
+  assert.doesNotMatch(page, /source-badge topic-availability-stat/);
+  assert.doesNotMatch(page, /Nach Verfügbarkeit filtern/);
+  assert.doesNotMatch(page, /className="availability-status"/);
 });
 
-test("the oral statistic stacks in constrained layouts instead of leaving the page grid", () => {
-  assert.match(css, /@media\(max-width:900px\)\{[\s\S]*?\.topic-library-page \.section-heading\{grid-template-columns:1fr\}/);
-  assert.match(css, /@media\(max-width:530px\)\{[\s\S]*?\.topic-availability-stat\{display:grid;width:100%;max-width:270px/);
+test("oral advanced filters collapse behind a mobile filter button", () => {
+  assert.match(page, /className=\{`oral-filter-toggle/);
+  assert.match(page, /aria-controls="oral-advanced-filters"/);
+  assert.match(css, /@media\(max-width:700px\)\{[\s\S]*?\.topic-library-page \.oral-advanced-filters\{display:none/);
+  assert.match(css, /\.topic-library-page \.oral-advanced-filters\.open\{display:grid/);
 });
 
 test("processing progress is shown separately from consolidation and metadata remains readable", () => {

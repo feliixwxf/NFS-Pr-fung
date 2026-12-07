@@ -2326,6 +2326,67 @@ html.standalone-app :is(button,[role="button"],summary){touch-action:manipulatio
 .dashboard-learning-details:hover,.dashboard-learning-details:focus-visible{border-color:#7ba89f;background:#eaf4f1;outline:none}
 .topic-library-page .availability-filters{display:none}
 
+.legal-grid.notsan-exam-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.notsan-exam-grid article > small {
+  display: block; margin-bottom: 6px; color: var(--orange); font-size: 11px; font-weight: 750;
+}
+.notsan-exam-grid article > b { display: block; font-size: 15px; }
+.notsan-exam-grid article > p { font-size: 13px; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .legal-grid.notsan-exam-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.exam-preparation-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 12px;
+  margin: 20px 0 12px;
+}
+.exam-preparation-filters label { display: grid; gap: 6px; min-width: 0; font-weight: 700; }
+.exam-preparation-filters :is(input, select) {
+  width: 100%; min-width: 0; min-height: 46px; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-size: 16px;
+}
+.exam-preparation-library .legal-section-content { margin: 0 auto; }
+.exam-preparation-library .exam-preparation-question {
+  margin: 8px 0; border: 1px solid var(--line); border-radius: 12px; background: #f7faf9;
+}
+.exam-preparation-library .exam-preparation-question > summary {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px;
+  min-height: 48px; padding: 12px 14px; border-bottom: 0; cursor: pointer;
+}
+.exam-preparation-library .exam-preparation-question > summary > small { grid-column: 1 / -1; }
+.exam-preparation-library .exam-preparation-question > summary > strong { min-width: 0; color: var(--navy); font-size: 14px; line-height: 1.5; }
+.exam-preparation-library .exam-preparation-question > summary > span {
+  display: inline-flex; gap: 5px; width: auto; height: auto; align-items: center; padding: 5px 8px; color: var(--navy); background: #e7f2ef; font-size: 11px;
+}
+.exam-preparation-library .exam-preparation-question[open] > summary > span > span { transform: rotate(180deg); }
+.exam-preparation-question > div { padding: 0 14px 14px; }
+.exam-preparation-question > div > p { margin: 0 0 8px; color: var(--ink); font-size: 14px; line-height: 1.65; }
+.exam-preparation-question a, .exam-preparation-sources a { color: #22645e; }
+.exam-preparation-sources { margin-top: 20px; }
+.exam-preparation-chapter-link {
+  display: inline-flex; align-items: center; min-height: 44px; margin: 18px 0;
+  padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px;
+  background: #f0f7f5; color: #22645e; font-weight: 750;
+}
+@media (max-width: 600px) {
+  .exam-preparation-filters { grid-template-columns: minmax(0, 1fr); }
+}
+.oral-filter-toggle{display:none;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 14px;border:1px solid #ccd9d6;border-radius:11px;background:#fff;color:#31585d;font:inherit;font-size:12px;font-weight:850;cursor:pointer}
+.oral-filter-toggle span{font-size:15px;transition:transform .18s ease}
+.oral-filter-toggle[aria-expanded="true"] span{transform:rotate(180deg)}
+.oral-filter-toggle.active{border-color:#d58b70;background:#fff3ed;color:#914a34}
+
+@media(max-width:700px){
+  .topic-library-page .library-tools{gap:10px;margin-bottom:24px}
+  .topic-library-page .oral-filter-toggle{display:flex;width:100%}
+  .topic-library-page .oral-advanced-filters{display:none;padding:12px;border:1px solid #d9e3e0;border-radius:13px;background:#f7faf9}
+  .topic-library-page .oral-advanced-filters.open{display:grid;grid-template-columns:1fr;align-items:stretch}
+  .topic-library-page .oral-advanced-filters label{width:100%;min-width:0}
+  .topic-library-page .oral-advanced-filters :is(select,button){width:100%;font-size:16px}
+}
+
 @media(max-width:700px){
   .topbar .header-clock{
     left:50vw;

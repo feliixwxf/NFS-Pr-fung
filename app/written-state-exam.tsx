@@ -17,7 +17,7 @@ import { herzrhythmusstoerungenQuestions } from "./herzrhythmusstoerungen-data";
 import { bronchoQuestions } from "./bronchoobstruktion-data";
 import { krampfanfallQuestions } from "./krampfanfall-data";
 import { pharmakologieQuestions } from "./pharmakologie-data";
-import { verdauungQuestions } from "./verdauung-data";
+import { akutesAbdomenQuestions } from "./akutes-abdomen-data";
 import { notifyPersonalFeatureChanged, recordLastLearningLocation } from "./lib/personalFeatureSync";
 
 type ExamOption = { text: string; correct?: boolean };
@@ -66,7 +66,7 @@ const EXAMS: ExamDefinition[] = [
     title: "Diagnostik und Therapie",
     subtitle: "Befunde einordnen, bei Therapie mitwirken und lebensrettende Maßnahmen sicher priorisieren.",
     topics: ["Diagnostik", "Pharmakologie", "Reanimation", "EKG", "Atmung", "Neurologie"],
-    banks: [diagnostikQuestions, pharmakologieQuestions, verdauungQuestions, myokardinfarktQuestions, herzrhythmusstoerungenQuestions, bronchoQuestions, krampfanfallQuestions, anaphylaxieQuestions],
+    banks: [diagnostikQuestions, pharmakologieQuestions, akutesAbdomenQuestions, myokardinfarktQuestions, herzrhythmusstoerungenQuestions, bronchoQuestions, krampfanfallQuestions, anaphylaxieQuestions],
   },
   {
     id: "tag-3",
