@@ -1,0 +1,10 @@
+.learning-plan-due-overview .learning-plan-round-button {
+  min-height: 44px;
+  max-width: 100%;
+  margin-bottom: 14px;
+  white-space: normal;
+}
+
+@media (max-width: 650px) {
+  .learning-plan-due-overview .learning-plan-round-button { width: 100%; }
+}

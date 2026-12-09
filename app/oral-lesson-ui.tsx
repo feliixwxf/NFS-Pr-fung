@@ -7,8 +7,16 @@ export function ChapterHeading({ number, title, kicker }: { number: string; titl
   return <header className="chapter-heading"><span>{number}</span><div><small>{kicker}</small><h2>{title}</h2></div></header>;
 }
 
+const OPEN_FIGURE_KEY = "notsan-open-lesson-figure-v1";
+
+function isSavedFigure(src: string) {
+  if (typeof window === "undefined") return false;
+  try { return sessionStorage.getItem(OPEN_FIGURE_KEY) === JSON.stringify([window.location.pathname, src]); }
+  catch { return false; }
+}
+
 export function ExpandableImage({ src, alt }: { src: string; alt: string }) {
-  const [fullscreen, setFullscreen] = useState(false);
+  const [fullscreen, setFullscreen] = useState(() => isSavedFigure(src));
   const [zoomed, setZoomed] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -16,6 +24,7 @@ export function ExpandableImage({ src, alt }: { src: string; alt: string }) {
   const closeRef = useRef<HTMLButtonElement>(null);
 
   const closeFullscreen = () => {
+    try { if (isSavedFigure(src)) sessionStorage.removeItem(OPEN_FIGURE_KEY); } catch { /* Optional storage. */ }
     setFullscreen(false);
     setZoomed(false);
   };
@@ -27,6 +36,7 @@ export function ExpandableImage({ src, alt }: { src: string; alt: string }) {
     const previous = { overflow: document.body.style.overflow, position: document.body.style.position, top: document.body.style.top, width: document.body.style.width };
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        try { if (isSavedFigure(src)) sessionStorage.removeItem(OPEN_FIGURE_KEY); } catch { /* Optional storage. */ }
         setFullscreen(false);
         setZoomed(false);
       }
@@ -50,10 +60,14 @@ export function ExpandableImage({ src, alt }: { src: string; alt: string }) {
       window.scrollTo(0, scrollY);
       trigger?.focus({ preventScroll: true });
     };
-  }, [fullscreen]);
+  }, [fullscreen, src]);
 
   return <>
-    <button ref={triggerRef} className="image-open-button" type="button" onClick={() => { setLoadError(false); setFullscreen(true); }} aria-label={`${alt} im Vollbild öffnen`}>
+    <button ref={triggerRef} className="image-open-button" type="button" onClick={() => {
+      try { sessionStorage.setItem(OPEN_FIGURE_KEY, JSON.stringify([window.location.pathname, src])); } catch { /* Optional storage. */ }
+      setLoadError(false);
+      setFullscreen(true);
+    }} aria-label={`${alt} im Vollbild öffnen`}>
       <img src={src} alt={alt} />
       <span>⤢ Vollbild</span>
     </button>

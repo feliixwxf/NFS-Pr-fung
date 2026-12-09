@@ -47,7 +47,7 @@ export default function ExamPreparation2026({ onBack, initialArea }: { onBack: (
     <button className="back-button" type="button" onClick={onBack}>← Schriftlich</button>
     <div className="section-heading">
       <div><span className="eyebrow">Schriftlich · Fragenkatalog 2026</span><h1>Prüfungsfragen mit Lösungen</h1>
-      <p>279 offene Aufgaben aus SP 01–08. Beantworte zuerst die Frage und klappe dann die Musterlösung auf.</p></div>
+      <p>{preparationQuestions.length} offene Aufgaben aus SP 01–08 und den Kommunikationslernzielen zu Themenbereich 3. Beantworte zuerst die Frage und klappe dann die Musterlösung auf.</p></div>
     </div>
     <div className="exam-preparation-filters">
       <label>Fragen durchsuchen<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Thema, Stichwort oder Nummer" /></label>

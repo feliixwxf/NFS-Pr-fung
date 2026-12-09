@@ -1,0 +1,48 @@
+export const medicalEnglishCases = [
+  {
+    number: "01",
+    title: "Respiratory distress after exertion",
+    text: [
+      "The control centre dispatches an ambulance for a 47-year-old man with severe breathing difficulties. The crew arrives six minutes later with an emergency backpack, an ECG monitor and portable oxygen.",
+      "The man is sitting on the floor, supporting himself with his arms. He is breathing rapidly, is visibly cyanotic and is too breathless to answer questions. His wife says he has allergic asthma. He had been carrying furniture and used his inhaler when the symptoms began.",
+      "The crew measures an oxygen saturation of 64%, a pulse of 112/min and a blood pressure of 160/90 mmHg. The ECG shows sinus tachycardia at 115/min. No other abnormal findings are described. The crew helps him onto the stretcher and raises its backrest.",
+    ],
+    translation: "Die Leitstelle alarmiert einen RTW zu einem 47-jährigen Mann mit schwerer Atemnot. Das Team trifft nach sechs Minuten mit Notfallrucksack, EKG und mobilem Sauerstoff ein. Der Mann sitzt auf dem Boden und stützt sich mit den Armen ab. Er atmet schnell, ist sichtbar zyanotisch und kann vor lauter Atemnot keine Fragen beantworten. Seine Frau berichtet von allergischem Asthma. Die Beschwerden begannen beim Möbeltragen; er benutzte daraufhin seinen Inhalator. Das Team misst eine SpO₂ von 64 %, einen Puls von 112/min und einen Blutdruck von 160/90 mmHg. Das EKG zeigt eine Sinustachykardie mit 115/min. Weitere auffällige Befunde sind nicht näher beschrieben. Der Patient wird auf die Trage übernommen und der Oberkörper aufgerichtet.",
+    dispatch: "Schwere Atemnot bei einem 47-jährigen Mann.",
+    actions: "Notfallrucksack, EKG und mobilen Sauerstoff mitnehmen; über die Ehefrau Informationen erheben, SpO₂, Puls, EKG und Blutdruck erfassen und den Oberkörper auf der Trage hochlagern. Eine Sauerstoffgabe wird im Fall nicht ausdrücklich beschrieben.",
+    findings: "Tachypnoe, deutliche Zyanose, wegen der Atemnot nicht sprechfähig, schwere Entsättigung und Sinustachykardie. Verdacht auf einen schweren Asthmaanfall.",
+    abcde: [
+      ["A · Atemweg", "Kein konkreter Hinweis auf eine obere Atemwegsverlegung dokumentiert. Fehlende Sprechfähigkeit allein beweist keine Verlegung."],
+      ["B · Atmung", "Tachypnoe, Zyanose, SpO₂ 64 %. Sprechen aufgrund der Dyspnoe nicht möglich."],
+      ["C · Kreislauf", "Puls 112/min, im EKG Sinustachykardie 115/min, Blutdruck 160/90 mmHg."],
+      ["D · Neurologie", "Sitzt und stützt sich selbst ab; neurologischer Status nicht gesondert dokumentiert."],
+      ["E · Umgebung / Untersuchung", "Beginn beim Möbeltragen; allergisches Asthma bekannt, Inhalator bereits benutzt."],
+    ],
+    vocabulary: [["respiratory distress", "schwere Atemnot"], ["to support oneself", "sich abstützen"], ["inhaler", "Inhalator"], ["stretcher / backrest", "Trage / Rückenlehne"], ["ECG", "EKG; im Materialkontext auch EKG-Gerät"]],
+    caveat: "„Keine weiteren Auffälligkeiten“ ist keine Entwarnung. Zyanose, fehlende Sprechfähigkeit und sehr niedrige SpO₂ sind Warnzeichen. Messsignal überprüfen, ohne die Versorgung zu verzögern; Maßnahmen nach Thüringer VFA „Bronchoobstruktion Erwachsener“.",
+    source: ["GINA · Akute Asthmaexazerbation", "https://ginasthma.org/wp-content/uploads/2026/07/GINA-Summary-Guide-2026-WEB-WMS.pdf#page=36"],
+  },
+  {
+    number: "03",
+    title: "An unresponsive patient at a lake",
+    text: [
+      "On a cold November day, an ambulance is called after a woman falls into a lake. The police are already at the scene. The crew brings an emergency backpack, an ECG monitor, oxygen, a stretcher and a spine board.",
+      "The woman is about 35 years old and lies at the water's edge. Bystanders have placed her in the recovery position. She does not respond when spoken to. The crew checks her consciousness, breathing and circulation before moving her into the ambulance.",
+      "She does not respond to painful stimuli. Her body temperature is 34 °C. Her breathing is slow and shallow, and her breath smells of alcohol. A pulse oximetry reading cannot be obtained. Her blood glucose is 3.5 mmol/L. After exposing her for examination, the crew finds no visible injuries. Her pupils are equal and reactive. Preventing further heat loss is a priority.",
+    ],
+    translation: "An einem kalten Novembertag wird ein RTW alarmiert, nachdem eine Frau in einen See gefallen ist. Die Polizei ist bereits vor Ort. Das Team nimmt Notfallrucksack, EKG, Sauerstoff, Trage und Spineboard mit. Die etwa 35-jährige Frau liegt am Ufer. Passanten haben sie in die stabile Seitenlage gebracht. Auf Ansprache reagiert sie nicht. Das Team prüft Bewusstsein, Atmung und Kreislauf und bringt sie in den RTW. Sie reagiert nicht auf Schmerzreize. Die gemessene Temperatur beträgt 34 °C. Sie atmet langsam und flach; die Atemluft riecht nach Alkohol. Die Pulsoxymetrie liefert keinen Messwert. Der Blutzucker liegt bei 3,5 mmol/l. Nach dem Entkleiden sind keine äußeren Verletzungen sichtbar. Die Pupillen sind seitengleich und lichtreagibel. Weiterer Wärmeverlust soll verhindert werden.",
+    dispatch: "Frau in einen See gefallen; bei Eintreffen bewusstlos am Ufer.",
+    actions: "Bewusstsein, Atmung und Kreislauf prüfen, in den RTW bringen, Temperatur und Blutzucker messen, SpO₂-Messung versuchen, auf Verletzungen untersuchen und Wärme erhalten. Die Seitenlage war eine Maßnahme der Passanten; eine Anwendung des mitgeführten Spineboards ist nicht belegt.",
+    findings: "Keine Reaktion auf Ansprache oder Schmerzreiz; Temperatur 34 °C, langsame flache Atmung, Alkoholgeruch, kein SpO₂-Messwert, BZ 3,5 mmol/l, seitengleiche lichtreagible Pupillen und keine äußerlich sichtbaren Verletzungen. Hypothermie mit möglicher Alkoholintoxikation als Arbeitsdiagnose.",
+    abcde: [
+      ["A · Atemweg", "Genauer Atemwegsbefund fehlt. Tiefe Bewusstlosigkeit gefährdet die Schutzreflexe."],
+      ["B · Atmung", "Langsam und flach, Alkoholgeruch in der Atemluft. Pulsoxymetrie ohne Messwert."],
+      ["C · Kreislauf", "Wurde geprüft; konkrete Puls- und Blutdruckwerte fehlen."],
+      ["D · Neurologie", "Bewusstlos, keine Schmerzreaktion, Pupillen seitengleich und lichtreagibel, BZ 3,5 mmol/l."],
+      ["E · Umgebung / Untersuchung", "Kaltwasserexposition, Temperatur 34 °C, keine sichtbaren Verletzungen; Wärmeverlust begrenzen."],
+    ],
+    vocabulary: [["bystanders", "Umstehende / Passanten"], ["recovery position", "stabile Seitenlage"], ["shallow breathing", "flache Atmung"], ["painful stimuli", "Schmerzreize"], ["equal and reactive pupils", "seitengleiche und lichtreagible Pupillen"]],
+    caveat: "Alkoholgeruch erklärt die Bewusstlosigkeit nicht sicher. Seitengleiche lichtreagible Pupillen und fehlende äußere Verletzungen schließen ein SHT nicht aus. Ein fehlender SpO₂-Messwert ist kein Normalbefund; Atmung und Oxygenierung klinisch beurteilen und bei Bedarf unterstützen.",
+    source: ["ERC · Ertrinkungsnotfall und Hypothermie", "https://www.erc.edu/media/wwufbysp/gl2025-06-spec-circ-e.pdf#page=36"],
+  },
+];

@@ -1,0 +1,67 @@
+.lesson-prose .obstetric-anatomy-figures {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.obstetric-anatomy-figures .collapsible-figure,
+.obstetric-anatomy-figures .source-figure {
+  margin: 0;
+}
+
+.obstetric-anatomy-figures .source-figure img {
+  height: auto;
+  object-fit: contain;
+}
+
+.obstetric-lesson .source-figure .image-open-button {
+  padding: clamp(4px, 1.4vw, 14px);
+}
+
+.lesson-prose .obstetric-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 16px 0 26px;
+}
+
+.obstetric-grid > div {
+  min-width: 0;
+  padding: clamp(16px, 2vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: #f4f8f9;
+}
+
+.obstetric-lesson :is(.obstetric-grid, .reading-columns) h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.obstetric-lesson :is(.obstetric-grid, .reading-columns, .samplers-grid, .knowledge-note, .verified-addition) p,
+.obstetric-lesson .script-list li {
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.obstetric-lesson :is(.diagnostic-boundary, .red-flags) p {
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.obstetric-lesson .obstetric-grid p { margin: 0; }
+.obstetric-lesson .obstetric-anatomy-text ul { margin: 12px 0 0; }
+.obstetric-lesson .samplers-grid p b { font-size: 14px; }
+.obstetric-lesson :is(.material-chips, .differential-grid) span { font-size: 13px; }
+.obstetric-lesson .chapter-heading h2 { overflow-wrap: break-word; }
+
+@media (max-width: 650px) {
+  .lesson-prose .obstetric-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media print {
+  .lesson-prose .obstetric-anatomy-figures { display: block; }
+  .obstetric-anatomy-figures .collapsible-figure + .collapsible-figure { margin-top: 12px; }
+}

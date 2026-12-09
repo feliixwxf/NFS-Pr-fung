@@ -1,4 +1,6 @@
-// Fragen aus dem thematisch sortierten Schulskript SP 01–08, mit redaktionellen Musterlösungen.
+import { communicationExamQuestions } from "./communication-exam-questions";
+
+// Fragen aus SP 01–08 und den schulischen Lernzielen zu Themenbereich 3.
 export const preparationTopics = [
   "Anatomie und medizinische Grundlagen",
   "Untersuchung, Monitoring und Basismaßnahmen",
@@ -14,10 +16,11 @@ export const preparationTopics = [
   "Infektion, Entzündung, Allergie und Hygiene",
   "Einsatzorganisation und Transport",
   "Recht, Beruf und Gesundheitssystem",
-  "Medizinprodukte, Qualität und Wissenschaft"
+  "Medizinprodukte, Qualität und Wissenschaft",
+  "Kommunikation und Interaktion"
 ];
 
-export const preparationQuestions = [
+const schoolPreparationQuestions = [
   {"id":1,"topic":1,"sub":"Zellen, Gewebe, Haut und Bewegungsapparat","question":"Beschreiben Sie den strukturellen Aufbau und die funktionellen Eigenschaften der Zellmembran.","reference":"AFB I | SP 01 · I.17 · S. 1","answer":"Phospholipid-Doppelschicht mit Proteinen, Cholesterin und Kohlenhydratketten. Sie grenzt die Zelle selektiv ab, ermöglicht Stofftransport und trägt Rezeptoren zur Signalübertragung.","area":"Anatomie","path":"/anatomie"},
   {"id":2,"topic":1,"sub":"Zellen, Gewebe, Haut und Bewegungsapparat","question":"Bestimmen Sie die Lokalisationen im menschlichen Körper, an denen Epithelzellen mit Flimmerepithel zu finden sind.","reference":"AFB I | SP 01 · I.18 · S. 1","answer":"Zum Beispiel Nasenhöhle außerhalb des Vorhofs, Trachea und größere Bronchien. Bewegliche Zilien kommen auch in den Eileitern vor.","area":"Anatomie","path":"/anatomie"},
   {"id":3,"topic":1,"sub":"Zellen, Gewebe, Haut und Bewegungsapparat","question":"Definieren Sie den Begriff „Parenchym“ in Bezug auf die Funktion von Organen.","reference":"AFB I | SP 03 · I.03 · S. 1","answer":"Parenchym ist das organspezifische Funktionsgewebe, etwa Hepatozyten in der Leber. Das Stroma bildet das Stützgerüst.","area":"Anatomie","path":"/anatomie"},
@@ -298,3 +301,5 @@ export const preparationQuestions = [
   {"id":278,"topic":15,"sub":"Leitlinien, Forschung und Gütekriterien","question":"Erklären Sie die wissenschaftlichen Gütekriterien Objektivität, Validität und Reliabilität im Kontext von Messungen oder Beurteilungen.","reference":"AFB II | SP 07 · II.03 · S. 1","answer":"Objektivität: unabhängig von der beurteilenden Person. Reliabilität: zuverlässig wiederholbar. Validität: misst tatsächlich das beabsichtigte Merkmal.","area":"Qualitätsmanagement","path":"/schriftlich/qualitaetsmanagement"},
   {"id":279,"topic":15,"sub":"Leitlinien, Forschung und Gütekriterien","question":"Diskutieren Sie den Stellenwert von S3-Leitlinien für die präklinische Versorgung im Vergleich zu Leitlinien niedrigerer Klassifikationen.","reference":"AFB III | SP 04 · III.02 · S. 1","answer":"S3 kombiniert systematische Evidenzaufbereitung und strukturierte Konsensfindung. S2e betont Evidenz, S2k strukturierten Konsens, S1 stützt sich auf informellen Expertenkonsens. Für die Präklinik zählen zusätzlich Aktualität, Übertragbarkeit, Empfehlungsstärke und lokale VFA.","area":"Qualitätsmanagement","path":"/schriftlich/qualitaetsmanagement"}
 ];
+
+export const preparationQuestions = [...schoolPreparationQuestions, ...communicationExamQuestions];

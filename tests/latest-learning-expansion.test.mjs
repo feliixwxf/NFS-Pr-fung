@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { communicationExamGroups, communicationExamQuestions } from "../app/communication-exam-questions.ts";
+import { medicalEnglishCases } from "../app/medical-english-cases.ts";
 
 const polytrauma = readFileSync(new URL("../app/polytrauma-lesson.tsx", import.meta.url), "utf8");
 const polytraumaData = readFileSync(new URL("../app/polytrauma-data.ts", import.meta.url), "utf8");
@@ -29,6 +31,24 @@ test("the 2026 catalogue replaces digestion as a standalone written area", () =>
   assert.ok(questions.every((item) => item.question && item.answer && item.area && item.path && item.reference));
   assert.match(verdauungLesson, /Verdauung verstehen/);
   assert.match(verdauungData, /verdauung-q-10/);
+});
+
+test("all 44 communication learning objectives have solutions and appear only in the catalogue", () => {
+  const catalogue = readFileSync(new URL("../app/exam-preparation-2026-data.ts", import.meta.url), "utf8");
+  assert.match(catalogue, /\.\.\.communicationExamQuestions/);
+  assert.doesNotMatch(communicationLesson, /communicationExamGroups|Prüfungsfragen mit Musterlösungen/);
+  assert.equal(communicationExamGroups.length, 3);
+  assert.deepEqual(communicationExamQuestions.map(({ id }) => id), Array.from({ length: 44 }, (_, index) => 280 + index));
+  assert.ok(communicationExamQuestions.every(({ question, answer, path }) => question && answer && path === "/schriftlich/kommunikation"));
+});
+
+test("both English cases include translation, vocabulary and documented ABCDE findings", () => {
+  assert.match(medicalEnglishLesson, /medicalEnglishCases\.map/);
+  assert.deepEqual(medicalEnglishCases.map(({ number }) => number), ["01", "03"]);
+  for (const item of medicalEnglishCases) {
+    assert.deepEqual(item.abcde.map(([stage]) => stage[0]), ["A", "B", "C", "D", "E"]);
+    assert.ok(item.text.length && item.translation && item.dispatch && item.actions && item.findings && item.vocabulary.length);
+  }
 });
 
 test("polytrauma distinguishes immediate and delayed splenic rupture", () => {

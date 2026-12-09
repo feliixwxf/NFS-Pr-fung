@@ -7,6 +7,17 @@ import { anatomyChapters } from "./anatomy-data";
 import { normalizeSearch } from "./lib/contentSearch";
 
 const pathFor = (slug?: string) => slug ? `/anatomie/${slug}` : "/anatomie";
+const PAGE_STATE_KEY = "notsan-anatomy-slide-v1";
+
+function readSlide(slug: string): { page: number; zoom: number } | null {
+  const chapter = anatomyChapters.find((entry) => entry.slug === slug);
+  if (!chapter || typeof window === "undefined") return null;
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(PAGE_STATE_KEY) || "null");
+    if (stored?.slug !== slug || !Number.isInteger(stored.page) || stored.page < chapter.firstPdfPage || stored.page > chapter.lastPdfPage) return null;
+    return { page: stored.page, zoom: Number.isFinite(stored.zoom) ? Math.min(3, Math.max(1, stored.zoom)) : 1 };
+  } catch { return null; }
+}
 const relatedTopics: Record<number,{title:string;slug:string}> = { 1:{title:"Myokardinfarkt",slug:"myokardinfarkt"},2:{title:"Angina pectoris",slug:"angina-pectoris"},3:{title:"Akutes Koronarsyndrom",slug:"acs"},6:{title:"Pneumonie",slug:"pneumonie"},10:{title:"COPD",slug:"bronchoobstruktion"},13:{title:"Asthma",slug:"bronchoobstruktion"},22:{title:"Kardiales Lungenödem",slug:"lungenoedem"},24:{title:"Vorhofflimmern",slug:"vorhofflimmern"},40:{title:"Nierensteinkolik",slug:"nierensteinkolik"} };
 
 function BoneSummary() {
@@ -98,8 +109,8 @@ function BoneSummary() {
 export default function AnatomyLibrary() {
   const initialSlug = typeof window === "undefined" ? "" : window.location.pathname.split("/")[2] || "";
   const [selectedSlug, setSelectedSlug] = useState(initialSlug);
-  const [selectedPage, setSelectedPage] = useState<number | null>(null);
-  const [zoom, setZoom] = useState(1);
+  const [selectedPage, setSelectedPage] = useState<number | null>(() => readSlide(initialSlug)?.page ?? null);
+  const [zoom, setZoom] = useState(() => readSlide(initialSlug)?.zoom ?? 1);
   const [loadError, setLoadError] = useState(false);
   const [search, setSearch] = useState("");
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -107,10 +118,24 @@ export default function AnatomyLibrary() {
   const selected = anatomyChapters.find((chapter) => chapter.slug === selectedSlug);
 
   useEffect(() => {
-    const onPopState = () => setSelectedSlug(window.location.pathname.split("/")[2] || "");
+    const onPopState = () => {
+      const slug = window.location.pathname.split("/")[2] || "";
+      const slide = readSlide(slug);
+      setSelectedSlug(slug);
+      setSelectedPage(slide?.page ?? null);
+      setZoom(slide?.zoom ?? 1);
+      setLoadError(false);
+    };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
+
+  useEffect(() => {
+    try {
+      if (selectedPage === null) sessionStorage.removeItem(PAGE_STATE_KEY);
+      else sessionStorage.setItem(PAGE_STATE_KEY, JSON.stringify({ slug: selectedSlug, page: selectedPage, zoom }));
+    } catch { /* The slide remains usable if storage is unavailable. */ }
+  }, [selectedSlug, selectedPage, zoom]);
 
   useEffect(() => {
     if (selectedPage === null) return;
@@ -124,7 +149,7 @@ export default function AnatomyLibrary() {
     };
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", closeOnEscape);
-    closeButtonRef.current?.focus();
+    closeButtonRef.current?.focus({ preventScroll: true });
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", closeOnEscape);
@@ -136,6 +161,8 @@ export default function AnatomyLibrary() {
     window.history.pushState({}, "", pathFor(slug));
     setSelectedSlug(slug);
     setSelectedPage(null);
+    setZoom(1);
+    setLoadError(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -165,7 +192,7 @@ export default function AnatomyLibrary() {
       {selected.relatedTopicNumbers?.length ? <aside className="anatomy-related"><b>Passende Krankheitsbilder</b><p>{selected.relatedTopicNumbers.map(number => relatedTopics[number] && <a key={number} href={`/muendlich/${relatedTopics[number].slug}`}>{relatedTopics[number].title}</a>)}</p></aside> : null}
       <div className="anatomy-page-stack">
         {pages.map((pdfPage) => <figure key={pdfPage} className="anatomy-script-page">
-          <button ref={(node) => { pageButtonRefs.current[pdfPage] = node; }} type="button" onClick={() => setSelectedPage(pdfPage)} aria-label={`Skriptseite ${pdfPage - 1} im Vollbild öffnen`}>
+          <button ref={(node) => { pageButtonRefs.current[pdfPage] = node; }} type="button" onClick={() => { setZoom(1); setLoadError(false); setSelectedPage(pdfPage); }} aria-label={`Skriptseite ${pdfPage - 1} im Vollbild öffnen`}>
             <img src={`/lessons/anatomie/anatomie-${String(pdfPage).padStart(2, "0")}.jpg`} alt={`${selected.title}, Skriptseite ${pdfPage - 1}`} loading="lazy" />
             <span aria-hidden="true">⤢ Vollbild</span>
           </button>
@@ -183,8 +210,8 @@ export default function AnatomyLibrary() {
           <span><b>Seite {selectedPage - selected.firstPdfPage + 1} von {pages.length}</b><small>Skriptseite {selectedPage - 1}</small></span>
           <button type="button" disabled={selectedPage === selected.lastPdfPage} onClick={() => { setZoom(1); setLoadError(false); setSelectedPage(selectedPage + 1); }} aria-label="Nächste Seite">→</button>
           <button type="button" onClick={() => setZoom((value) => Math.max(1, value - .25))} disabled={zoom === 1} aria-label="Verkleinern">−</button>
-          <button type="button" onClick={() => setZoom((value) => Math.min(3, value + .25))} disabled={zoom === 3} aria-label="Vergrößern">+</button>
-          <button type="button" onClick={() => setZoom(1)}>An Ansicht anpassen</button>
+          <button className="anatomy-zoom-desktop" type="button" onClick={() => setZoom((value) => Math.min(3, value + .25))} disabled={zoom === 3} aria-label="Vergrößern">+</button>
+          <button className="anatomy-zoom-desktop" type="button" onClick={() => setZoom(1)}>An Ansicht anpassen</button>
           <button ref={closeButtonRef} className="close" type="button" onClick={() => setSelectedPage(null)} aria-label="Vollbild schließen">×</button>
         </div>
         <div className={`anatomy-lightbox-canvas ${zoom > 1 ? "zoomed" : ""}`}>

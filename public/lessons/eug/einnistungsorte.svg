@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="535" viewBox="0 0 1000 535" role="img" aria-labelledby="title description">
+  <title id="title">Mögliche Einnistungsorte einer Extrauteringravidität</title>
+  <desc id="description">Schematische Vorderansicht mit markierten Einnistungsorten in Eileiter, Eierstock, Gebärmutterhals und Bauchhöhle.</desc>
+  <rect width="1000" height="535" fill="#fff"/>
+  <g stroke="#984861" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M398 188C347 177 318 147 272 155C234 161 207 183 204 218M602 188C653 177 682 147 728 155C766 161 793 183 796 218" fill="none" stroke-width="22"/>
+    <path d="M398 188C347 177 318 147 272 155C234 161 207 183 204 218M602 188C653 177 682 147 728 155C766 161 793 183 796 218" fill="none" stroke="#f7c9d7" stroke-width="13"/>
+    <path d="M203 216q-7 12-24 21m25-21q-1 16-14 29m15-28q4 13-1 27m593-28q7 12 24 21m-25-21q1 16 14 29m-15-28q-4 13 1 27" fill="none" stroke-width="5"/>
+    <ellipse cx="249" cy="248" rx="35" ry="22" transform="rotate(-24 249 248)" fill="#f3b2c5" stroke-width="3"/>
+    <ellipse cx="751" cy="248" rx="35" ry="22" transform="rotate(24 751 248)" fill="#f3b2c5" stroke-width="3"/>
+    <path d="M390 186C420 145 461 145 500 157C539 145 580 145 610 186C601 235 561 270 535 305Q523 323 523 373L477 373Q477 323 465 305C439 270 399 235 390 186Z" fill="#f4b7c8" stroke-width="4"/>
+    <path d="M410 189Q500 204 590 189C551 222 524 252 509 306L508 369H492L491 306C476 252 449 222 410 189Z" fill="#fff3f6" stroke-width="3"/>
+  </g>
+  <g fill="none" stroke="#385361" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M168 125V149H269L291 154"/>
+    <path d="M480 111L423 136L408 181"/>
+    <path d="M724 113H656L637 173"/>
+    <path d="M180 349H213L249 248"/>
+    <path d="M818 349H767L719 338"/>
+    <path d="M504 424V350"/>
+  </g>
+  <g fill="#086960" stroke="#fff" stroke-width="3">
+    <circle cx="291" cy="154" r="9"/><circle cx="408" cy="181" r="9"/><circle cx="637" cy="173" r="9"/>
+    <circle cx="249" cy="248" r="9"/><circle cx="719" cy="338" r="9"/><circle cx="504" cy="350" r="9"/>
+  </g>
+  <g fill="#183743" font-family="system-ui, sans-serif" font-size="28" font-weight="650">
+    <text x="168" y="106" text-anchor="middle">Ampulle</text>
+    <text x="480" y="91" text-anchor="middle">Eileiter in der Uteruswand</text>
+    <text x="739" y="105" text-anchor="start">Isthmus</text>
+    <text x="33" y="358">Eierstock</text>
+    <text x="824" y="359">Bauchhöhle</text>
+    <text x="504" y="459" text-anchor="middle">Gebärmutterhals</text>
+  </g>
+  <text x="500" y="510" text-anchor="middle" fill="#385361" font-family="system-ui, sans-serif" font-size="23">Schematische Darstellung · nicht maßstabsgetreu</text>
+</svg>

@@ -44,6 +44,7 @@ type StoredAttempt = {
   startedAt: number;
   current: number;
   answers: Record<string, number[]>;
+  checkedQuestionIds?: string[];
   submittedAt?: number;
 };
 
@@ -216,7 +217,7 @@ export default function WrittenStateExam({ onBack }: { onBack: () => void }) {
   const toggleAnswer = (question: ExamQuestion, optionIndex: number) => {
     if (!attempt || submitted) return;
     setAttempt((current) => {
-      if (!current) return current;
+      if (!current || current.submittedAt || current.checkedQuestionIds?.includes(question.id)) return current;
       const currentSelection = current.answers[question.id] || [];
       const nextSelection = question.mode === "single"
         ? [optionIndex]
@@ -227,11 +228,18 @@ export default function WrittenStateExam({ onBack }: { onBack: () => void }) {
     });
   };
 
+  const checkAnswer = (questionId: string) => {
+    setAttempt((current) => {
+      if (!current || current.submittedAt || !current.answers[questionId]?.length || current.checkedQuestionIds?.includes(questionId)) return current;
+      return { ...current, checkedQuestionIds: [...(current.checkedQuestionIds ?? []), questionId] };
+    });
+  };
+
   if (!selectedExam) {
     return <section className="page-section written-exam-page">
       <button className="back-button" type="button" onClick={onBack}>← Schriftliche Fachbereiche</button>
       <header className="written-exam-hero">
-        <div><span className="eyebrow light">Schriftliche Prüfung · Probeexamen</span><h1>Drei Tage.<br />Drei Klausuren.</h1><p>Eine realistische, zeitlich begrenzte Generalprobe auf Basis deiner Lerninhalte. Lösungen bleiben bis zur Abgabe verborgen.</p></div>
+        <div><span className="eyebrow light">Schriftliche Prüfung · Probeexamen</span><h1>Drei Tage.<br />Drei Klausuren.</h1><p>Prüfe deine Antwort nach jeder Aufgabe. Die richtige Lösung und die Begründung erscheinen sofort.</p></div>
         <aside><b>3 × 120</b><span>Minuten</span><small>nach § 15 NotSan-APrV</small></aside>
       </header>
       <div className="written-exam-grid">{EXAMS.map((exam, index) => {
@@ -250,7 +258,7 @@ export default function WrittenStateExam({ onBack }: { onBack: () => void }) {
   if (!attempt) {
     return <section className="page-section written-exam-page">
       <button className="back-button" type="button" onClick={closeExam}>← Alle Prüfungstage</button>
-      <div className="written-exam-start"><span>{selectedExam.day}</span><h1>{selectedExam.title}</h1><p>{selectedExam.subtitle}</p><dl><div><dt>Zeit</dt><dd>120 Minuten</dd></div><div><dt>Umfang</dt><dd>{EXAM_QUESTION_COUNT} Aufgaben</dd></div><div><dt>Katalog</dt><dd>bei jedem Neustart neu gemischt</dd></div><div><dt>Lösungen</dt><dd>erst nach Abgabe</dd></div></dl><ul><li>Alle aktuellen schriftlichen Fragenpools fließen themengerecht in die drei Prüfungstage ein.</li><li>Mehrere Antworten können richtig sein.</li><li>Dein Stand bleibt auf diesem Gerät gespeichert.</li><li>Die Uhr läuft auch weiter, wenn du die Seite schließt.</li></ul><button className="primary-button" type="button" onClick={startExam}>Neuen Fragenkatalog starten</button></div>
+      <div className="written-exam-start"><span>{selectedExam.day}</span><h1>{selectedExam.title}</h1><p>{selectedExam.subtitle}</p><dl><div><dt>Zeit</dt><dd>120 Minuten</dd></div><div><dt>Umfang</dt><dd>{EXAM_QUESTION_COUNT} Aufgaben</dd></div><div><dt>Katalog</dt><dd>bei jedem Neustart neu gemischt</dd></div><div><dt>Lösungen</dt><dd>direkt nach jeder geprüften Antwort</dd></div></dl><ul><li>Alle aktuellen schriftlichen Fragenpools fließen themengerecht in die drei Prüfungstage ein.</li><li>Mehrere Antworten können richtig sein.</li><li>Dein Stand bleibt auf diesem Gerät gespeichert.</li><li>Die Uhr läuft auch weiter, wenn du die Seite schließt.</li></ul><button className="primary-button" type="button" onClick={startExam}>Neuen Fragenkatalog starten</button></div>
     </section>;
   }
 
@@ -274,11 +282,30 @@ export default function WrittenStateExam({ onBack }: { onBack: () => void }) {
   const question = questions[attempt.current];
   if (!question) return null;
   const selection = attempt.answers[question.id] || [];
+  const checked = attempt.checkedQuestionIds?.includes(question.id) ?? false;
+  const correctOptions = question.options.flatMap((option, index) => option.correct ? [index] : []);
+  const isCorrect = sameSelection(selection, correctOptions);
 
   return <section className="page-section written-exam-page written-exam-running">
     <header className="written-exam-bar"><button type="button" onClick={closeExam}>← Unterbrechen</button><div><small>{selectedExam.day} · {catalogLabel(attempt.attempt)}</small><b>{selectedExam.title}</b></div><time className={remainingSeconds < 600 ? "urgent" : ""}>{formatTime(remainingSeconds)}</time></header>
     <div className="written-exam-progress"><span style={{ width: `${((attempt.current + 1) / questions.length) * 100}%` }} /><small>Aufgabe {attempt.current + 1} von {questions.length} · {answeredCount} beantwortet</small></div>
-    <article className="written-exam-question"><small>Schwierigkeit {question.difficulty} · {question.mode === "single" ? "Eine Antwort" : "Eine oder mehrere Antworten"}</small><h1>{question.prompt}</h1><div>{question.options.map((option, optionIndex) => <label key={optionIndex} className={selection.includes(optionIndex) ? "selected" : ""}><input type={question.mode === "single" ? "radio" : "checkbox"} name={question.id} checked={selection.includes(optionIndex)} onChange={() => toggleAnswer(question, optionIndex)} /><span>{String.fromCharCode(65 + optionIndex)}</span><b>{option.text}</b></label>)}</div></article>
+    <article className="written-exam-question">
+      <small>Schwierigkeit {question.difficulty} · {question.mode === "single" ? "Eine Antwort" : "Eine oder mehrere Antworten"}</small>
+      <h1>{question.prompt}</h1>
+      <div>{question.options.map((option, optionIndex) => {
+        const selected = selection.includes(optionIndex);
+        const result = checked ? option.correct ? "correct" : selected ? "incorrect" : "" : selected ? "selected" : "";
+        return <label key={optionIndex} className={result}>
+          <input type={question.mode === "single" ? "radio" : "checkbox"} name={question.id} checked={selected} disabled={checked} onChange={() => toggleAnswer(question, optionIndex)} />
+          <span>{String.fromCharCode(65 + optionIndex)}</span><b>{option.text}</b>
+        </label>;
+      })}</div>
+      {checked ? <aside className={`written-exam-feedback ${isCorrect ? "correct" : "incorrect"}`} role="status">
+        <b>{isCorrect ? "Richtig" : "Noch nicht richtig"}</b>
+        <p>Richtige {correctOptions.length === 1 ? "Antwort" : "Antworten"}: {correctOptions.map((index) => String.fromCharCode(65 + index)).join(", ")}</p>
+        <p>{question.source}</p>
+      </aside> : <button className="primary-button written-exam-check" type="button" disabled={!selection.length} onClick={() => checkAnswer(question.id)}>Antwort prüfen</button>}
+    </article>
     <nav className="written-exam-nav"><button type="button" disabled={attempt.current === 0} onClick={() => setAttempt((current) => current ? { ...current, current: current.current - 1 } : current)}>← Zurück</button><div>{questions.map((entry, index) => <button type="button" key={entry.id} aria-label={`Aufgabe ${index + 1}`} className={`${index === attempt.current ? "active" : ""} ${(attempt.answers[entry.id] || []).length ? "answered" : ""}`} onClick={() => setAttempt((current) => current ? { ...current, current: index } : current)}>{index + 1}</button>)}</div>{attempt.current < questions.length - 1 ? <button type="button" onClick={() => setAttempt((current) => current ? { ...current, current: current.current + 1 } : current)}>Weiter →</button> : <button type="button" className="submit" onClick={() => { if (window.confirm(`Klausur jetzt abgeben? ${questions.length - answeredCount} Aufgaben sind noch unbeantwortet.`)) setAttempt((current) => current ? { ...current, submittedAt: Date.now() } : current); }}>Abgeben</button>}</nav>
   </section>;
 }

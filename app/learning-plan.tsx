@@ -5,6 +5,7 @@ import { dueQuestionIds, type QuestionProgress } from "./lib/questionProgress";
 import { loadMultipleChoiceSession, saveMultipleChoiceSession } from "./lib/cloudProgress";
 import { notifyPersonalFeatureChanged } from "./lib/personalFeatureSync";
 import OfflineStatusCard from "./offline-support";
+import "./learning-plan-actions.css";
 
 export type LearningPlanTopic = {
   topic: string;
@@ -16,6 +17,7 @@ export type LearningPlanTopic = {
 };
 
 export type LearningPlanQuestion = { prompt: string; topicTitle: string };
+export type DailyQuestionRound = { day: string; allIds: string[]; openIds: string[] };
 
 type PlanSettings = { examDate: string; dailyMinutes: number; updatedAt: string };
 
@@ -80,7 +82,6 @@ export default function LearningPlan({
   onRead,
   onDueReview,
   questionLabels,
-  onCases,
 }: {
   progress: QuestionProgress;
   completedTopics: number[];
@@ -88,9 +89,8 @@ export default function LearningPlan({
   userId: string | null;
   onTrain: (topic: string) => void;
   onRead: (topic: LearningPlanTopic) => void;
-  onDueReview: (questionId?: string) => void;
+  onDueReview: (selection: string | DailyQuestionRound) => void;
   questionLabels: Record<string, LearningPlanQuestion>;
-  onCases: () => void;
 }) {
   const storageKey = `notsan-learning-plan-v1:${userId || "local"}`;
   const [settings, setSettings] = useState<PlanSettings>(DEFAULT_SETTINGS);
@@ -149,18 +149,25 @@ export default function LearningPlan({
     return new Set(dueQuestionIds(progress));
   }, [planDay, progress]);
   const duePlanKey = `notsan-learning-plan-due-v1:${userId || "local"}:${planDay}`;
-  const [plannedDueIds, setPlannedDueIds] = useState<string[]>([]);
+  const [dailyDuePlan, setDailyDuePlan] = useState<{ key: string; ids: string[] }>({ key: "", ids: [] });
   useEffect(() => {
     const timer = window.setTimeout(() => {
       let stored: string[] = [];
-      try { stored = JSON.parse(localStorage.getItem(duePlanKey) || "[]"); } catch { stored = []; }
+      try {
+        const saved: unknown = JSON.parse(localStorage.getItem(duePlanKey) || "[]");
+        if (Array.isArray(saved)) stored = saved.filter((value): value is string => typeof value === "string");
+      } catch { /* Start with the currently due questions. */ }
       const next = [...new Set([...stored, ...dueIds])];
-      setPlannedDueIds(next);
+      setDailyDuePlan({ key: duePlanKey, ids: next });
       localStorage.setItem(duePlanKey, JSON.stringify(next));
       notifyPersonalFeatureChanged();
     }, 0);
     return () => window.clearTimeout(timer);
   }, [duePlanKey, dueIds]);
+  const plannedDueIds = [...new Set([...(dailyDuePlan.key === duePlanKey ? dailyDuePlan.ids : []), ...dueIds])]
+    .filter((id) => Object.hasOwn(questionLabels, id));
+  const openIds = plannedDueIds.filter((id) => dayKeyFromTimestamp(progress[id]?.updatedAt) !== planDay);
+  const openDailyRound = () => onDueReview({ day: planDay, allIds: plannedDueIds, openIds });
   const dailySeed = `${planDay}:${settings.examDate || "ohne-pruefungsdatum"}:${userId || "local"}`;
   const ranked = useMemo(() => topics.map((topic) => {
     const records = topic.questionIds.map((id) => progress[id]).filter(Boolean);
@@ -177,16 +184,23 @@ export default function LearningPlan({
   const minutes = settings.dailyMinutes;
   const examDays = daysUntil(settings.examDate);
   const today = [
-    dueIds.size ? { icon: "↺", label: "Wiederholen", title: `${dueIds.size} fällige Frage${dueIds.size === 1 ? "" : "n"}`, text: dueIds.size > 2 ? "Alle heute fälligen Fragen sind bereits gemeinsam ausgewählt. Du kannst die komplette Wiederholungsrunde mit einem Klick öffnen." : `Etwa ${Math.min(15, Math.max(5, Math.round(minutes * .35)))} Minuten für Inhalte, deren Wiederholung heute fällig ist.`, action: dueIds.size > 2 ? `Alle ${dueIds.size} auswählen` : "Wiederholung öffnen", run: () => onDueReview() } : null,
+    openIds.length ? { icon: "↺", label: "Wiederholen", title: `${openIds.length} offene Frage${openIds.length === 1 ? "" : "n"}`, text: "Bearbeite die offenen Fragen gemeinsam in einer Runde.", action: "Wiederholung starten", run: openDailyRound } : null,
     weak ? { icon: "◎", label: "Schwerpunkt", title: weak.title, text: weak.answered ? `${weak.wrong} zuletzt falsch · ${weak.due} heute fällig. Trainiere gezielt statt wahllos.` : "Beginne mit einem prüfungsrelevanten Themenblock.", action: "MC-Training starten", run: () => onTrain(weak.topic) } : null,
     fresh ? { icon: "+", label: "Neuer Stoff", title: fresh.title, text: `Plane etwa ${Math.max(10, Math.round(minutes * .4))} Minuten für Lesen, Verstehen und anschließende Selbstkontrolle ein.`, action: "Kapitel lesen", run: () => onRead(fresh) } : null,
-    { icon: "F", label: "Transfer", title: "Ein Fallbeispiel", text: "Wende das Gelernte in einer dynamischen Einsatzlage an und begründe dein Vorgehen.", action: "Fall generieren", run: onCases },
   ].filter(Boolean).slice(0, minutes <= 15 ? 2 : minutes <= 30 ? 3 : 4) as Array<{ icon: string; label: string; title: string; text: string; action: string; run: () => void }>;
 
   return <section className="page-section learning-plan-page">
     <div className="section-heading"><div><span className="eyebrow">Persönlicher Lernplan</span><h1>Heute gezielt lernen.</h1><p>Der Plan verbindet fällige Wiederholungen, deine bisherigen Fehler und neue Kapitel. Er passt sich nach jeder beantworteten Frage automatisch an.</p></div><div className="source-badge"><b>{minutes}</b><span>Minuten heute</span></div></div>
     <section className="learning-plan-settings" aria-label="Lernplan einstellen"><label><span>Prüfungsdatum</span><input type="date" value={settings.examDate} min={new Date().toISOString().slice(0, 10)} onChange={(event) => updateSettings({ examDate: event.target.value })} /><small>{settings.examDate ? userId ? "✓ Im Lernkonto gespeichert und geräteübergreifend synchronisiert" : "✓ Dauerhaft auf diesem Gerät gespeichert" : "Datum einmal auswählen – es bleibt gespeichert"}</small></label><label><span>Zeit pro Tag</span><select value={settings.dailyMinutes} onChange={(event) => updateSettings({ dailyMinutes: Number(event.target.value) })}>{[15, 30, 45, 60].map((value) => <option key={value} value={value}>{value} Minuten</option>)}</select><small>Der Tagesplan endet um 00:00 Uhr und wird dann automatisch neu aufgebaut.</small></label><div className="learning-plan-countdown"><small>Bis zur Prüfung</small><b>{examDays === null ? "Datum wählen" : examDays < 0 ? "Termin vorbei" : examDays === 0 ? "Heute" : `${examDays} Tage`}</b></div></section>
-    {plannedDueIds.length > 0 && <section className="learning-plan-due-overview" aria-label="Fällige Fragen"><header><div><small>Direkte Wiederholung</small><h2>Deine heutigen Fragen</h2></div><b>{plannedDueIds.filter((id) => dayKeyFromTimestamp(progress[id]?.updatedAt) === planDay).length} / {plannedDueIds.length} erledigt</b></header><div>{plannedDueIds.map((id) => { const item = questionLabels[id]; const done = dayKeyFromTimestamp(progress[id]?.updatedAt) === planDay; return <article className={done ? "completed" : ""} key={id}><span aria-hidden="true">{done ? "✓" : "?"}</span><div><small>{item?.topicTitle || "Wiederholungsfrage"}</small><p>{item?.prompt || "Fällige Frage direkt öffnen"}</p></div><button type="button" onClick={() => onDueReview(id)}>{done ? "Noch einmal öffnen" : "Direkt zur Frage"} →</button></article>; })}</div></section>}
+    {plannedDueIds.length > 0 && <section className="learning-plan-due-overview" aria-label="Fällige Fragen">
+      <header><div><small>Direkte Wiederholung</small><h2>Deine heutigen Fragen</h2></div><b>{plannedDueIds.length - openIds.length} / {plannedDueIds.length} erledigt</b></header>
+      {openIds.length > 0 && <button className="primary-button learning-plan-round-button" type="button" onClick={openDailyRound}>{openIds.length === 1 ? "Offene Frage starten" : `Alle ${openIds.length} offenen Fragen starten`} →</button>}
+      <div>{plannedDueIds.map((id) => {
+        const item = questionLabels[id];
+        const done = dayKeyFromTimestamp(progress[id]?.updatedAt) === planDay;
+        return <article className={done ? "completed" : ""} key={id}><span aria-hidden="true">{done ? "✓" : "?"}</span><div><small>{item.topicTitle}</small><p>{item.prompt}</p></div><button type="button" onClick={() => onDueReview(id)}>{done ? "Noch einmal öffnen" : "Direkt zur Frage"} →</button></article>;
+      })}</div>
+    </section>}
     <div className="learning-plan-list">{today.map((task, index) => <article key={`${task.label}-${task.title}`}><span className="learning-plan-step">{String(index + 1).padStart(2, "0")}</span><div className="learning-plan-icon" aria-hidden="true">{task.icon}</div><div><small>{task.label}</small><h2>{task.title}</h2><p>{task.text}</p></div><button type="button" onClick={task.run}>{task.action} <span>→</span></button></article>)}</div>
     {!Object.keys(progress).length && <aside className="learning-plan-note"><b>Der Plan lernt mit dir.</b><p>Zu Beginn erhältst du einen ausgewogenen Einstieg. Sobald du Fragen beantwortet hast, rücken falsche und fällige Inhalte automatisch nach oben.</p></aside>}
     <OfflineStatusCard />

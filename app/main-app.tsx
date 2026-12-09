@@ -66,6 +66,7 @@ import { schockFlashcards, schockQuestions } from "./schock-data";
 import MedicationPreparation from "./medication-preparation";
 import { topicSearchScore } from "./lib/contentSearch";
 import { dueQuestionIds } from "./lib/questionProgress";
+import type { DailyQuestionRound } from "./learning-plan";
 import { buildBalancedRound, markTopicOpened, readBookmarks, readTopicActivity, stableQuestionKey, writeBookmarks } from "./lib/learningQol";
 import { oralTopicReferenceLabel } from "./lib/oralTopicReferences";
 import { toggleMultipleChoiceSelection } from "./lib/multipleChoiceSelection";
@@ -75,12 +76,12 @@ import { hydratePersonalFeatures, markPersonalFeaturesDirty, notifyPersonalFeatu
 
 const AiExamTutor = lazy(() => import("./ai-exam-tutor"));
 const LearningPlan = lazy(() => import("./learning-plan"));
-const CaseGenerator = lazy(() => import("./case-generator"));
 const KommunikationLesson = lazy(() => import("./kommunikation-lesson"));
 const OrganisationLesson = lazy(() => import("./organisation-lesson"));
 const QmLesson = lazy(() => import("./qm-lesson"));
 const TerminologyLesson = lazy(() => import("./terminologie-lesson"));
 const MedicalEnglishLesson = lazy(() => import("./medical-english-lesson"));
+const WissenschaftlichesArbeitenLesson = lazy(() => import("./wissenschaftliches-arbeiten-lesson"));
 const DiagnostikLesson = lazy(() => import("./diagnostik-lesson"));
 const HygieneLesson = lazy(() => import("./hygiene-lesson"));
 const PharmakologieLesson = lazy(() => import("./pharmakologie-lesson"));
@@ -165,7 +166,7 @@ function prefetchOralLesson(topicIndex: number) {
   void loader().catch(() => prefetchedOralLessons.delete(topicIndex));
 }
 
-type View = "start" | "plan" | "cases" | "oral" | "written" | "quiz" | "progress" | "medication" | "medication-effects" | "anatomy";
+type View = "start" | "plan" | "oral" | "written" | "quiz" | "progress" | "medication" | "medication-effects" | "anatomy";
 type TrainingTopic = "schock" | "elektrounfall" | "anaphylaxie" | "barotrauma" | "beckentrauma" | "amputationsverletzung" | "instabile-bradykardie" | "herzrhythmusstoerungen" | "herzbeuteltamponade" | "akutes-abdomen" | "akute-pankreatitis" | "ulkusblutung" | "schussverletzung" | "stichverletzung" | "explosionsverletzung" | "alkoholintoxikation" | "opiatintoxikation" | "venenthrombose" | "pavk" | "myokardinfarkt" | "polytrauma" | "bronchoobstruktion" | "pneumonie" | "pseudokrupp-epiglottitis" | "hypertensiver-notfall" | "vorhofflimmern" | "krampfanfall-kind" | "krampfanfall" | "unterkuehlung" | "rippenfraktur" | "verbrennung" | "lungenoedem" | "eug" | "extremitaetentrauma" | "wirbelsaeulentrauma" | "angina-pectoris" | "acs" | "apoplex" | "sht" | "lae" | "hyperventilation" | "geburt" | "thoraxtrauma" | "abdominaltrauma" | "hypoglykaemie" | "gallensteinkolik" | "nierensteinkolik" | "hodentorsion" | "rechtskunde" | "kommunikation" | "organisation" | "qualitaetsmanagement" | "terminologie" | "medical-english" | "diagnostik" | "hygiene" | "pharmakologie";
 type ReviewMode = "wrong" | "once" | "twice" | "due" | null;
 
@@ -213,7 +214,6 @@ const chapterSections = [
 const nav = [
   { id: "start" as View, label: "Start", icon: "⌂" },
   { id: "plan" as View, label: "Mein Lernplan", icon: "☼" },
-  { id: "cases" as View, label: "Fallgenerator", icon: "F" },
   { id: "oral" as View, label: "Mündlich", icon: "◫" },
   { id: "written" as View, label: "Schriftlich", icon: "✎" },
   { id: "anatomy" as View, label: "Anatomie", icon: "◇" },
@@ -223,14 +223,13 @@ const nav = [
   { id: "progress" as View, label: "Fortschritt", icon: "↗" },
 ];
 const mobileNavGroups: { label: string; items: View[] }[] = [
-  { label: "Lernen", items: ["start", "plan", "cases"] },
+  { label: "Lernen", items: ["start", "plan"] },
   { label: "Prüfungsbereiche", items: ["oral", "written", "anatomy", "quiz"] },
   { label: "Medikamente", items: ["medication-effects", "medication"] },
   { label: "Auswertung", items: ["progress"] },
 ];
 const mobileNavLabels: Partial<Record<View, string>> = {
   plan: "Lernplan",
-  cases: "Fälle",
   "medication-effects": "Wirkung",
   medication: "Rechnen",
   progress: "Lernstand",
@@ -282,6 +281,7 @@ export default function Home() {
   const [trainingTopic, setTrainingTopic] = useState<TrainingTopic | null>(null);
   const [reviewMode, setReviewMode] = useState<ReviewMode>(null);
   const [reviewQuestionId, setReviewQuestionId] = useState<string | null>(null);
+  const [dailyQuestionRound, setDailyQuestionRound] = useState<DailyQuestionRound | null>(null);
   const [selectedTopic, setSelectedTopic] = useState<number | null>(null);
   const [questionProgress, setQuestionProgress] = useState<QuestionProgress>({});
   const [completedTopics, setCompletedTopics] = useState<number[]>([]);
@@ -357,12 +357,12 @@ export default function Home() {
     else if (path === "/mc") setView("quiz");
     else if (path === "/fortschritt") setView("progress");
     else if (path === "/lernplan") setView("plan");
-    else if (path === "/falltraining") setView("cases");
-    const initialFrame = window.requestAnimationFrame(() => window.requestAnimationFrame(alignInitialViewport));
-    window.addEventListener("pageshow", alignInitialViewport);
+    else if (path === "/falltraining") setView("plan");
+    let secondFrame = 0;
+    const initialFrame = window.requestAnimationFrame(() => { secondFrame = window.requestAnimationFrame(alignInitialViewport); });
     return () => {
       window.cancelAnimationFrame(initialFrame);
-      window.removeEventListener("pageshow", alignInitialViewport);
+      window.cancelAnimationFrame(secondFrame);
       window.history.scrollRestoration = previousScrollRestoration;
     };
   }, []);
@@ -409,7 +409,12 @@ export default function Home() {
     const client = getSupabaseClient();
     if (!client) return;
     let active = true;
+    let currentUserId: string | null = null;
+    let syncGeneration = 0;
     const restore = async (userId: string, email?: string) => {
+      if (currentUserId === userId) return;
+      currentUserId = userId;
+      const generation = ++syncGeneration;
       setAccountUserId(userId);
       setAccountEmail(email || null);
       void loadAccountAvatarUrl(userId).then((url) => { if (active) setAccountAvatarUrl(url); });
@@ -417,12 +422,12 @@ export default function Home() {
       setSyncStatus("syncing");
       try {
         const result = await syncLearningProgress(userId);
-        if (!active) return;
+        if (!active || generation !== syncGeneration) return;
         setQuestionProgress(result.questionProgress);
         setCompletedTopics(result.completedTopics);
         setSyncStatus("synced");
       } catch {
-        if (!active) return;
+        if (!active || generation !== syncGeneration) return;
         activateLocalUser(userId);
         setQuestionProgress(readQuestionProgress());
         setCompletedTopics(readCompletedTopics());
@@ -436,6 +441,8 @@ export default function Home() {
       if (session?.user) {
         queueMicrotask(() => { if (active) void restore(session.user.id, session.user.email); });
       } else if (event === "SIGNED_OUT") {
+        currentUserId = null;
+        syncGeneration++;
         activateLocalUser(null);
         setAccountUserId(null);
         setAccountEmail(null);
@@ -532,6 +539,11 @@ export default function Home() {
   useEffect(() => {
     const restoreViewFromPath = () => {
       scrollToPageTop();
+      const query = new URLSearchParams(window.location.search);
+      const due = window.location.pathname === "/mc" && query.get("filter") === "faellig";
+      setReviewMode(due ? "due" : null);
+      setReviewQuestionId(due ? query.get("frage") : null);
+      if (!due || query.has("frage")) setDailyQuestionRound(null);
       if (window.location.pathname.startsWith("/anatomie")) setView("anatomy");
       else if (window.location.pathname === "/medikamentenrechnen") setView("medication");
       else if (window.location.pathname === "/medikamentenwirkung") setView("medication-effects");
@@ -542,9 +554,11 @@ export default function Home() {
       else if (window.location.pathname === "/mc") { setView("quiz"); setTrainingTopic(null); }
       else if (window.location.pathname === "/fortschritt") setView("progress");
       else if (window.location.pathname === "/lernplan") setView("plan");
-      else if (window.location.pathname === "/falltraining") setView("cases");
+      else if (window.location.pathname === "/falltraining") setView("plan");
       else setView("start");
     };
+    // The initial route also needs the query parameters used by review links.
+    restoreViewFromPath();
     window.addEventListener("popstate", restoreViewFromPath);
     return () => window.removeEventListener("popstate", restoreViewFromPath);
   }, []);
@@ -556,7 +570,7 @@ export default function Home() {
     return () => window.removeEventListener("resize", closeOnWideScreen);
   }, [mobileMenuOpen]);
 
-  const changeView = (nextView: View) => { scrollToPageTop(); setProfileOpen(false); setMobileMenuOpen(false); setView(nextView); setSelectedTopic(null); const paths: Record<View, string> = { start: "/", plan: "/lernplan", cases: "/falltraining", oral: "/muendlich", written: "/schriftlich", quiz: "/mc", progress: "/fortschritt", medication: "/medikamentenrechnen", "medication-effects": "/medikamentenwirkung", anatomy: "/anatomie" }; window.history.pushState({}, "", paths[nextView]); if (nextView === "quiz") { setTrainingTopic(null); setReviewMode(null); } };
+  const changeView = (nextView: View) => { scrollToPageTop(); setProfileOpen(false); setMobileMenuOpen(false); setView(nextView); setSelectedTopic(null); const paths: Record<View, string> = { start: "/", plan: "/lernplan", oral: "/muendlich", written: "/schriftlich", quiz: "/mc", progress: "/fortschritt", medication: "/medikamentenrechnen", "medication-effects": "/medikamentenwirkung", anatomy: "/anatomie" }; window.history.pushState({}, "", paths[nextView]); if (nextView === "quiz") { setTrainingTopic(null); setReviewMode(null); } };
   const openTraining = (topic: TrainingTopic, mode: ReviewMode = null) => { scrollToPageTop(); setTrainingTopic(topic); setReviewMode(mode); setReviewQuestionId(null); setView("quiz"); setSelectedTopic(null); window.history.pushState({}, "", `/mc/${topic}`); };
   const resumeLearning = (path: string) => {
     scrollToPageTop();
@@ -571,7 +585,17 @@ export default function Home() {
     }
     window.history.pushState({}, "", path);
   };
-  const openDueReview = (questionId?: string) => { scrollToPageTop(); setTrainingTopic(null); setReviewMode("due"); setReviewQuestionId(questionId || null); setView("quiz"); setSelectedTopic(null); window.history.pushState({}, "", questionId ? `/mc?filter=faellig&frage=${encodeURIComponent(questionId)}` : "/mc?filter=faellig"); };
+  const openDueReview = (selection: string | DailyQuestionRound) => {
+    const questionId = typeof selection === "string" ? selection : null;
+    scrollToPageTop();
+    setTrainingTopic(null);
+    setReviewMode("due");
+    setReviewQuestionId(questionId);
+    setDailyQuestionRound(typeof selection === "string" ? null : selection);
+    setView("quiz");
+    setSelectedTopic(null);
+    window.history.pushState({}, "", questionId ? `/mc?filter=faellig&frage=${encodeURIComponent(questionId)}` : "/mc?filter=faellig");
+  };
   const toggleTopicComplete = (topicNumber: number) => {
     setCompletedTopics((current) => {
       const completed = !current.includes(topicNumber);
@@ -660,11 +684,10 @@ export default function Home() {
         </header>
         <Suspense key={personalFeatureVersion} fallback={<AppLoadingScreen compact />}>
         {view === "start" && <Dashboard setView={changeView} questionProgress={questionProgress} lastLearningLocation={readLastLearningLocation()} onResume={resumeLearning} />}
-        {view === "plan" && <LearningPlan progress={questionProgress} completedTopics={completedTopics} topics={learningPlanTopics} questionLabels={learningPlanQuestionLabels} userId={accountUserId} onTrain={(topic) => openTraining(topic as TrainingTopic)} onRead={(topic) => { if (topic.writtenPath) { window.history.pushState({}, "", topic.writtenPath); setSelectedTopic(null); setView("written"); return; } if (topic.oralIndex === undefined) return; setView("oral"); setSelectedTopic(topic.oralIndex); window.history.pushState({}, "", `/muendlich/${topicSlugByIndex[topic.oralIndex] || `thema-${topic.oralIndex + 1}`}`); }} onDueReview={openDueReview} onCases={() => changeView("cases")} />}
-        {view === "cases" && <CaseGenerator topics={caseGeneratorTopics} />}
+        {view === "plan" && <LearningPlan progress={questionProgress} completedTopics={completedTopics} topics={learningPlanTopics} questionLabels={learningPlanQuestionLabels} userId={accountUserId} onTrain={(topic) => openTraining(topic as TrainingTopic)} onRead={(topic) => { if (topic.writtenPath) { window.history.pushState({}, "", topic.writtenPath); setSelectedTopic(null); setView("written"); return; } if (topic.oralIndex === undefined) return; setView("oral"); setSelectedTopic(topic.oralIndex); window.history.pushState({}, "", `/muendlich/${topicSlugByIndex[topic.oralIndex] || `thema-${topic.oralIndex + 1}`}`); }} onDueReview={openDueReview} />}
         {view === "oral" && <OralLibrary selectedTopic={selectedTopic} setSelectedTopic={(topic) => { setSelectedTopic(topic); window.history.pushState({}, "", topic === null ? "/muendlich" : `/muendlich/${topicSlugByIndex[topic] || `thema-${topic + 1}`}`); }} onOpenTraining={(topic) => openTraining(topic)} onProgressChange={handleQuestionProgress} completedTopics={completedTopics} onToggleComplete={toggleTopicComplete} />}
         {view === "written" && <WrittenLibrary onProgressChange={handleQuestionProgress} />}
-        {view === "quiz" && <QuizTraining onProgressChange={handleQuestionProgress} progress={questionProgress} selectedTopic={trainingTopic} reviewMode={reviewMode} reviewQuestionId={reviewQuestionId} setSelectedTopic={(topic) => { setTrainingTopic(topic); setReviewMode(null); setReviewQuestionId(null); window.history.pushState({}, "", topic ? `/mc/${topic}` : "/mc"); }} onReviewBack={() => { const returnToPlan = reviewMode === "due"; setTrainingTopic(null); setReviewMode(null); setReviewQuestionId(null); setView(returnToPlan ? "plan" : "progress"); window.history.pushState({}, "", returnToPlan ? "/lernplan" : "/fortschritt"); }} />}
+        {view === "quiz" && <QuizTraining onProgressChange={handleQuestionProgress} progress={questionProgress} selectedTopic={trainingTopic} reviewMode={reviewMode} reviewQuestionId={reviewQuestionId} dailyQuestionRound={dailyQuestionRound} setSelectedTopic={(topic) => { setTrainingTopic(topic); setReviewMode(null); setReviewQuestionId(null); window.history.pushState({}, "", topic ? `/mc/${topic}` : "/mc"); }} onReviewBack={() => { const returnToPlan = reviewMode === "due"; setTrainingTopic(null); setReviewMode(null); setReviewQuestionId(null); setView(returnToPlan ? "plan" : "progress"); window.history.pushState({}, "", returnToPlan ? "/lernplan" : "/fortschritt"); }} />}
         {view === "progress" && <ProgressView progress={questionProgress} onTrain={openTraining} onStart={() => changeView("quiz")} />}
         {view === "medication" && <MedicationTrainer key={accountUserId || "guest"} accountUserId={accountUserId} onSyncError={() => setSyncStatus("error")} />}
         {view === "medication-effects" && <MedicationEffectsLibrary />}
@@ -690,7 +713,7 @@ function Dashboard({ setView, questionProgress, lastLearningLocation, onResume }
   const progress = metrics.completionPercent;
   return <section className="dashboard"><div className="welcome"><div><span className="eyebrow light">ABSCHLUSSPRÜFUNG NOTFALLSANITÄTER</span><h1>Wissen vertiefen. Sicherheit gewinnen.</h1><p>Die Abschlussprüfung im Blick, den Beruf vor Augen: Wiederhole Fachwissen, entdecke Zusammenhänge und bereite dich Schritt für Schritt auf deinen Abschluss vor.</p><div className="hero-actions"><button className="light-button" onClick={() => setView("oral")}>Vorbereitung starten <span>→</span></button></div></div><div className="hero-drk-badge" aria-label={`${formatProgressPercent(progress)} Bearbeitungsfortschritt`}><div className="drk-cross" aria-hidden="true"><i /><i /></div><div><b>{formatProgressPercent(progress)}</b><span>Bearbeitungsfortschritt</span><small>{metrics.answered} von {metrics.available} Fragen bearbeitet</small></div></div></div>
     <section className="dashboard-grid" aria-labelledby="preparation-title"><div className="block-title"><span className="eyebrow">Deine Bereiche</span><h2 id="preparation-title">Prüfungsvorbereitung</h2></div><div className="action-cards"><button type="button" onClick={() => setView("oral")}><span className="action-icon" aria-hidden="true">◫</span><div><h3>Mündlich</h3><p>Fachwissen strukturiert wiederholen und Zusammenhänge verstehen.</p><b>Themen öffnen →</b></div></button><button type="button" onClick={() => setView("written")}><span className="action-icon dark" aria-hidden="true">✎</span><div><h3>Schriftlich</h3><p>Gezielt auf die schriftliche Abschlussprüfung vorbereiten.</p><b>Vorbereitung öffnen →</b></div></button><button type="button" onClick={() => setView("quiz")}><span className="action-icon green" aria-hidden="true">✓</span><div><h3>MC-Training</h3><p>Prüfungsfragen beantworten und dein Wissen überprüfen.</p><b>Training starten →</b></div></button></div><div className="dashboard-group-label"><span className="eyebrow">Medikamente</span><p>Wirkungen lernen und Dosierungen sicher berechnen.</p></div><div className="stats-grid menu-shortcuts"><button type="button" onClick={() => setView("medication-effects")}><span className="stat-icon blue">✦</span><div><small>Medikamentenwirkung</small><b>Wirkung <em>lernen</em></b></div><span className="menu-shortcut-arrow">→</span></button><button type="button" onClick={() => setView("medication")}><span className="stat-icon green">💉</span><div><small>Medikamentenrechnen</small><b>Dosen <em>berechnen</em></b></div><span className="menu-shortcut-arrow">→</span></button></div></section>
-    <section className="dashboard-smart-tools" aria-labelledby="smart-tools-title"><div><span className="eyebrow">Persönlich trainieren</span><h2 id="smart-tools-title">Dein nächster sinnvoller Schritt</h2></div><div className="dashboard-smart-grid">{lastLearningLocation && <button className="resume-learning-card" type="button" onClick={() => onResume(lastLearningLocation.path)}><span>↗</span><div><small>Zuletzt weitergemacht · {lastLearningLocation.detail}</small><h3>{lastLearningLocation.title}</h3><p>Öffne genau den Lernbereich, an dem du zuletzt gearbeitet hast.</p><b>Weiterlernen →</b></div></button>}<button type="button" onClick={() => setView("plan")}><span>☼</span><div><small>Automatisch angepasst</small><h3>Mein Lernplan</h3><p>Fällige Wiederholungen, Fehler und neue Themen passend zu deiner verfügbaren Zeit.</p><b>Heutigen Plan öffnen →</b></div></button><button type="button" onClick={() => setView("cases")}><span>F</span><div><small>Dynamisches Prüfungstraining</small><h3>Fallgenerator</h3><p>Einsatzlage wählen, frei antworten und dein Vorgehen Schritt für Schritt begründen.</p><b>Falltraining starten →</b></div></button></div></section>
+    <section className="dashboard-smart-tools" aria-labelledby="smart-tools-title"><div><span className="eyebrow">Persönlich trainieren</span><h2 id="smart-tools-title">Dein nächster sinnvoller Schritt</h2></div><div className="dashboard-smart-grid">{lastLearningLocation && <button className="resume-learning-card" type="button" onClick={() => onResume(lastLearningLocation.path)}><span>↗</span><div><small>Zuletzt weitergemacht · {lastLearningLocation.detail}</small><h3>{lastLearningLocation.title}</h3><p>Öffne genau den Lernbereich, an dem du zuletzt gearbeitet hast.</p><b>Weiterlernen →</b></div></button>}<button type="button" onClick={() => setView("plan")}><span>☼</span><div><small>Automatisch angepasst</small><h3>Mein Lernplan</h3><p>Fällige Wiederholungen, Fehler und neue Themen passend zu deiner verfügbaren Zeit.</p><b>Heutigen Plan öffnen →</b></div></button></div></section>
     <section className="dashboard-learning-stat" aria-labelledby="learning-stat-title"><div className="dashboard-learning-copy"><span className="eyebrow">Deine Lernstatistik</span><h2 id="learning-stat-title">{total ? `${total} Fragen bearbeitet` : "Bereit für die erste Runde?"}</h2><p>{total ? `${mastered} Fragen sind bereits sicher gefestigt.` : "Starte mit einer kurzen Fragerunde und baue deinen Lernstand auf."}</p></div><div className="dashboard-learning-summary" role="img" aria-label={`${mastered} sicher gelernt, ${inReview} in Wiederholung`}><div><span>Sicher gelernt</span><b>{masteryPercent}&nbsp;%</b></div><i><span style={{ width: `${masteryPercent}%` }} /></i><small>{inReview} {inReview === 1 ? "Frage" : "Fragen"} in Wiederholung</small></div><button className="dashboard-learning-details" type="button" onClick={() => setView("progress")}>Lernstand öffnen <span>→</span></button></section>
   </section>;
 }
@@ -735,7 +758,7 @@ function ExamPreparationLink({ area }: { area: string }) {
 }
 
 function WrittenLibrary({ onProgressChange }: { onProgressChange: (progress: QuestionProgress) => void }) {
-  const chapterFromPath = () => typeof window === "undefined" ? null : ["/schriftlich/fragenkatalog", "/schriftlich/verdauung"].includes(window.location.pathname) ? "Fragenkatalog" : window.location.pathname.startsWith("/schriftlich/probeexamen") ? "Probeexamen" : window.location.pathname === "/schriftlich/kommunikation" ? "Kommunikation" : window.location.pathname === "/schriftlich/rechtskunde" ? "Rechtskunde" : window.location.pathname === "/schriftlich/organisation" ? "Organisation & Einsatztaktik" : window.location.pathname === "/schriftlich/qualitaetsmanagement" ? "Qualitätsmanagement" : window.location.pathname === "/schriftlich/terminologie" ? "Terminologie" : window.location.pathname === "/schriftlich/medical-english" ? "Medical English" : window.location.pathname === "/schriftlich/diagnostik" ? "Medizinische Diagnostik" : window.location.pathname === "/schriftlich/hygiene" ? "Hygiene & Infektionsschutz" : window.location.pathname === "/schriftlich/pharmakologie" ? "Pharmakologie" : null;
+  const chapterFromPath = () => typeof window === "undefined" ? null : ["/schriftlich/fragenkatalog", "/schriftlich/verdauung"].includes(window.location.pathname) ? "Fragenkatalog" : window.location.pathname.startsWith("/schriftlich/probeexamen") ? "Probeexamen" : window.location.pathname === "/schriftlich/kommunikation" ? "Kommunikation" : window.location.pathname === "/schriftlich/rechtskunde" ? "Rechtskunde" : window.location.pathname === "/schriftlich/organisation" ? "Organisation & Einsatztaktik" : window.location.pathname === "/schriftlich/qualitaetsmanagement" ? "Qualitätsmanagement" : window.location.pathname === "/schriftlich/terminologie" ? "Terminologie" : window.location.pathname === "/schriftlich/wissenschaftliches-arbeiten" ? "Wissenschaftliches Arbeiten" : window.location.pathname === "/schriftlich/medical-english" ? "Medical English" : window.location.pathname === "/schriftlich/diagnostik" ? "Medizinische Diagnostik" : window.location.pathname === "/schriftlich/hygiene" ? "Hygiene & Infektionsschutz" : window.location.pathname === "/schriftlich/pharmakologie" ? "Pharmakologie" : null;
   const [selectedChapter, setSelectedChapter] = useState<string | null>(null);
   const chapters = [
     { number: "01", icon: "§", title: "Rechtskunde", text: "Rechtsgrundlagen, NotSanG, ThürRettG, ThürPsychKG, Patientenrechte, Strafrecht und Einsatzpraxis.", ready: true, meta: `${rechtskundeFlashcards.length} Karteikarten · ${rechtskundeQuestions.length} MC-Fragen` },
@@ -747,6 +770,7 @@ function WrittenLibrary({ onProgressChange }: { onProgressChange: (progress: Que
     { number: "07", icon: "✦", title: "Hygiene & Infektionsschutz", text: "Infektionsketten, Übertragungswege, TRBA 250, Tuberkulose, Desinfektion und Postexpositionsprophylaxe.", ready: true, meta: `${hygieneFlashcards.length} Karteikarten · ${hygieneQuestions.length} MC-Fragen` },
     { number: "08", icon: "Rx", title: "Pharmakologie", text: "Pharmakokinetik, Pharmakodynamik, therapeutische Breite, Resorption, Blutgerinnung und Muskelrelaxanzien.", ready: true, meta: `${pharmakologieFlashcards.length} Karteikarten · ${pharmakologieQuestions.length} MC-Fragen` },
     { number: "09", icon: "EN", title: "Medical English", text: "Erstkontakt, Anamnese, Anweisungen, Befundbegriffe und strukturierte Übergabe auf Englisch.", ready: true, meta: `${medicalEnglishFlashcards.length} Karteikarten · ${medicalEnglishQuestions.length} MC-Fragen` },
+    { number: "10", icon: "W", title: "Wissenschaftliches Arbeiten", text: "Gütekriterien, sechs Schritte der evidenzbasierten Notfallmedizin und kritische Literaturbewertung.", ready: true, meta: "5 Lernabschnitte" },
   ];
   useEffect(() => {
     if (!selectedChapter) return;
@@ -761,7 +785,7 @@ function WrittenLibrary({ onProgressChange }: { onProgressChange: (progress: Que
     return () => window.removeEventListener("popstate", restoreChapter);
   }, []);
   const openChapter = (title: string) => {
-    const path = title === "Fragenkatalog" ? "/schriftlich/fragenkatalog" : title === "Probeexamen" ? "/schriftlich/probeexamen" : title === "Kommunikation" ? "/schriftlich/kommunikation" : title === "Organisation & Einsatztaktik" ? "/schriftlich/organisation" : title === "Qualitätsmanagement" ? "/schriftlich/qualitaetsmanagement" : title === "Terminologie" ? "/schriftlich/terminologie" : title === "Medical English" ? "/schriftlich/medical-english" : title === "Medizinische Diagnostik" ? "/schriftlich/diagnostik" : title === "Hygiene & Infektionsschutz" ? "/schriftlich/hygiene" : title === "Pharmakologie" ? "/schriftlich/pharmakologie" : "/schriftlich/rechtskunde";
+    const path = title === "Fragenkatalog" ? "/schriftlich/fragenkatalog" : title === "Probeexamen" ? "/schriftlich/probeexamen" : title === "Kommunikation" ? "/schriftlich/kommunikation" : title === "Organisation & Einsatztaktik" ? "/schriftlich/organisation" : title === "Qualitätsmanagement" ? "/schriftlich/qualitaetsmanagement" : title === "Terminologie" ? "/schriftlich/terminologie" : title === "Wissenschaftliches Arbeiten" ? "/schriftlich/wissenschaftliches-arbeiten" : title === "Medical English" ? "/schriftlich/medical-english" : title === "Medizinische Diagnostik" ? "/schriftlich/diagnostik" : title === "Hygiene & Infektionsschutz" ? "/schriftlich/hygiene" : title === "Pharmakologie" ? "/schriftlich/pharmakologie" : "/schriftlich/rechtskunde";
     setSelectedChapter(title);
     window.history.pushState({}, "", path);
   };
@@ -772,12 +796,13 @@ function WrittenLibrary({ onProgressChange }: { onProgressChange: (progress: Que
   if (selectedChapter === "Qualitätsmanagement") return <QmLesson onBack={closeChapter} finale={<><QmStudyFinale onProgressChange={onProgressChange} /><ExamPreparationLink area="Qualitätsmanagement" /></>} />;
   if (selectedChapter === "Terminologie") return <TerminologyLesson onBack={closeChapter} finale={<><TerminologyStudyFinale onProgressChange={onProgressChange} /><ExamPreparationLink area="Terminologie" /></>} />;
   if (selectedChapter === "Medical English") return <MedicalEnglishLesson onBack={closeChapter} finale={<MedicalEnglishStudyFinale onProgressChange={onProgressChange} />} />;
+  if (selectedChapter === "Wissenschaftliches Arbeiten") return <WissenschaftlichesArbeitenLesson onBack={closeChapter} />;
   if (selectedChapter === "Fragenkatalog") return <ExamPreparation2026 onBack={closeChapter} initialArea={window.location.pathname === "/schriftlich/verdauung" ? "Abdomen" : new URLSearchParams(window.location.search).get("bereich") ?? ""} />;
   if (selectedChapter === "Medizinische Diagnostik") return <DiagnostikLesson onBack={closeChapter} finale={<><DiagnostikStudyFinale onProgressChange={onProgressChange} /><ExamPreparationLink area="Diagnostik" /></>} />;
   if (selectedChapter === "Hygiene & Infektionsschutz") return <HygieneLesson onBack={closeChapter} finale={<><HygieneStudyFinale onProgressChange={onProgressChange} /><ExamPreparationLink area="Hygiene & Immunabwehr" /></>} />;
   if (selectedChapter === "Pharmakologie") return <PharmakologieLesson onBack={closeChapter} finale={<><PharmakologieStudyFinale onProgressChange={onProgressChange} /><ExamPreparationLink area="Pharmakologie" /></>} />;
   if (selectedChapter === "Probeexamen") return <WrittenStateExam onBack={closeChapter} />;
-  return <section className="page-section written-library-page"><div className="section-heading"><div><span className="eyebrow">Schriftliche Prüfung · Lesekapitel</span><h1>Neun Fachbereiche und Prüfungstraining</h1><p>Lerne die Inhalte kapitelweise und prüfe sie anschließend unter realistischen Zeitbedingungen in drei getrennten Klausuren.</p></div><div className="source-badge"><b>{chapters.length}</b><span>Fachbereiche</span></div></div><button className="written-exam-feature" type="button" onClick={() => openChapter("Probeexamen")}><span>Examen</span><div><small>Neu · 3 × 120 Minuten</small><h2>Schriftliches Probeexamen</h2><p>Drei Klausuren nach den Themenfeldern des § 15 NotSan-APrV – mit Timer, gespeichertem Zwischenstand und Auswertung nach Abgabe.</p></div><b>Generalprobe starten →</b></button><button className="written-exam-feature" type="button" onClick={() => openChapter("Fragenkatalog")}><span>SP 01–08</span><div><small>Fragenkatalog 2026</small><h2>Prüfungsfragen mit Lösungen</h2><p>279 offene Aufgaben, nach Themen sortiert und mit den Lernkapiteln verknüpft.</p></div><b>Fragen öffnen →</b></button><div className="written-reading-grid">{chapters.map((chapter) => <button type="button" className={chapter.ready ? "ready" : "pending"} key={chapter.title} onClick={() => chapter.ready && openChapter(chapter.title)} disabled={!chapter.ready}><header><span>{chapter.icon}</span><small>{chapter.number}</small></header><div className="written-card-copy"><h2>{chapter.title}</h2><p>{chapter.text}</p></div><footer><b>{chapter.ready ? chapter.meta : "Noch kein Material hinterlegt"}</b><span>{chapter.ready ? "Kapitel öffnen →" : "Wird später ausgebaut"}</span></footer></button>)}</div><p className="orientation-note">Lernunterlagen werden mit den jeweils einschlägigen fachlichen Grundlagen abgeglichen. Maßgeblich bleiben aktuelle Vorschriften, lokale SOP/VFA und dienstliche Weisungen.</p></section>;
+  return <section className="page-section written-library-page"><div className="section-heading"><div><span className="eyebrow">Schriftliche Prüfung · Lesekapitel</span><h1>Fachbereiche und Prüfungstraining</h1><p>Lerne die Inhalte kapitelweise und prüfe sie anschließend unter realistischen Zeitbedingungen in drei getrennten Klausuren.</p></div><div className="source-badge"><b>{chapters.length}</b><span>Fachbereiche</span></div></div><button className="written-exam-feature" type="button" onClick={() => openChapter("Probeexamen")}><span>Examen</span><div><small>Neu · 3 × 120 Minuten</small><h2>Schriftliches Probeexamen</h2><p>Drei Klausuren nach den Themenfeldern des § 15 NotSan-APrV – mit Timer, gespeichertem Zwischenstand, Sofortlösung pro Aufgabe und Gesamtauswertung.</p></div><b>Generalprobe starten →</b></button><button className="written-exam-feature" type="button" onClick={() => openChapter("Fragenkatalog")}><span>SP 01–08</span><div><small>Fragenkatalog 2026</small><h2>Prüfungsfragen mit Lösungen</h2><p>Offene Aufgaben, nach Themen sortiert und mit den Lernkapiteln verknüpft.</p></div><b>Fragen öffnen →</b></button><div className="written-reading-grid">{chapters.map((chapter) => <button type="button" className={chapter.ready ? "ready" : "pending"} key={chapter.title} onClick={() => chapter.ready && openChapter(chapter.title)} disabled={!chapter.ready}><header><span>{chapter.icon}</span><small>{chapter.number}</small></header><div className="written-card-copy"><h2>{chapter.title}</h2><p>{chapter.text}</p></div><footer><b>{chapter.ready ? chapter.meta : "Noch kein Material hinterlegt"}</b><span>{chapter.ready ? "Kapitel öffnen →" : "Wird später ausgebaut"}</span></footer></button>)}</div><p className="orientation-note">Lernunterlagen werden mit den jeweils einschlägigen fachlichen Grundlagen abgeglichen. Maßgeblich bleiben aktuelle Vorschriften, lokale SOP/VFA und dienstliche Weisungen.</p></section>;
 }
 
 const legalSectionOrder: Record<string, { order: number; displayNumber: string }> = {
@@ -1963,7 +1988,7 @@ function FlashcardTraining({ sourceCards, condition, onProgressChange }: { sourc
 }
 
 type ChoiceOption = { text: string; correct?: boolean };
-type MultipleChoiceQuestion = { id: string; prompt: string; options: ChoiceOption[]; source: string; difficulty: 1 | 2 | 3; mode?: "single" | "multiple"; sourceTopic?: TrainingTopic; sourceTitle?: string };
+type MultipleChoiceQuestion = { id: string; prompt: string; options: ChoiceOption[]; source: string; difficulty: 1 | 2 | 3; mode?: "single" | "multiple"; sourceTopic?: TrainingTopic; sourceTitle?: string; sourcePath?: string };
 
 const acsMultipleChoiceQuestions: MultipleChoiceQuestion[] = [
   { id: "acs-sc-01", prompt: "Welche Gruppe beschreibt das akute Koronarsyndrom vollständig?", options: [{ text: "Instabile Angina pectoris, NSTEMI und STEMI", correct: true }, { text: "Stabile Angina pectoris, Perikarditis und STEMI" }, { text: "NSTEMI, Myokarditis und Aortendissektion" }, { text: "STEMI, Lungenödem und stabile Angina pectoris" }], source: "Das ACS umfasst instabile Angina pectoris, NSTEMI und STEMI.", difficulty: 1 },
@@ -2326,17 +2351,24 @@ function readMultipleChoiceSession(storageKey: string, questionBank: MultipleCho
   } catch { return null; }
 }
 
+function fitsInitialSelection(saved: StoredMultipleChoiceSession | null, initialQuestionIds?: string[]) {
+  if (!saved || !initialQuestionIds) return saved;
+  const answeredIds = new Set(saved.answeredKeys);
+  const openIds = new Set(saved.questions.map((question) => question.id).filter((id) => !answeredIds.has(id)));
+  return openIds.size === initialQuestionIds.length && initialQuestionIds.every((id) => openIds.has(id)) ? saved : null;
+}
+
 function mcDayKey(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
-function MultipleChoiceQuiz({ questionBank, condition, onProgressChange, standalone = false, onTrainingStateChange, initialRoundSize = 10, autoStart = false, persistenceKey = "" }: { questionBank: MultipleChoiceQuestion[]; condition: string; onProgressChange: (progress: QuestionProgress) => void; standalone?: boolean; onTrainingStateChange?: (state: { current: number; total: number } | null) => void; initialRoundSize?: 5 | 10 | "all"; autoStart?: boolean; persistenceKey?: string }) {
+function MultipleChoiceQuiz({ questionBank, condition, onProgressChange, standalone = false, onTrainingStateChange, initialRoundSize = 10, autoStart = false, persistenceKey = "", initialQuestionIds }: { questionBank: MultipleChoiceQuestion[]; condition: string; onProgressChange: (progress: QuestionProgress) => void; standalone?: boolean; onTrainingStateChange?: (state: { current: number; total: number } | null) => void; initialRoundSize?: 5 | 10 | "all"; autoStart?: boolean; persistenceKey?: string; initialQuestionIds?: string[] }) {
   const resolvedPersistenceKey = persistenceKey || (condition === "Fällige Wiederholung" ? `${condition}:${mcDayKey()}:${autoStart ? questionBank[0]?.id || "einzeln" : "alle"}` : condition);
   const sessionStorageKey = `notsan-mc-session-v1:${resolvedPersistenceKey}`;
-  const [restoredSession] = useState(() => readMultipleChoiceSession(sessionStorageKey, questionBank));
+  const [restoredSession] = useState(() => fitsInitialSelection(readMultipleChoiceSession(sessionStorageKey, questionBank), initialQuestionIds));
   const sessionUserId = getActiveLearningUserId();
   const [cloudHydratedUserId, setCloudHydratedUserId] = useState<string | null>(() => sessionUserId ? null : "guest");
-  const [questions, setQuestions] = useState<MultipleChoiceQuestion[]>(() => restoredSession?.questions || (autoStart ? questionBank.slice(0, 1) : []));
+  const [questions, setQuestions] = useState<MultipleChoiceQuestion[]>(() => restoredSession?.questions || (autoStart ? initialQuestionIds ? questionBank.filter((question) => initialQuestionIds.includes(question.id)) : questionBank.slice(0, 1) : []));
   const [questionIndex, setQuestionIndex] = useState(() => restoredSession ? Math.min(restoredSession.questionIndex, restoredSession.questions.length - 1) : 0);
   const [selections, setSelections] = useState<Record<string, number[]>>(() => restoredSession?.selections || {});
   const [answeredKeys, setAnsweredKeys] = useState<string[]>(() => restoredSession?.answeredKeys || []);
@@ -2347,6 +2379,7 @@ function MultipleChoiceQuiz({ questionBank, condition, onProgressChange, standal
   const [bookmarks, setBookmarks] = useState<string[]>(() => readBookmarks());
   const [skipStreak, setSkipStreak] = useState(() => restoredSession?.skipStreak || 0);
   const [sessionQuestionBank] = useState(questionBank);
+  const [sessionInitialIds] = useState(initialQuestionIds);
   const [sessionTrainingStateChange] = useState(() => onTrainingStateChange);
   // Question ids are repository-wide identities. Mixed rounds must not invent a
   // second progress/bookmark identity for the same question.
@@ -2357,7 +2390,7 @@ function MultipleChoiceQuiz({ questionBank, condition, onProgressChange, standal
     let active = true;
     void loadMultipleChoiceSession(sessionUserId, resolvedPersistenceKey).then((remote) => {
       if (!active) return;
-      const remoteSession = validateMultipleChoiceSession(remote?.payload as StoredMultipleChoiceSession | null, sessionQuestionBank);
+      const remoteSession = fitsInitialSelection(validateMultipleChoiceSession(remote?.payload as StoredMultipleChoiceSession | null, sessionQuestionBank), sessionInitialIds);
       const localTimestamp = restoredSession?.updatedAt || "";
       const remoteTimestamp = remote?.updatedAt || remoteSession?.updatedAt || "";
       if (remoteSession && remoteTimestamp > localTimestamp) {
@@ -2376,7 +2409,7 @@ function MultipleChoiceQuiz({ questionBank, condition, onProgressChange, standal
       setCloudHydratedUserId(sessionUserId);
     }).catch(() => { if (active) setCloudHydratedUserId(sessionUserId); });
     return () => { active = false; };
-  }, [initialRoundSize, resolvedPersistenceKey, restoredSession, sessionQuestionBank, sessionStorageKey, sessionTrainingStateChange, sessionUserId]);
+  }, [initialRoundSize, resolvedPersistenceKey, restoredSession, sessionInitialIds, sessionQuestionBank, sessionStorageKey, sessionTrainingStateChange, sessionUserId]);
 
   useEffect(() => {
     if (!sessionStorageKey) return;
@@ -2396,12 +2429,13 @@ function MultipleChoiceQuiz({ questionBank, condition, onProgressChange, standal
   }, [answeredKeys, cloudHydratedUserId, correctAnswers, finished, questionIndex, questions, resolvedPersistenceKey, roundSize, selections, sessionStorageKey, sessionUserId, skipStreak, wrongQuestions]);
 
   useEffect(() => {
-    if (!restoredSession?.questions.length) return;
-    onTrainingStateChange?.({ current: Math.min(restoredSession.answeredKeys.length + 1, restoredSession.questions.length), total: restoredSession.questions.length });
-  }, [onTrainingStateChange, restoredSession]);
+    const total = restoredSession?.questions.length ?? (autoStart ? sessionInitialIds?.length ?? Math.min(sessionQuestionBank.length, 1) : 0);
+    if (total) sessionTrainingStateChange?.({ current: Math.min((restoredSession?.answeredKeys.length || 0) + 1, total), total });
+  }, [autoStart, restoredSession, sessionInitialIds, sessionQuestionBank, sessionTrainingStateChange]);
 
   const start = () => {
-    const shuffled = shuffledQuestions(questionBank, questions);
+    const bank = sessionInitialIds ? questionBank.filter((question) => sessionInitialIds.includes(question.id)) : questionBank;
+    const shuffled = shuffledQuestions(bank, questions);
     const limit = roundSize === "all" ? shuffled.length : Math.min(roundSize, shuffled.length);
     setQuestions(shuffled.slice(0, limit)); setQuestionIndex(0); setSelections({}); setAnsweredKeys([]); setCorrectAnswers(0); setFinished(false); setWrongQuestions([]); setSkipStreak(0);
     onTrainingStateChange?.({ current: 1, total: limit });
@@ -2442,7 +2476,7 @@ function MultipleChoiceQuiz({ questionBank, condition, onProgressChange, standal
   const correctIndices = question.options.flatMap((option,index) => option.correct ? [index] : []);
   const wasCorrect = answered && selected.length === correctIndices.length && selected.every(index => correctIndices.includes(index));
   const bookmarked = bookmarks.includes(currentKey);
-  return <section className={`chapter-quiz ${standalone ? "standalone" : ""}`}><div className="chapter-quiz-head"><div><span className="choice-type-badge multiple">Multiple Choice</span><small>{question.sourceTitle || condition} · {answeredKeys.length} bearbeitet · {unanswered} offen · {questions.length} insgesamt</small></div><button className={`bookmark-question ${bookmarked ? "active" : ""}`} type="button" onClick={toggleBookmark} aria-pressed={bookmarked} aria-label={bookmarked ? "Frage nicht mehr merken" : "Frage merken"}>{bookmarked ? "★ Gemerkt" : "☆ Merken"}</button></div><h2>{question.prompt}</h2><div className="multiple-choice-actions">{question.options.map((option,index) => { const chosen=selected.includes(index); const answerClass=answered ? option.correct ? "correct" : chosen ? "wrong" : "dimmed" : chosen ? "selected" : ""; return <button key={option.text} type="button" className={answerClass} disabled={answered} aria-pressed={chosen} onClick={() => setSelections(current => ({...current,[currentKey]:toggleMultipleChoiceSelection(current[currentKey] || [], index)}))}><span>{String.fromCharCode(65+index)}</span><b>{option.text}</b></button>})}</div>{!answered && <div className="quiz-open-actions"><button className="check-multiple-answer" onClick={evaluate} disabled={!selected.length}>Auswahl prüfen</button><button type="button" onClick={skip}>Später beantworten</button>{skipStreak >= unanswered && <button type="button" onClick={() => { setFinished(true); onTrainingStateChange?.(null); }}>Runde mit offenen Fragen beenden</button>}</div>}{answered && <div className={`quiz-source-answer ${wasCorrect ? "correct" : "wrong"}`}><b>{wasCorrect ? "Richtig beantwortet" : "Falsch beantwortet"}</b><p>{question.source}</p><div className="quiz-explanation-actions">{question.sourceTopic && <button type="button" onClick={() => window.open(`/muendlich/${question.sourceTopic}?return=training`, "notsan-reading")}>Kapitel nachlesen</button>}<button onClick={next}>{unanswered ? "Nächste offene Frage" : "Ergebnis anzeigen"} →</button></div></div>}</section>;
+  return <section className={`chapter-quiz ${standalone ? "standalone" : ""}`}><div className="chapter-quiz-head"><div><span className="choice-type-badge multiple">Multiple Choice</span><small>{question.sourceTitle || condition} · {answeredKeys.length} bearbeitet · {unanswered} offen · {questions.length} insgesamt</small></div><button className={`bookmark-question ${bookmarked ? "active" : ""}`} type="button" onClick={toggleBookmark} aria-pressed={bookmarked} aria-label={bookmarked ? "Frage nicht mehr merken" : "Frage merken"}>{bookmarked ? "★ Gemerkt" : "☆ Merken"}</button></div><h2>{question.prompt}</h2><div className="multiple-choice-actions">{question.options.map((option,index) => { const chosen=selected.includes(index); const answerClass=answered ? option.correct ? "correct" : chosen ? "wrong" : "dimmed" : chosen ? "selected" : ""; return <button key={option.text} type="button" className={answerClass} disabled={answered} aria-pressed={chosen} onClick={() => setSelections(current => ({...current,[currentKey]:toggleMultipleChoiceSelection(current[currentKey] || [], index)}))}><span>{String.fromCharCode(65+index)}</span><b>{option.text}</b></button>})}</div>{!answered && <div className="quiz-open-actions"><button className="check-multiple-answer" onClick={evaluate} disabled={!selected.length}>Auswahl prüfen</button><button type="button" onClick={skip}>Später beantworten</button>{skipStreak >= unanswered && <button type="button" onClick={() => { setFinished(true); onTrainingStateChange?.(null); }}>Runde mit offenen Fragen beenden</button>}</div>}{answered && <div className={`quiz-source-answer ${wasCorrect ? "correct" : "wrong"}`}><b>{wasCorrect ? "Richtig beantwortet" : "Falsch beantwortet"}</b><p>{question.source}</p><div className="quiz-explanation-actions">{(question.sourcePath || question.sourceTopic) && <button type="button" onClick={() => window.open(`${question.sourcePath || `/muendlich/${question.sourceTopic}`}?return=training`, "notsan-reading", "noopener")}>Kapitel nachlesen</button>}<button onClick={next}>{unanswered ? "Nächste offene Frage" : "Ergebnis anzeigen"} →</button></div></div>}</section>;
 }
 function QuestionPanel() {
   return <div className="ai-question-panel"><div><span className="eyebrow">Nach dem Lesen</span><h2>Fragen aus diesem Kapitel erstellen</h2><p>Die KI-Funktion wird später ausschließlich den hinterlegten Kapitelinhalt als Grundlage verwenden.</p></div><button className="primary-button" disabled>KI-Fragen erstellen</button></div>;
@@ -2566,11 +2600,6 @@ const learningPlanQuestionLabels = Object.fromEntries(Object.entries(trainingQue
   const topicTitle = learningPlanTopics.find((chapter) => chapter.topic === topic)?.title || topic;
   return (questions || []).map((question) => [question.id, { prompt: question.prompt, topicTitle }]);
 }));
-const caseGeneratorTopics = oralTrainingChapters.map((chapter) => {
-  const number = Number.parseInt(chapter.number, 10);
-  const category = topicGroups.find((group) => (group.topicNumbers as readonly number[]).includes(number))?.name || "Weitere Notfallbilder";
-  return { topic: chapter.topic, title: chapter.title, category };
-});
 
 function getAvailableQuestionIds() {
   return [...new Set(Object.values(trainingQuestionBanks).flatMap((questions) => (questions || []).map((question) => question.id)))];
@@ -2641,21 +2670,22 @@ function QuizLanding({ track, setTrack, onSelect, onMixed, progress }: { track: 
   </section>;
 }
 
-function QuizTraining({ onProgressChange, progress, selectedTopic, reviewMode, reviewQuestionId, setSelectedTopic, onReviewBack }: { onProgressChange: (progress: QuestionProgress) => void; progress: QuestionProgress; selectedTopic: TrainingTopic | null; reviewMode: ReviewMode; reviewQuestionId: string | null; setSelectedTopic: (topic: TrainingTopic | null) => void; onReviewBack: () => void }) {
+function QuizTraining({ onProgressChange, progress, selectedTopic, reviewMode, reviewQuestionId, dailyQuestionRound, setSelectedTopic, onReviewBack }: { onProgressChange: (progress: QuestionProgress) => void; progress: QuestionProgress; selectedTopic: TrainingTopic | null; reviewMode: ReviewMode; reviewQuestionId: string | null; dailyQuestionRound: DailyQuestionRound | null; setSelectedTopic: (topic: TrainingTopic | null) => void; onReviewBack: () => void }) {
   const [track, setTrack] = useState<"oral" | "written">("oral");
   const [trainingProgress, setTrainingProgress] = useState<{ current: number; total: number } | null>(null);
   const [mixedQuestions, setMixedQuestions] = useState<MultipleChoiceQuestion[] | null>(null);
   if (reviewMode === "due") {
-    const dueIds = new Set(dueQuestionIds(progress));
+    const dueIds = new Set(dailyQuestionRound?.allIds ?? dueQuestionIds(progress));
     const seen = new Set<string>();
     const dueQuestions = Object.entries(trainingQuestionBanks).flatMap(([topic, questions]) => questions.flatMap((question) => {
       if ((!dueIds.has(question.id) && question.id !== reviewQuestionId) || seen.has(question.id)) return [];
       seen.add(question.id);
       const chapter = oralTrainingChapters.find((item) => item.topic === topic);
-      return [{ ...question, sourceTopic: topic as TrainingTopic, sourceTitle: chapter?.title || topic }];
+      const written = writtenLearningPlanTopics.find((item) => item.topic === topic);
+      return [{ ...question, sourceTopic: topic as TrainingTopic, sourceTitle: written?.title || chapter?.title || topic, sourcePath: written?.writtenPath }];
     })).sort((a, b) => Number(b.id === reviewQuestionId) - Number(a.id === reviewQuestionId));
     const reviewQuestions = reviewQuestionId ? dueQuestions.filter((question) => question.id === reviewQuestionId) : dueQuestions;
-    return <section className={`quiz-page mc-training-page ${trainingProgress ? "is-active" : ""}`}><button className="back-button" onClick={() => { setTrainingProgress(null); onReviewBack(); }}>← Zurück zum Lernplan</button>{trainingProgress ? <div className="active-training-heading"><div><span className="eyebrow">Fällige Wiederholung</span><h1>{reviewQuestionId ? "Gezielte Frage" : "Alle fälligen Fragen"}</h1></div><b>Frage {trainingProgress.current} von {trainingProgress.total}</b></div> : !reviewQuestionId && <div className="section-heading"><div><span className="eyebrow">Lernplan · Wiederholen</span><h1>Alle fälligen Fragen sind ausgewählt.</h1><p>Die Runde enthält alle heute fälligen Fragen aus deinen begonnenen Themen. Du musst keine Kapitel einzeln auswählen.</p></div><div className="source-badge"><b>{reviewQuestions.length}</b><span>fällig</span></div></div>}{reviewQuestions.length || trainingProgress ? <MultipleChoiceQuiz key={reviewQuestionId || "all-due"} standalone autoStart={Boolean(reviewQuestionId)} initialRoundSize="all" questionBank={reviewQuestions} condition="Fällige Wiederholung" onProgressChange={onProgressChange} onTrainingStateChange={setTrainingProgress} /> : <div className="written-training-empty"><span>✓</span><div><small>Wiederholung erledigt</small><h2>Keine Fragen mehr fällig</h2><p>Dein Lernplan wird nach der nächsten Fälligkeit automatisch aktualisiert.</p></div></div>}</section>;
+    return <section className={`quiz-page mc-training-page ${trainingProgress ? "is-active" : ""}`}><button className="back-button" onClick={() => { setTrainingProgress(null); onReviewBack(); }}>← Zurück zum Lernplan</button>{trainingProgress ? <div className="active-training-heading"><div><span className="eyebrow">Fällige Wiederholung</span><h1>{reviewQuestionId ? "Gezielte Frage" : "Alle fälligen Fragen"}</h1></div><b>Frage {trainingProgress.current} von {trainingProgress.total}</b></div> : !reviewQuestionId && <div className="section-heading"><div><span className="eyebrow">Lernplan · Wiederholen</span><h1>Alle fälligen Fragen sind ausgewählt.</h1><p>Die Runde enthält alle heute fälligen Fragen aus deinen begonnenen Themen. Du musst keine Kapitel einzeln auswählen.</p></div><div className="source-badge"><b>{reviewQuestions.length}</b><span>fällig</span></div></div>}{reviewQuestions.length || trainingProgress ? <MultipleChoiceQuiz key={reviewQuestionId || "all-due"} standalone autoStart={Boolean(reviewQuestionId || dailyQuestionRound)} initialQuestionIds={dailyQuestionRound?.openIds} persistenceKey={dailyQuestionRound ? `Fällige Wiederholung:${dailyQuestionRound.day}:alle` : ""} initialRoundSize="all" questionBank={reviewQuestions} condition="Fällige Wiederholung" onProgressChange={onProgressChange} onTrainingStateChange={setTrainingProgress} /> : <div className="written-training-empty"><span>✓</span><div><small>Wiederholung erledigt</small><h2>Keine Fragen mehr fällig</h2><p>Dein Lernplan wird nach der nächsten Fälligkeit automatisch aktualisiert.</p></div></div>}</section>;
   }
   if (selectedTopic === "opiatintoxikation") {
     const filteredBank = reviewMode === "wrong" ? opiatintoxikationQuestions.filter((question) => progress[question.id]?.correctCount === 0) : reviewMode === "once" ? opiatintoxikationQuestions.filter((question) => progress[question.id]?.correctCount === 1) : reviewMode === "twice" ? opiatintoxikationQuestions.filter((question) => progress[question.id]?.correctCount === 2) : opiatintoxikationQuestions;

@@ -2,12 +2,13 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import DeviceViewportSupport from "./device-viewport-support";
 import { OfflineBootstrap } from "./offline-support";
+import { getAppVersion } from "./lib/app-version";
 import "./globals.css";
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0b2634",
+  themeColor: "#ffffff",
   viewportFit: "cover",
 };
 
@@ -25,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
     appleWebApp: {
       capable: true,
       title: "NotSan Prüfung",
-      statusBarStyle: "black-translucent",
+      statusBarStyle: "black",
     },
     formatDetection: { telephone: false },
     icons: {
@@ -52,5 +53,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="de"><body><DeviceViewportSupport /><OfflineBootstrap />{children}</body></html>;
+  return <html lang="de"><body><DeviceViewportSupport /><OfflineBootstrap installedVersion={getAppVersion()} />{children}</body></html>;
 }

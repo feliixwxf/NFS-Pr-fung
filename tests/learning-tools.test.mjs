@@ -4,7 +4,6 @@ import test from "node:test";
 
 const page = await readFile(new URL("../app/main-app.tsx", import.meta.url), "utf8");
 const plan = await readFile(new URL("../app/learning-plan.tsx", import.meta.url), "utf8");
-const cases = await readFile(new URL("../app/case-generator.tsx", import.meta.url), "utf8");
 const tutor = await readFile(new URL("../app/ai-exam-tutor.tsx", import.meta.url), "utf8");
 const writtenExam = await readFile(new URL("../app/written-state-exam.tsx", import.meta.url), "utf8");
 const barotrauma = await readFile(new URL("../app/barotrauma-lesson.tsx", import.meta.url), "utf8");
@@ -68,6 +67,21 @@ test("ongoing multiple-choice rounds sync privately across signed-in devices", (
   assert.match(mcSessionMigration, /auth\.uid\(\).*user_id/);
 });
 
+test("returning to an open page does not rewind it or resync the same login", async () => {
+  assert.doesNotMatch(page, /addEventListener\("pageshow", alignInitialViewport\)/);
+  assert.match(page, /if \(currentUserId === userId\) return;/);
+  const anatomy = await readFile(new URL("../app/anatomy-library.tsx", import.meta.url), "utf8");
+  assert.match(anatomy, /readSlide\(initialSlug\)\?\.page/);
+  assert.match(anatomy, /sessionStorage\.setItem\(PAGE_STATE_KEY/);
+});
+
+test("daily review links restore direct questions and link written questions to the written lesson", () => {
+  assert.match(page, /query\.get\("filter"\) === "faellig"/);
+  assert.match(page, /setReviewQuestionId\(due \? query\.get\("frage"\) : null\)/);
+  assert.match(page, /sourcePath: written\?\.writtenPath/);
+  assert.match(page, /question\.sourcePath \|\| `\/muendlich\//);
+});
+
 test("personal learning features follow the signed-in account across devices", () => {
   assert.match(personalFeatureSync, /personal-features-v1/);
   assert.match(personalFeatureSync, /notsan-question-bookmarks-v1/);
@@ -99,12 +113,13 @@ test("oral lesson chunks prefetch before a chapter is opened", () => {
   assert.match(page, /onTouchStart=\{prepare\}/);
 });
 
-test("case generator and tutor keep follow-ups scoped to the active examination", () => {
-  assert.match(cases, /notsan-open-tutor/);
-  assert.match(cases, /Eine vollständige mündliche Prüfung/);
-  assert.doesNotMatch(cases, /VFA-Prüfung/);
-  assert.doesNotMatch(cases, /<b>Mündliche Nachfragen<\/b>/);
-  assert.match(cases, /Gezielte Nachfragen gehören automatisch zur Prüfung/);
+test("the removed case generator is no longer reachable and its legacy link opens the plan", () => {
+  assert.doesNotMatch(page, /CaseGenerator|Fallgenerator/);
+  assert.doesNotMatch(plan, /onCases|Fall generieren/);
+  assert.match(page, /path === "\/falltraining"\) setView\("plan"\)/);
+});
+
+test("tutor keeps follow-ups scoped to the active examination", () => {
   assert.match(tutor, /window\.addEventListener\("notsan-open-tutor"/);
   assert.match(tutor, /Vorbereitungszeit: 20 Minuten/);
   assert.match(tutor, /adaptiveFollowUp/);
@@ -144,7 +159,6 @@ test("case generator and tutor keep follow-ups scoped to the active examination"
   assert.match(knowledge, /bundle-branch-a\.svg/);
   assert.match(knowledge, /ekg-strip-lbbb/);
   assert.match(knowledge, /bundle-branch-b\.svg/);
-  assert.match(cases, /Therapie und Dosierungen werden gegen die hinterlegten VFA-Inhalte geprüft/);
 });
 
 test("global tutor exposes only EKG training and written exams reshuffle every attempt", () => {
@@ -218,15 +232,15 @@ test("offline worker caches the app shell and visited same-origin assets", () =>
   assert.match(offlineSupport, /Neue Version verfügbar/);
   assert.match(offlineSupport, /controllerchange/);
   assert.match(offlineSupport, /visibilitychange/);
-  assert.match(offlineSupport, /APP_VERSION_KEY/);
+  assert.match(offlineSupport, /installedVersion: string/);
   assert.match(offlineSupport, /fetch\(`\/api\/app-version/);
   assert.match(offlineSupport, /installedVersion !== remoteVersion/);
   assert.match(offlineSupport, /Jetzt aktualisieren/);
   assert.match(offlineSupport, /window\.location\.replace/);
-  assert.match(appVersionRoute, /VERCEL_GIT_COMMIT_SHA/);
+  assert.match(appVersionRoute, /getAppVersion\(\)/);
   assert.match(appVersionRoute, /Cache-Control.*no-store/);
   assert.match(serviceWorker, /CACHE_APP_SHELL/);
-  assert.match(serviceWorker, /notsan-offline-v6/);
+  assert.match(serviceWorker, /notsan-offline-v7/);
   assert.match(serviceWorker, /request\.mode === "navigate"/);
   assert.match(serviceWorker, /caches\.match\("\/"\)/);
   assert.match(serviceWorker, /\["script", "style", "font", "image"\]/);
@@ -237,6 +251,10 @@ test("iPad viewport support handles keyboard, split view, touch and standalone m
   assert.match(layout, /width:\s*["']device-width["']/);
   assert.match(layout, /initialScale:\s*1/);
   assert.match(layout, /viewportFit:\s*["']cover["']/);
+  assert.match(layout, /statusBarStyle:\s*"black"/);
+  assert.doesNotMatch(layout, /black-translucent/);
+  assert.match(styles, /--screen-safe-top:\s*env\(safe-area-inset-top, 0px\)/);
+  assert.match(styles, /\.topbar \.header-clock\s*\{\s*position:static; transform:none/);
   assert.match(viewportSupport, /window\.visualViewport/);
   assert.match(viewportSupport, /keyboard-open/);
   assert.match(styles, /-webkit-text-size-adjust:100%/);

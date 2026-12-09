@@ -4,10 +4,25 @@ import { existsSync, readFileSync } from "node:fs";
 
 test("Geburtskapitel zeigt Anatomie, Trimester und vollständige Geburtsmechanik", () => {
   const page = readFileSync(new URL("../app/core-oral-lessons.tsx", import.meta.url), "utf8");
-  for (const text of ["Innere Geschlechtsorgane", "Äußere Geschlechtsorgane", "1. Trimester", "2. Trimester", "3. Trimester", "geburtsmechanik-zentriert.png"]) {
+  for (const text of ["<ObstetricAnatomy />", "1. Trimester", "13+6 SSW", "14+0 bis 27+6 SSW", "28+0 SSW", "geburtsmechanik-hd.png"]) {
     assert.ok(page.includes(text), text);
   }
-  assert.ok(existsSync(new URL("../public/lessons/geburt/geburtsmechanik-zentriert.png", import.meta.url)));
+  const image = readFileSync(new URL("../public/lessons/geburt/geburtsmechanik-hd.png", import.meta.url));
+  assert.ok(image.readUInt32BE(16) >= 2000, "Geburtsmechanik hat mindestens 2.000 Pixel Breite");
+});
+
+test("Geburt und EUG verwenden dieselben zwei Anatomieansichten", () => {
+  const lesson = readFileSync(new URL("../app/eug-lesson.tsx", import.meta.url), "utf8");
+  assert.match(lesson, /<ObstetricAnatomy \/>/);
+  assert.match(lesson, /einnistungsorte\.svg/);
+  assert.ok(existsSync(new URL("../public/lessons/eug/einnistungsorte.svg", import.meta.url)));
+  const anatomy = readFileSync(new URL("../app/obstetric-anatomy.tsx", import.meta.url), "utf8");
+  assert.match(anatomy, /Innere Geschlechtsorgane/);
+  assert.match(anatomy, /Äußere Geschlechtsorgane/);
+  for (const file of ["anatomie-frontal-klar.png", "anatomie-sagittal-klar.png"]) {
+    assert.ok(anatomy.includes(file), file);
+    assert.ok(existsSync(new URL(`../public/lessons/eug/${file}`, import.meta.url)), file);
+  }
 });
 
 test("zusätzliche VFA-43-Fragen prüfen Dosis, Zeit und Notfallsituationen", () => {

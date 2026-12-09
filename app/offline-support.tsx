@@ -2,71 +2,94 @@
 
 import { useEffect, useState } from "react";
 
-const APP_VERSION_KEY = "notsan-app-version-v1";
+const CHECK_UPDATE_EVENT = "notsan-check-app-update";
 
-export function OfflineBootstrap() {
+export function OfflineBootstrap({ installedVersion }: { installedVersion: string }) {
   const [updateReady, setUpdateReady] = useState(false);
   const [latestVersion, setLatestVersion] = useState("");
+  const [installing, setInstalling] = useState(false);
+  const [updateMessage, setUpdateMessage] = useState("");
   useEffect(() => {
-    if (!("serviceWorker" in navigator)) return;
-    const isLocalhost = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
-    if (isLocalhost) {
+    const currentUrl = new URL(window.location.href);
+    if (currentUrl.searchParams.has("app-version")) {
+      currentUrl.searchParams.delete("app-version");
+      window.history.replaceState(window.history.state, "", currentUrl);
+    }
+    const worker = "serviceWorker" in navigator ? navigator.serviceWorker : null;
+    if (["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname)) {
       // Dev bundles change frequently. A cached bundle can leave localhost on the loading screen.
-      void navigator.serviceWorker.getRegistrations().then((registrations) => Promise.all(registrations.map((registration) => registration.unregister())));
-      if ("caches" in window) void caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith("notsan-offline-")).map((key) => caches.delete(key))));
+      void worker?.getRegistrations().then((registrations) => Promise.all(registrations.map((registration) => registration.unregister()))).catch(() => undefined);
+      if ("caches" in window) void caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith("notsan-offline-")).map((key) => caches.delete(key)))).catch(() => undefined);
       return;
     }
-    const hadController = Boolean(navigator.serviceWorker.controller);
-    const showUpdate = () => { if (hadController) setUpdateReady(true); };
     const checkForUpdate = async () => {
       if (document.visibilityState !== "visible" || !navigator.onLine) return;
       try {
-        const [registration, response] = await Promise.all([
-          navigator.serviceWorker.getRegistration(),
-          fetch(`/api/app-version?t=${Date.now()}`, { cache: "no-store" }),
-        ]);
-        await registration?.update();
+        const response = await fetch(`/api/app-version?t=${Date.now()}`, { cache: "no-store" });
         if (!response.ok) return;
         const payload = await response.json() as { version?: unknown };
         const remoteVersion = typeof payload.version === "string" ? payload.version : "";
         if (!remoteVersion || remoteVersion === "local") return;
         setLatestVersion(remoteVersion);
-        const installedVersion = localStorage.getItem(APP_VERSION_KEY);
-        if (hadController && installedVersion !== remoteVersion) setUpdateReady(true);
-        else if (!hadController && !installedVersion) localStorage.setItem(APP_VERSION_KEY, remoteVersion);
+        setUpdateReady(installedVersion !== remoteVersion);
       } catch {
         // A transient network error must never block the learning app.
       }
     };
-    navigator.serviceWorker.addEventListener("controllerchange", showUpdate);
-    document.addEventListener("visibilitychange", checkForUpdate);
-    window.addEventListener("online", checkForUpdate);
+    const checkAfterResume = () => {
+      if (document.visibilityState !== "visible" || !navigator.onLine) return;
+      void checkForUpdate();
+      void worker?.getRegistration().then((registration) => registration?.update()).catch(() => undefined);
+    };
+    worker?.addEventListener("controllerchange", checkForUpdate);
+    document.addEventListener("visibilitychange", checkAfterResume);
+    window.addEventListener("online", checkAfterResume);
+    window.addEventListener("pageshow", checkAfterResume);
+    window.addEventListener(CHECK_UPDATE_EVENT, checkForUpdate);
     const interval = window.setInterval(() => { void checkForUpdate(); }, 5 * 60 * 1000);
-    void navigator.serviceWorker.register("/sw.js").then(() => checkForUpdate()).catch(() => undefined);
+    void worker?.register("/sw.js", { updateViaCache: "none" }).catch(() => undefined);
+    void checkForUpdate();
     return () => {
-      navigator.serviceWorker.removeEventListener("controllerchange", showUpdate);
-      document.removeEventListener("visibilitychange", checkForUpdate);
-      window.removeEventListener("online", checkForUpdate);
+      worker?.removeEventListener("controllerchange", checkForUpdate);
+      document.removeEventListener("visibilitychange", checkAfterResume);
+      window.removeEventListener("online", checkAfterResume);
+      window.removeEventListener("pageshow", checkAfterResume);
+      window.removeEventListener(CHECK_UPDATE_EVENT, checkForUpdate);
       window.clearInterval(interval);
     };
-  }, []);
+  }, [installedVersion]);
   const installUpdate = async () => {
-    if (latestVersion) localStorage.setItem(APP_VERSION_KEY, latestVersion);
+    setInstalling(true);
+    setUpdateMessage("");
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 6000);
     try {
-      const registration = await navigator.serviceWorker.getRegistration();
-      await registration?.update();
+      const response = await fetch(`/api/app-version?t=${Date.now()}`, { cache: "no-store", signal: controller.signal });
+      if (!response.ok) throw new Error("Offline");
+    } catch {
+      setUpdateMessage("Keine Verbindung zur Lernseite. Bitte versuche es erneut.");
+      setInstalling(false);
+      return;
     } finally {
-      const url = new URL(window.location.href);
-      url.searchParams.set("app-version", latestVersion.slice(0, 8) || Date.now().toString());
-      window.location.replace(url.toString());
+      window.clearTimeout(timeout);
     }
+    // Reload even if the worker update is slow or Safari rejects it.
+    if ("serviceWorker" in navigator) {
+      await Promise.race([
+        navigator.serviceWorker.getRegistration().then((registration) => registration?.update()).catch(() => undefined),
+        new Promise((resolve) => window.setTimeout(resolve, 1500)),
+      ]);
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.set("app-version", `${latestVersion.slice(0, 8)}-${Date.now()}`);
+    window.location.replace(url.toString());
   };
   if (!updateReady) return null;
   return <aside className="app-update-notice" role="status" aria-live="polite">
-    <div><strong>Neue Version verfügbar</strong><span>Aktualisiere die App, damit du alle neuen Inhalte und Korrekturen siehst.</span></div>
+    <div><strong>Neue Version verfügbar</strong><span>{updateMessage || "Aktualisiere die App, damit du alle neuen Inhalte und Korrekturen siehst."}</span></div>
     <div className="app-update-actions">
-      <button type="button" onClick={() => void installUpdate()}>Jetzt aktualisieren</button>
-      <button type="button" className="secondary" onClick={() => setUpdateReady(false)}>Später</button>
+      <button type="button" onClick={() => void installUpdate()} disabled={installing}>{installing ? "Wird aktualisiert …" : "Jetzt aktualisieren"}</button>
+      <button type="button" className="secondary" onClick={() => setUpdateReady(false)} disabled={installing}>Später</button>
     </div>
   </aside>;
 }
@@ -84,12 +107,14 @@ export default function OfflineStatusCard() {
   }, []);
   const refresh = async () => {
     setMessage("Offline-Paket wird aktualisiert …");
+    window.dispatchEvent(new Event(CHECK_UPDATE_EVENT));
     try {
-      const registration = await navigator.serviceWorker.ready;
-      registration.active?.postMessage({ type: "CACHE_APP_SHELL" });
+      const registration = await navigator.serviceWorker.getRegistration();
+      if (!registration?.active) throw new Error("Offline-Paket noch nicht bereit");
       await registration.update();
-      setMessage("Offline-Paket ist aktuell.");
+      registration.active?.postMessage({ type: "CACHE_APP_SHELL" });
+      setMessage("Offline-Paket wird im Hintergrund geladen.");
     } catch { setMessage("Aktualisierung war gerade nicht möglich."); }
   };
-  return <section className="offline-status-card"><span className={online ? "online" : "offline"} aria-hidden="true">{online ? "✓" : "⌁"}</span><div><small>Offline lernen</small><h2>{online ? ready ? "Offline-Start ist vorbereitet" : "Offline-Paket wird vorbereitet" : "Du bist gerade offline"}</h2><p>Die App-Oberfläche und bereits geladene Inhalte bleiben ohne Verbindung erreichbar. Lernstand und Antworten werden weiterhin lokal auf diesem Gerät gespeichert und beim nächsten Online-Start wieder synchronisiert.</p>{message && <b role="status">{message}</b>}</div><button type="button" onClick={() => void refresh()} disabled={!online || !("serviceWorker" in navigator)}>Offline-Paket aktualisieren</button></section>;
+  return <section className="offline-status-card"><span className={online ? "online" : "offline"} aria-hidden="true">{online ? "✓" : "⌁"}</span><div><small>Offline lernen</small><h2>{online ? ready ? "Offline-Start ist vorbereitet" : "Offline-Paket wird vorbereitet" : "Du bist gerade offline"}</h2><p>Die App-Oberfläche und bereits geladene Inhalte bleiben ohne Verbindung erreichbar. Lernstand und Antworten werden weiterhin lokal auf diesem Gerät gespeichert und beim nächsten Online-Start wieder synchronisiert.</p>{message && <b role="status">{message}</b>}</div><button type="button" onClick={() => void refresh()} disabled={!online || !ready}>Offline-Paket aktualisieren</button></section>;
 }
