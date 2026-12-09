@@ -65,7 +65,10 @@ export default function WrittenTermSearch({ rootRef }: { rootRef: RefObject<HTML
     const target = result.target.isConnected ? result.target : rootRef.current?.querySelector<HTMLElement>(`#${result.id}`);
     const section = result.section.isConnected ? result.section : rootRef.current?.querySelectorAll<HTMLDetailsElement>(":scope > details")[result.sectionIndex];
     if (!target || !section || !rootRef.current?.contains(target)) return;
-    if (section) section.open = true;
+    section.open = true;
+    for (let parent = target.parentElement; parent && parent !== section; parent = parent.parentElement) {
+      if (parent instanceof HTMLDetailsElement) parent.open = true;
+    }
     if (highlightTimer.current) clearTimeout(highlightTimer.current);
     rootRef.current?.querySelectorAll(".legal-search-hit").forEach((element) => element.classList.remove("legal-search-hit"));
     window.requestAnimationFrame(() => {

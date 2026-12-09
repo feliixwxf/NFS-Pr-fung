@@ -26,7 +26,7 @@ function StudySection({ number, title, children }: { number: string; title: stri
   </details>;
 }
 
-export default function WissenschaftlichesArbeitenLesson({ onBack }: { onBack: () => void }) {
+export default function WissenschaftlichesArbeitenLesson({ onBack, finale }: { onBack: () => void; finale: ReactNode }) {
   const flow = useRef<HTMLDivElement>(null);
   const toggleAll = (open: boolean) => flow.current?.querySelectorAll<HTMLDetailsElement>("details").forEach((section) => { section.open = open; });
   return <section className="page-section legal-reader communication-reader terminology-reader">
@@ -70,6 +70,7 @@ export default function WissenschaftlichesArbeitenLesson({ onBack }: { onBack: (
         </ol>
       </StudySection>
     </div>
+    {finale}
     <section className="legal-sources communication-sources"><h2>Fachquellen</h2><p><a href="https://www.ebm-netzwerk.de/de/service-ressourcen/ebm-basics/methodik">Netzwerk Evidenzbasierte Medizin: Methodik</a> · <a href="https://zis.gesis.org/s/skala/openScale/259">GESIS: Gütekriterien einer Messung</a> · <a href="https://www.gesis.org/gesis-guides/gesis-survey-guides/statistics">GESIS: Stichprobe und Repräsentation</a></p></section>
   </section>;
 }

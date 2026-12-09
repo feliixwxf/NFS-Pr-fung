@@ -18,6 +18,7 @@ import { organisationFlashcards, organisationQuestions } from "./organisation-da
 import { qmFlashcards, qmQuestions } from "./qm-data";
 import { terminologyFlashcards, terminologyQuestions } from "./terminologie-data";
 import { medicalEnglishFlashcards, medicalEnglishQuestions } from "./medical-english-data";
+import { wissenschaftFlashcards, wissenschaftQuestions } from "./wissenschaftliches-arbeiten-data";
 import { verdauungQuestions } from "./verdauung-data";
 import { diagnostikFlashcards, diagnostikQuestions } from "./diagnostik-data";
 import { hygieneFlashcards, hygieneQuestions } from "./hygiene-data";
@@ -167,7 +168,7 @@ function prefetchOralLesson(topicIndex: number) {
 }
 
 type View = "start" | "plan" | "oral" | "written" | "quiz" | "progress" | "medication" | "medication-effects" | "anatomy";
-type TrainingTopic = "schock" | "elektrounfall" | "anaphylaxie" | "barotrauma" | "beckentrauma" | "amputationsverletzung" | "instabile-bradykardie" | "herzrhythmusstoerungen" | "herzbeuteltamponade" | "akutes-abdomen" | "akute-pankreatitis" | "ulkusblutung" | "schussverletzung" | "stichverletzung" | "explosionsverletzung" | "alkoholintoxikation" | "opiatintoxikation" | "venenthrombose" | "pavk" | "myokardinfarkt" | "polytrauma" | "bronchoobstruktion" | "pneumonie" | "pseudokrupp-epiglottitis" | "hypertensiver-notfall" | "vorhofflimmern" | "krampfanfall-kind" | "krampfanfall" | "unterkuehlung" | "rippenfraktur" | "verbrennung" | "lungenoedem" | "eug" | "extremitaetentrauma" | "wirbelsaeulentrauma" | "angina-pectoris" | "acs" | "apoplex" | "sht" | "lae" | "hyperventilation" | "geburt" | "thoraxtrauma" | "abdominaltrauma" | "hypoglykaemie" | "gallensteinkolik" | "nierensteinkolik" | "hodentorsion" | "rechtskunde" | "kommunikation" | "organisation" | "qualitaetsmanagement" | "terminologie" | "medical-english" | "diagnostik" | "hygiene" | "pharmakologie";
+type TrainingTopic = "schock" | "elektrounfall" | "anaphylaxie" | "barotrauma" | "beckentrauma" | "amputationsverletzung" | "instabile-bradykardie" | "herzrhythmusstoerungen" | "herzbeuteltamponade" | "akutes-abdomen" | "akute-pankreatitis" | "ulkusblutung" | "schussverletzung" | "stichverletzung" | "explosionsverletzung" | "alkoholintoxikation" | "opiatintoxikation" | "venenthrombose" | "pavk" | "myokardinfarkt" | "polytrauma" | "bronchoobstruktion" | "pneumonie" | "pseudokrupp-epiglottitis" | "hypertensiver-notfall" | "vorhofflimmern" | "krampfanfall-kind" | "krampfanfall" | "unterkuehlung" | "rippenfraktur" | "verbrennung" | "lungenoedem" | "eug" | "extremitaetentrauma" | "wirbelsaeulentrauma" | "angina-pectoris" | "acs" | "apoplex" | "sht" | "lae" | "hyperventilation" | "geburt" | "thoraxtrauma" | "abdominaltrauma" | "hypoglykaemie" | "gallensteinkolik" | "nierensteinkolik" | "hodentorsion" | "rechtskunde" | "kommunikation" | "organisation" | "qualitaetsmanagement" | "terminologie" | "medical-english" | "diagnostik" | "hygiene" | "pharmakologie" | "wissenschaftliches-arbeiten";
 type ReviewMode = "wrong" | "once" | "twice" | "due" | null;
 
 const topics = [
@@ -770,7 +771,7 @@ function WrittenLibrary({ onProgressChange }: { onProgressChange: (progress: Que
     { number: "07", icon: "✦", title: "Hygiene & Infektionsschutz", text: "Infektionsketten, Übertragungswege, TRBA 250, Tuberkulose, Desinfektion und Postexpositionsprophylaxe.", ready: true, meta: `${hygieneFlashcards.length} Karteikarten · ${hygieneQuestions.length} MC-Fragen` },
     { number: "08", icon: "Rx", title: "Pharmakologie", text: "Pharmakokinetik, Pharmakodynamik, therapeutische Breite, Resorption, Blutgerinnung und Muskelrelaxanzien.", ready: true, meta: `${pharmakologieFlashcards.length} Karteikarten · ${pharmakologieQuestions.length} MC-Fragen` },
     { number: "09", icon: "EN", title: "Medical English", text: "Erstkontakt, Anamnese, Anweisungen, Befundbegriffe und strukturierte Übergabe auf Englisch.", ready: true, meta: `${medicalEnglishFlashcards.length} Karteikarten · ${medicalEnglishQuestions.length} MC-Fragen` },
-    { number: "10", icon: "W", title: "Wissenschaftliches Arbeiten", text: "Gütekriterien, sechs Schritte der evidenzbasierten Notfallmedizin und kritische Literaturbewertung.", ready: true, meta: "5 Lernabschnitte" },
+    { number: "10", icon: "W", title: "Wissenschaftliches Arbeiten", text: "Gütekriterien, sechs Schritte der evidenzbasierten Notfallmedizin und kritische Literaturbewertung.", ready: true, meta: `${wissenschaftFlashcards.length} Karteikarten · ${wissenschaftQuestions.length} MC-Fragen` },
   ];
   useEffect(() => {
     if (!selectedChapter) return;
@@ -796,7 +797,7 @@ function WrittenLibrary({ onProgressChange }: { onProgressChange: (progress: Que
   if (selectedChapter === "Qualitätsmanagement") return <QmLesson onBack={closeChapter} finale={<><QmStudyFinale onProgressChange={onProgressChange} /><ExamPreparationLink area="Qualitätsmanagement" /></>} />;
   if (selectedChapter === "Terminologie") return <TerminologyLesson onBack={closeChapter} finale={<><TerminologyStudyFinale onProgressChange={onProgressChange} /><ExamPreparationLink area="Terminologie" /></>} />;
   if (selectedChapter === "Medical English") return <MedicalEnglishLesson onBack={closeChapter} finale={<MedicalEnglishStudyFinale onProgressChange={onProgressChange} />} />;
-  if (selectedChapter === "Wissenschaftliches Arbeiten") return <WissenschaftlichesArbeitenLesson onBack={closeChapter} />;
+  if (selectedChapter === "Wissenschaftliches Arbeiten") return <WissenschaftlichesArbeitenLesson onBack={closeChapter} finale={<WissenschaftStudyFinale onProgressChange={onProgressChange} />} />;
   if (selectedChapter === "Fragenkatalog") return <ExamPreparation2026 onBack={closeChapter} initialArea={window.location.pathname === "/schriftlich/verdauung" ? "Abdomen" : new URLSearchParams(window.location.search).get("bereich") ?? ""} />;
   if (selectedChapter === "Medizinische Diagnostik") return <DiagnostikLesson onBack={closeChapter} finale={<><DiagnostikStudyFinale onProgressChange={onProgressChange} /><ExamPreparationLink area="Diagnostik" /></>} />;
   if (selectedChapter === "Hygiene & Infektionsschutz") return <HygieneLesson onBack={closeChapter} finale={<><HygieneStudyFinale onProgressChange={onProgressChange} /><ExamPreparationLink area="Hygiene & Immunabwehr" /></>} />;
@@ -1929,6 +1930,21 @@ function MedicalEnglishStudyFinale({ onProgressChange }: { onProgressChange: (pr
 }
 
 
+function WissenschaftStudyFinale({ onProgressChange }: { onProgressChange: (progress: QuestionProgress) => void }) {
+  const [mode, setMode] = useState<"quiz" | "flashcards" | null>(null);
+  const condition = "Wissenschaftliches Arbeiten";
+  return <section className="study-finale terminology-finale">
+    <div className="study-finale-heading"><span className="eyebrow">Prüfungstraining</span><h2>Wissenschaftliches Arbeiten üben</h2><p>Wiederhole die Grundlagen oder wende sie auf prüfungsnahe Fälle an. Bei den MC-Fragen können mehrere Antworten richtig sein.</p></div>
+    {mode === null ? <div className="study-mode-grid">
+      <button type="button" onClick={() => setMode("quiz")}><span>MC</span><div><small>{wissenschaftQuestions.length} Prüfungsfragen</small><h3>Multiple-Choice-Training</h3><p>Studien, Gütekriterien und evidenzbasierte Entscheidungen beurteilen.</p><b>Training auswählen →</b></div></button>
+      <button type="button" onClick={() => setMode("flashcards")}><span>{wissenschaftFlashcards.length}</span><div><small>Begriffe und Merksätze</small><h3>Karteikarten-Prüfung</h3><p>Gütekriterien, PICO und die sechs Schritte frei aufsagen.</p><b>Karteikarten auswählen →</b></div></button>
+    </div> : <>
+      <button type="button" className="change-study-mode" onClick={() => setMode(null)}>← Andere Trainingsform wählen</button>
+      {mode === "quiz" ? <MultipleChoiceQuiz questionBank={wissenschaftQuestions} condition={condition} onProgressChange={onProgressChange} /> : <FlashcardTraining sourceCards={wissenschaftFlashcards} condition={condition} onProgressChange={onProgressChange} />}
+    </>}
+  </section>;
+}
+
 function DiagnostikStudyFinale({ onProgressChange }: { onProgressChange: (progress: QuestionProgress) => void }) {
   const [mode, setMode] = useState<"quiz" | "flashcards" | "paediatrics" | null>(null);
   const paediatricQuestions = diagnostikQuestions.filter((question) => /pädiatr/i.test(question.source));
@@ -2493,6 +2509,7 @@ function WrittenExamFolders({ onSelect }: { onSelect: (topic: TrainingTopic) => 
     { icon: "✦", title: "Hygiene & Infektionsschutz", text: "Infektionsketten, TRBA 250, Tuberkulose, Desinfektion und Postexpositionsmaßnahmen.", ready: true, topic: "hygiene" as TrainingTopic, count: hygieneQuestions.length },
     { icon: "Rx", title: "Pharmakologie", text: "Pharmakokinetik, Pharmakodynamik, Gerinnung und Muskelrelaxanzien.", ready: true, topic: "pharmakologie" as TrainingTopic, count: pharmakologieQuestions.length },
     { icon: "EN", title: "Medical English", text: "Erstkontakt, Anamnese, Anweisungen, Befundbegriffe und Übergabe auf Englisch.", ready: true, topic: "medical-english" as TrainingTopic, count: medicalEnglishQuestions.length },
+    { icon: "W", title: "Wissenschaftliches Arbeiten", text: "Gütekriterien, evidenzbasierte Notfallmedizin, PICO und Literaturbewertung.", ready: true, topic: "wissenschaftliches-arbeiten" as TrainingTopic, count: wissenschaftQuestions.length },
   ];
   return <div className="written-folder-grid">{folders.map((folder) => folder.ready ? <button key={folder.title} onClick={() => onSelect(folder.topic!)}><span>{folder.icon}</span><div><small>Schriftliches Kapitel</small><h2>{folder.title}</h2><p>{folder.text}</p><b>{folder.count} Multiple-Choice-Fragen · starten →</b></div></button> : <article key={folder.title}><span>{folder.icon}</span><div><small>Schriftlicher Ordner</small><h2>{folder.title}</h2><p>{folder.text}</p><b>0 Fragen · bereit für dein Material</b></div></article>)}</div>;
 }
@@ -2557,6 +2574,7 @@ const trainingQuestionBanks: Partial<Record<TrainingTopic, MultipleChoiceQuestio
   qualitaetsmanagement: qmQuestions,
   terminologie: terminologyQuestions,
   "medical-english": medicalEnglishQuestions,
+  "wissenschaftliches-arbeiten": wissenschaftQuestions,
   diagnostik: diagnostikQuestions,
   hygiene: hygieneQuestions,
   pharmakologie: pharmakologieQuestions,
@@ -2587,6 +2605,7 @@ const writtenLearningPlanTopics = [
   { topic: "hygiene", number: "S07", title: "Hygiene und Infektionsschutz", questions: hygieneQuestions, writtenPath: "/schriftlich/hygiene" },
   { topic: "pharmakologie", number: "S08", title: "Pharmakologie", questions: pharmakologieQuestions, writtenPath: "/schriftlich/pharmakologie" },
   { topic: "medical-english", number: "S09", title: "Medical English", questions: medicalEnglishQuestions, writtenPath: "/schriftlich/medical-english" },
+  { topic: "wissenschaftliches-arbeiten", number: "S10", title: "Wissenschaftliches Arbeiten", questions: wissenschaftQuestions, writtenPath: "/schriftlich/wissenschaftliches-arbeiten" },
 ].map(({ questions, ...topic }) => ({ ...topic, questionIds: questions.map((question) => question.id) }));
 
 const learningPlanTopics = [...oralTrainingChapters.map((chapter) => ({
@@ -2700,6 +2719,7 @@ const conditionNames: Partial<Record<TrainingTopic, string>> = { organisation: "
 conditionNames.qualitaetsmanagement = "Qualitätsmanagement";
 conditionNames.terminologie = "Terminologie";
 conditionNames["medical-english"] = "Medical English";
+conditionNames["wissenschaftliches-arbeiten"] = "Wissenschaftliches Arbeiten";
 (conditionNames as Record<string, string>)["verdauung"] = "Verdauung & Krankheitslehre";
 conditionNames.diagnostik = "Medizinische Diagnostik";
 conditionNames.hygiene = "Hygiene & Infektionsschutz";
@@ -2717,7 +2737,7 @@ const completeBank = trainingQuestionBanks[selectedTopic] ?? [];
   /* Alte, durch die zusammengeführte schriftliche Themenlogik ersetzte Ansicht.
   return <section className={`quiz-page mc-training-page ${trainingProgress ? "is-active" : ""}`}><button className="back-button" onClick={() => { setTrainingProgress(null); if (reviewMode) onReviewBack(); else setSelectedTopic(null); }}>← {reviewMode ? "Zurück zum Fortschritt" : "Anderes Kapitel wählen"}</button>{trainingProgress ? <div className="active-training-heading"><div><span className="eyebrow">MC-Training · {selectedTopic === "rechtskunde" ? "Schriftlich" : "Mündlich"}</span><h1>{condition}</h1></div><b>Frage {trainingProgress.current} von {trainingProgress.total}</b></div> : <div className="section-heading"><div><span className="eyebrow">MC-Training · {selectedTopic === "rechtskunde" ? "Schriftlich" : "Mündlich"} · {condition}</span><h1>{reviewLabel}</h1><p>{reviewMode ? "Diese Auswahl enthält ausschließlich die Fragen, die deinem gewählten Wiederholungsstand entsprechen." : "Mehrere plausible Aussagen erfordern Verständnis und genaues Abwägen. Die Schwierigkeit steigt bis zum Staatsexamensniveau."}</p></div><div className="source-badge"><b>{questionBank.length}</b><span>Fragen</span></div></div>}{questionBank.length || trainingProgress ? <MultipleChoiceQuiz standalone questionBank={questionBank} condition={condition} onProgressChange={onProgressChange} onTrainingStateChange={setTrainingProgress} /> : <div className="written-training-empty"><span>✓</span><div><small>Wiederholung erledigt</small><h2>Keine passenden Fragen mehr offen</h2><p>Durch deine letzten Antworten hat sich dieser Wiederholungsstapel geleert.</p></div></div>}{!trainingProgress && <div className="mc-training-rule"><span>3×</span><p><b>Dreistufiger Lernstand</b>Richtig beantwortete Fragen steigen auf 33 %, 67 % und 100 %. Eine falsche Antwort setzt nur die betreffende Frage auf 0 % zurück.</p></div>}</section>;
   */
-  const isWrittenTopic = selectedTopic === "rechtskunde" || selectedTopic === "kommunikation" || selectedTopic === "organisation" || selectedTopic === "qualitaetsmanagement" || selectedTopic === "terminologie" || selectedTopic === "medical-english" || selectedTopic === ("verdauung" as unknown as TrainingTopic) || selectedTopic === "diagnostik" || selectedTopic === "hygiene" || selectedTopic === "pharmakologie";
+  const isWrittenTopic = selectedTopic === "rechtskunde" || selectedTopic === "kommunikation" || selectedTopic === "organisation" || selectedTopic === "qualitaetsmanagement" || selectedTopic === "terminologie" || selectedTopic === "medical-english" || selectedTopic === "wissenschaftliches-arbeiten" || selectedTopic === ("verdauung" as unknown as TrainingTopic) || selectedTopic === "diagnostik" || selectedTopic === "hygiene" || selectedTopic === "pharmakologie";
   return <section className={`quiz-page mc-training-page ${trainingProgress ? "is-active" : ""}`}><button className="back-button" onClick={() => { setTrainingProgress(null); if (reviewMode) onReviewBack(); else setSelectedTopic(null); }}>← {reviewMode ? "Zurück zum Fortschritt" : "Anderes Kapitel wählen"}</button>{trainingProgress ? <div className="active-training-heading"><div><span className="eyebrow">MC-Training · {isWrittenTopic ? "Schriftlich" : "Mündlich"}</span><h1>{condition}</h1></div><b>Frage {trainingProgress.current} von {trainingProgress.total}</b></div> : <div className="section-heading"><div><span className="eyebrow">MC-Training · {isWrittenTopic ? "Schriftlich" : "Mündlich"} · {condition}</span><h1>{reviewLabel}</h1><p>{reviewMode ? "Diese Auswahl enthält ausschließlich die Fragen, die deinem gewählten Wiederholungsstand entsprechen." : "Mehrere plausible Aussagen erfordern Verständnis und genaues Abwägen. Die Schwierigkeit steigt bis zum Staatsexamensniveau."}</p></div><div className="source-badge"><b>{questionBank.length}</b><span>Fragen</span></div></div>}{questionBank.length || trainingProgress ? <MultipleChoiceQuiz standalone questionBank={questionBank} condition={condition} onProgressChange={onProgressChange} onTrainingStateChange={setTrainingProgress} /> : <div className="written-training-empty"><span>✓</span><div><small>Wiederholung erledigt</small><h2>Keine passenden Fragen mehr offen</h2><p>Durch deine letzten Antworten hat sich dieser Wiederholungsstapel geleert.</p></div></div>}{!trainingProgress && <div className="mc-training-rule"><span>3×</span><p><b>Dreistufiger Lernstand</b>Richtig beantwortete Fragen steigen auf {formatProgressPercent(33)}, {formatProgressPercent(67)} und {formatProgressPercent(100)}. Eine falsche Antwort setzt nur die betreffende Frage auf {formatProgressPercent(0)} zurück.</p></div>}</section>;
 }
 
@@ -2743,6 +2763,7 @@ function ProgressView({ progress, onTrain, onStart }: { progress: QuestionProgre
   chapters.push({ topic: "qualitaetsmanagement", title: "Qualitätsmanagement", category: "Schriftlich · Qualitätsmanagement", questions: qmQuestions });
   chapters.push({ topic: "terminologie", title: "Terminologie", category: "Schriftlich · Terminologie", questions: terminologyQuestions });
   chapters.push({ topic: "medical-english", title: "Medical English", category: "Schriftlich · Medical English", questions: medicalEnglishQuestions });
+  chapters.push({ topic: "wissenschaftliches-arbeiten", title: "Wissenschaftliches Arbeiten", category: "Schriftlich · Wissenschaftliches Arbeiten", questions: wissenschaftQuestions });
   chapters.push({ topic: "diagnostik", title: "Medizinische Diagnostik", category: "Schriftlich · Medizinische Diagnostik", questions: diagnostikQuestions });
   chapters.push({ topic: "hygiene", title: "Hygiene & Infektionsschutz", category: "Schriftlich · Hygiene", questions: hygieneQuestions });
   chapters.push({ topic: "pharmakologie", title: "Pharmakologie", category: "Schriftlich · Pharmakologie", questions: pharmakologieQuestions });

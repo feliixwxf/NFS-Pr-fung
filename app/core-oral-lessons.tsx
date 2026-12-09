@@ -5,6 +5,7 @@ import GallensteinkolikPreparation from "./gallensteinkolik-preparation";
 import MetamizolRisikoaufklaerung from "./metamizol-risikoaufklaerung";
 import PleuralForces from "./pleural-forces";
 import ObstetricAnatomy from "./obstetric-anatomy";
+import BrainFunctions from "./brain-functions";
 import { ChapterHeading, SourceFigure, VfaFigure } from "./oral-lesson-ui";
 
 type CoreLessonProps = { children: ReactNode; completed: boolean; onToggleComplete: () => void };
@@ -19,14 +20,17 @@ export function ApoplexLesson({ children, completed, onToggleComplete }: CoreLes
 
     <section className="lesson-section"><ChapterHeading number="02" kicker="Anatomie / Physiologie" title="Anatomie und Physiologie" /><div className="lesson-prose script-copy">
       <p>Unterteilung in Zentral (Gehirn und Rückenmark) und Peripheres Nervensystem (Hirnnerven und Spinalnerven) (12 Hirnnerven und 31 Spinalnerven).</p><p>Unterteilung in somatisches (willkürlich) oder autonomes (unbewusstes Nervensystem).</p>
-      <h3>Hirnstamm (wird in 3 Teile untergliedert)</h3><ul className="script-list"><li><b>Verlängertes Mark (Medulla oblongata):</b> Atem-Reflex & Kreislaufzentrum, Willkürmotorik (Weiße Substanz), Übergang zu Rückenmark.</li><li><b>Brücke (Pons):</b> Verbindung zw. Groß & Kleinhirn, hat Hirnnervkerne, Informationsweiterleitung.</li><li><b>Mittelhirn:</b> Steuerung von reflexartigen Bewegungen und steuert Augenmuskeln.</li></ul>
-      <h3>Zwischenhirn (Diencephalon)</h3><ul className="script-list"><li><b>Hypothalamus:</b> steuert vegetative und endokrine Vorgänge und Sexualverhalten sowie Hypophyse.</li><li><b>Hypophyse:</b> Hormondrüsen und Funktionssteuerung vieler endokriner Drüsen.</li><li><b>Thalamus:</b> Tor zum Bewusstsein, graue Substanz, Infosammlung – Verschaltung – Verarbeitung.</li></ul>
-      <h3>Kleinhirn (Cerebellum)</h3><ul className="script-list"><li>Graue Substanz, Aufgabe Gleichgewichtskontrolle / Abstimmung von Bewegungsabläufen.</li><li>Blut-Hirn-Schranke hier niedriger (Alkohol diffundiert durch → daher Koordinationsstörungen).</li></ul>
-      <h3>Großhirn (Telencephalon)</h3><ul className="script-list"><li>Ca. 80 % des Gehirns, Mischung aus grauer und weißer Substanz.</li><li>Funktion: Sitz des Bewusstseins / Handeln / Wille / Gedächtnis.</li></ul><SourceFigure src="/lessons/apoplexie/source-p1-1.png" alt="Gehirn mit beschrifteten anatomischen Strukturen" caption="Gehirn" wide /><SourceFigure src="/lessons/apoplexie/source-p2-3.png" alt="Darstellung der Hirnlappen" caption="Hirnlappen" wide />
-      <h3>Blutversorgung des Gehirns</h3><p>Das Gehirn hat einen hohen Energie- und Sauerstoffbedarf und reagiert äußerst empfindlich auf Unterbrechungen der Blutversorgung. Innerhalb von Sekunden können reversible Funktionsausfälle auftreten, während irreversible Schäden bereits nach wenigen Minuten auftreten können.</p><p>Das Gehirn wird von zwei Hauptarterien pro Gehirnhälfte versorgt:</p><ul className="script-list"><li>Innere Halsschlagader (A. carotis interna)</li><li>Wirbelarterie (A. vertebralis)</li></ul><SourceFigure src="/lessons/apoplexie/gehirn-sagittal-beschriftet.png" alt="Beschriftetes Gehirn sagittal mit Arterien" caption="Gehirn, sagittal mit Arterien" wide />
-      <h3>A. cerebri posterior (Hintere Großhirnarterien)</h3><p>Im Bereich des Mittelhirns teilt sich die A. basilaris in zwei große Aa. cerebri posteriores auf. Jede dieser Arterien sendet einen Ast zur A. carotis interna derselben Seite. Die A. cerebri posterior versorgt den Hinterhauptlappen des Gehirns.</p>
-      <h3>A. cerebri anterior (Vordere Großhirnarterie)</h3><p>Die A. carotis interna gibt eine kleinere A. cerebri anterior ab. Diese Arterie verzweigt sich in der Tiefe zwischen den beiden Hemisphären. Die A. cerebri anterior versorgt die Innenseite des Gehirns.</p><p>Diese Arterien sind untereinander verbunden und bilden den geschlossenen Arterienkreis namens Circulus arteriosus cerebri (Willisii).</p><SourceFigure src="/lessons/apoplexie/source-p2-5.png" alt="Arteria carotis und ihre Äste" caption="A. carotis und ihre Äste" wide />
-      <h3>Circulus arteriosus cerebri</h3><p>Der Circulus arteriosus cerebri, auch bekannt als Willis-Kreislauf, ist ein arterieller Gefäßring an der Basis des Gehirns, der dazu dient, die Blutzufuhr zum Gehirn sicherzustellen, insbesondere in Fällen, in denen eine der Hauptarterien blockiert oder eingeschränkt ist.</p><p>Der Circulus arteriosus cerebri bildet einen wichtigen Schutzmechanismus, um das Gehirn vor einer möglichen Unterversorgung mit Blut und Sauerstoff zu bewahren.</p><SourceFigure src="/lessons/apoplexie/willis-kreis-beschriftet.png" alt="Beschrifteter Circulus arteriosus cerebri" caption="Circulus arteriosus cerebri" wide />
+      <BrainFunctions />
+      <SourceFigure src="/lessons/apoplexie/source-p1-1.png" alt="Gehirn mit beschrifteten anatomischen Strukturen" caption="Gehirn" wide /><SourceFigure src="/lessons/apoplexie/source-p2-3.png" alt="Darstellung der Hirnlappen" caption="Hirnlappen" wide />
+      <h3>Blutversorgung des Gehirns · das Wichtigste</h3>
+      <p><b>Vorderer Kreislauf:</b> Innere Halsschlagadern (Aa. carotides internae) → vordere und mittlere Großhirnarterien. <b>Hinterer Kreislauf:</b> Beide Wirbelarterien → A. basilaris → hintere Großhirnarterien; Äste versorgen auch Hirnstamm und Kleinhirn.</p>
+      <ul className="script-list">
+        <li><b>A. cerebri anterior (ACA):</b> Innenseite der Großhirnhemisphäre; bei einem Ausfall ist oft das gegenüberliegende Bein stärker betroffen.</li>
+        <li><b>A. cerebri media (MCA):</b> Seitliche Großhirnfläche; oft sind Gesicht und Arm stärker betroffen, je nach Seite sind Aphasie oder Neglect möglich.</li>
+        <li><b>A. cerebri posterior (PCA):</b> Unter anderem der Hinterhauptlappen; ein typischer Ausfall ist eine Gesichtsfeldstörung.</li>
+      </ul>
+      <p><b>Willis-Kreis:</b> Gefäßring an der Hirnbasis, der vorderen und hinteren Kreislauf verbindet. Er kann einen Ausweichweg bieten, gleicht einen Verschluss aber nicht zuverlässig aus. Die Ausfallmuster geben Hinweise, sind kein sicherer Gefäßnachweis.</p>
+      <SourceFigure src="/lessons/apoplexie/willis-kreis-beschriftet.png" alt="Beschrifteter Circulus arteriosus cerebri" caption="Willis-Kreis an der Hirnbasis" wide />
       <h3>Venöser Blutabfluss</h3><p>Das sauerstoffarme Blut wird über die innere Drosselvene (V. jugularis interna) in die obere Hohlvene geleitet.</p><div className="vein-pair"><span><b>1</b>Innere Drosselvene<small>V. jugularis interna</small></span><i>→</i><span><b>2</b>Obere Hohlvene</span></div>
     </div><FlashcardDeck section="anatomy" /></section>
 
