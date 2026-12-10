@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
+import OralLearningVideo from "./oral-learning-video";
 
 type FigureProps = { src: string; alt: string; caption: string; wide?: boolean };
 type Props = { Figure: ComponentType<FigureProps>; Vfa: ComponentType<FigureProps>; children: ReactNode };
@@ -8,6 +9,7 @@ export default function MyokardinfarktLesson({ Figure, Vfa, children }: Props) {
 
   return <article className="lesson-article angina-pectoris-lesson myokardinfarkt-lesson">
     <div className="lesson-intro myokardinfarkt-intro"><p className="lead">Vom Plaque zum Gefäßverschluss – verständlich und prüfungsnah.</p></div>
+    <OralLearningVideo slug="myokardinfarkt" title="Myokardinfarkt in 90 Sekunden" file="myokardinfarkt-90-sekunden" version="de-3" poster="myokardinfarkt-video-vorschau" description="Vom Plaqueriss zum Infarkt: Entstehung, typische Beschwerden und die Rolle des EKGs. Zum Schluss folgt eine Prüfungsfrage mit Denkpause und Auflösung." />
 
     {section("01", "Grundverständnis", "Definition", <><p>Ein <b>Myokardinfarkt</b> ist eine irreversible Schädigung von Herzmuskelgewebe durch eine anhaltende Ischämie. Meist verschließt ein auf einer instabilen atherosklerotischen Plaque entstandener Thrombus eine Koronararterie so weit, dass das nachgeschaltete Myokard nicht mehr ausreichend mit Sauerstoff versorgt wird.</p><div className="pulmo-compare"><div><small>Ischämie ohne nachgewiesene Nekrose</small><h3>Angina pectoris</h3><p>Vorübergehendes Missverhältnis zwischen Sauerstoffangebot und -bedarf. Die Beschwerden allein erlauben präklinisch keine sichere Abgrenzung.</p></div><div><small>Ischämie mit Nekrose</small><h3>Myokardinfarkt</h3><p>Herzmuskelzellen gehen zugrunde. Die klinische Diagnose stützt sich auf Verlauf, EKG und Biomarker; präklinisch wird der ACS-Verdacht zeitkritisch behandelt.</p></div></div></>)}
 
