@@ -33,6 +33,13 @@ test("Dimetinden is one entry searchable by both documented trade names", () => 
   assert.doesNotMatch(library, /name: "Dimetinden \(Histakut\)"|name: "Dimetinden \(Fenistil\)"/);
 });
 
+test("Tranexamsäure is listed once with TXA and alternate spellings", () => {
+  const entries = library.match(/name: "Tranexamsäure \(Cyklokapron\)"[^\n]+/g) ?? [];
+  assert.equal(entries.length, 1);
+  assert.match(entries[0], /aliases: \["TXA", "Cyklokapron", "Tranexamsaeure"\]/);
+  assert.match(entries[0], /drugMl: 10, diluentMl: 90, totalMl: 100/);
+});
+
 test("all preparation panels can be expanded and collapsed", () => {
   assert.match(library, /<details className="medication-dose-prep"/);
   assert.match(library, /<summary className="medication-dose-prep-heading"/);

@@ -10,6 +10,7 @@ import { getSupabaseClient } from "./lib/supabaseClient";
 import AccountAccess from "./account-access";
 import AccessCode from "./access-code";
 import AccountProfileSettings, { loadAccountAvatarUrl } from "./account-profile-settings";
+import AccountPasswordChange from "./account-password-change";
 import TextHighlighter from "./text-highlighter";
 import { supplementalQuestions } from "./supplemental-questions";
 import { rechtskundeFlashcards, rechtskundeQuestions } from "./rechtskunde-data";
@@ -674,8 +675,8 @@ export default function Home() {
                 <div className="profile-account-preview">{accountUserId && accountEmail ? <>
                   <span className="eyebrow">Lernkonto aktiv</span>
                   <AccountProfileSettings userId={accountUserId} email={accountEmail} onAvatarChange={setAccountAvatarUrl} />
-                  <p>Du kannst dir jederzeit einen sicheren Link zum Festlegen eines neuen Passworts senden lassen.</p>
-                  <button className="password-reset-button" type="button" disabled={passwordResetBusy} onClick={() => void requestPasswordReset()}>{passwordResetBusy ? "Link wird gesendet …" : "Passwort ändern / vergessen"}</button>
+                  <AccountPasswordChange key={accountUserId} />
+                  <button className="password-reset-button" type="button" disabled={passwordResetBusy} onClick={() => void requestPasswordReset()}>{passwordResetBusy ? "Link wird gesendet …" : "Passwort vergessen? Reset-Link senden"}</button>
                   {passwordResetMessage && <p className="profile-account-message" role="status">{passwordResetMessage}</p>}
                   <button className="account-signout-button" type="button" onClick={() => void logout()}>Vom Konto abmelden</button>
                 </> : <><span className="eyebrow">Lernkonto</span><p>Für geräteübergreifenden Lernfortschritt anmelden oder Zugang bei Felix anfragen.</p><AccountAccess onDone={() => setProfileOpen(false)} /></>}</div>
