@@ -8,6 +8,17 @@ export default function AnginaPectorisLesson({ Figure, Vfa, children }: Props) {
 
   return <article className="lesson-article angina-pectoris-lesson">
     <div className="lesson-intro"><p className="lead">Angina pectoris beschreibt eine vorübergehende Minderversorgung des Herzmuskels. Prüfungsentscheidend ist die Trennung zwischen einer bekannten, belastungsabhängigen stabilen Angina und einer instabilen Angina als Teil des akuten Koronarsyndroms.</p></div>
+    <aside className="angina-learning-video" aria-labelledby="angina-video-title">
+      <div>
+        <span className="eyebrow">Lernvideo · 1:30 Min.</span>
+        <h2 id="angina-video-title">Angina pectoris in 90 Sekunden</h2>
+        <p>Wie entsteht Brustenge? Woran erkennst du ein instabiles Beschwerdemuster? Am Ende wartet eine Prüfungsfrage mit Denkpause und Auflösung.</p>
+      </div>
+      <video controls playsInline preload="none" width={1280} height={720} poster="/lessons/angina-pectoris/angina-video-vorschau.jpg" aria-labelledby="angina-video-title">
+        <source src="/lessons/angina-pectoris/angina-pectoris-90-sekunden.mp4" type="video/mp4" />
+        <a href="/lessons/angina-pectoris/angina-pectoris-90-sekunden.mp4">Video als MP4 öffnen</a>
+      </video>
+    </aside>
 
     {section("01", "Grundverständnis", "Definition oder Erklärung", <><p><b>Angina pectoris</b> bedeutet sinngemäß „Enge der Brust“. Gemeint ist ein klinisches Beschwerdebild durch eine vorübergehende Myokardischämie: Das Sauerstoffangebot reicht für den aktuellen Bedarf des Herzmuskels nicht aus.</p><p>Eine Angina pectoris verursacht noch keine nachgewiesene Myokardnekrose. Bei anhaltender oder zunehmender Ischämie kann sie jedoch in einen Myokardinfarkt übergehen.</p><div className="pulmo-compare"><div><small>Vorhersehbares Muster</small><h3>Stabile Angina pectoris</h3><p>Beschwerden treten reproduzierbar bei körperlicher oder psychischer Belastung auf und lassen in Ruhe oder nach wirksamer Nitratgabe innerhalb weniger Minuten nach. Das bekannte Muster bleibt zunächst gleich.</p><span>Eine stabile Angina ist kein akutes Koronarsyndrom. Jede Abweichung vom bekannten Muster muss neu bewertet werden.</span></div><div><small>Akutes Koronarsyndrom</small><h3>Instabile Angina pectoris</h3><p>Erstmalige Beschwerden, Ruhebeschwerden, deutlich häufigere oder stärkere Episoden sowie länger anhaltende Beschwerden sprechen für Instabilität.</p><span>Präklinisch wird diese Konstellation als ACS behandelt. Die Abgrenzung zum NSTEMI ist erst mit der klinischen Diagnostik und Troponinbestimmung möglich.</span></div></div><aside className="red-flags"><span>!</span><div><small>Prüfungsentscheidung</small><h3>Neu, in Ruhe, zunehmend oder anhaltend = instabil</h3><p>Eine erstmalig aufgetretene Angina pectoris ist bis zur weiteren Abklärung als instabil zu werten.</p></div></aside></>)}
 
