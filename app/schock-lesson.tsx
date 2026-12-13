@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
+import OralLearningVideo from "./oral-learning-video";
 
 type FigureProps = { src: string; alt: string; caption: string; wide?: boolean };
 type Props = { Figure: ComponentType<FigureProps>; Vfa: ComponentType<FigureProps>; children: ReactNode };
@@ -31,6 +32,7 @@ export default function SchockLesson({ Figure, Vfa, children }: Props) {
 
     {section("10", "Thüringer VFA 2026/2027", <><div className="vfa-stack"><Vfa src="/lessons/sht/vfa-trauma-l2.png" alt="Thüringer VFA L2 Leitalgorithmus Trauma" caption="L2 · Leitalgorithmus Trauma 2026/2027" /><Vfa src="/lessons/polytrauma/vfa-beckenschlinge-32.png" alt="Thüringer VFA 32 Beckenschlinge" caption="VFA 32 · Beckenschlinge" /><Vfa src="/lessons/thoraxtrauma/vfa-entlastungspunktion-07.png" alt="Thüringer VFA 07 Entlastungspunktion" caption="VFA 07 · Spannungspneumothorax und Entlastung" /></div><h3>Tranexamsäure · Anlage B2A</h3><Vfa src="/lessons/abdominaltrauma/txa-anlage-b2a.png" alt="Anlage B2A Tranexamsäure" caption="B2A · Tranexamsäure · Dosierung ausschließlich nach Thüringer VFA" /></>)}
 
+    <OralLearningVideo slug="schock" title="Schock in 90 Sekunden" file="schock-90-sekunden" poster="schock-video-vorschau" description="So erkennst du eine Minderdurchblutung, auch wenn der Blutdruck noch normal ist. Dazu die vier Schockformen und eine Prüfungsfrage mit Denkpause und Auflösung." />
     {children}
     <p className="lesson-source">Fachliche Grundlagen: Thüringer Verfahrensanweisungen 2026/2027, <a href="https://register.awmf.org/assets/guidelines/187-023l_S3_Polytrauma-Schwerverletzten-Behandlung_2023-06.pdf" target="_blank" rel="noreferrer">S3-Leitlinie Polytrauma/Schwerverletzten-Behandlung</a> und <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9977110/" target="_blank" rel="noreferrer">European Guideline on Major Bleeding and Coagulopathy after Trauma</a>.</p>
   </article>;

@@ -1,4 +1,5 @@
 import { supplementalQuestions } from "./supplemental-questions";
+import { sozialFlashcards, sozialQuestions } from "./rechtskunde-sozialfragen";
 
 export type LegalFlashcard = { id: string; area: string; question: string; answer: string };
 
@@ -12,6 +13,7 @@ export type LegalQuestion = {
 };
 
 export const rechtskundeFlashcards: LegalFlashcard[] = [
+  ...sozialFlashcards,
   { id: "recht-card-01", area: "Rechtsordnung", question: "Ordnen Sie Verfassung, formelles Gesetz, Rechtsverordnung und Satzung hierarchisch ein.", answer: "Höherrangiges Recht bindet niederrangiges Recht: Verfassung → formelles Gesetz → Rechtsverordnung → Satzung. Zusätzlich sind Unionsrecht und die jeweilige Gesetzgebungskompetenz zu beachten." },
   { id: "recht-card-02", area: "NotSanG", question: "Welche zwei kumulativen Voraussetzungen nennt § 2a NotSanG für eigenverantwortliche heilkundliche Maßnahmen?", answer: "Die Maßnahme wurde in der Ausbildung erlernt und wird beherrscht; außerdem ist sie erforderlich, um Lebensgefahr oder wesentliche Folgeschäden abzuwenden. Sie gilt bis zum Eintreffen des Notarztes oder bis zum Beginn weiterer ärztlicher, auch teleärztlicher, Versorgung." },
   { id: "recht-card-03", area: "NotSanG", question: "Grenzen Sie § 4 Abs. 2 Nr. 1 c von § 4 Abs. 2 Nr. 2 c NotSanG ab.", answer: "Nr. 1 c beschreibt eigenverantwortlich erlernte und beherrschte Erstversorgungsmaßnahmen in einer vitalen oder folgenschweren Lage. Nr. 2 c betrifft die eigenständige Durchführung heilkundlicher Maßnahmen nach standardmäßiger Vorgabe, Überprüfung und Verantwortung durch den ÄLRD oder entsprechend verantwortliche Ärzte." },
@@ -755,4 +757,4 @@ const rechtskundeBaseQuestions: LegalQuestion[] = [
   { id: "recht-q-97", prompt: "Welche Aussagen gehören zu den Patientenrechten nach §§ 630a bis 630h BGB?", options: [{ text: "Einwilligung vor einer medizinischen Maßnahme nach vorheriger Aufklärung", correct: true }, { text: "Verständliche Information über wesentliche Umstände der Behandlung", correct: true }, { text: "Zeitnahe und nachvollziehbare Dokumentation", correct: true }, { text: "Grundsätzliches Recht auf Einsicht in die Behandlungsakte", correct: true }, { text: "Medizinische Maßnahmen dürfen bei einwilligungsfähigen Patienten immer gegen deren Willen durchgeführt werden." }], source: "Patientenrechte umfassen insbesondere Information, Aufklärung, Einwilligung, Dokumentation und Akteneinsicht; Ausnahmen benötigen eine eigene Rechtsgrundlage.", difficulty: 3, mode: "multiple" },
 ];
 
-export const rechtskundeQuestions: LegalQuestion[] = [...rechtskundeBaseQuestions, ...supplementalQuestions.rechtskunde];
+export const rechtskundeQuestions: LegalQuestion[] = [...rechtskundeBaseQuestions, ...supplementalQuestions.rechtskunde, ...sozialQuestions];
