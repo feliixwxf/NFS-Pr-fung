@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { organisationQuestions } from "./organisation-data";
 import { diagnostikQuestions } from "./diagnostik-data";
 import { rechtskundeQuestions } from "./rechtskunde-data";
+import { sozialQuestions } from "./rechtskunde-sozialfragen";
+import { wissenschaftQuestions } from "./wissenschaftliches-arbeiten-data";
 import { qmQuestions } from "./qm-data";
 import { hygieneQuestions } from "./hygiene-data";
 import { kommunikationQuestions } from "./kommunikation-data";
@@ -43,6 +45,7 @@ type StoredAttempt = {
   attempt: number;
   startedAt: number;
   current: number;
+  questionIds?: string[];
   answers: Record<string, number[]>;
   checkedQuestionIds?: string[];
   submittedAt?: number;
@@ -104,14 +107,28 @@ function seededShuffle<T>(items: T[], seedText: string) {
   return result;
 }
 
-function buildExamQuestions(exam: ExamDefinition, attempt: number) {
-  const banks = exam.banks.map((bank, index) => seededShuffle(bank, `${exam.id}-${attempt}-${index}`));
+// Older attempts saved answer indices but not the catalogue. Keep their original bank order.
+const NEW_LIABILITY_QUESTION_IDS = new Set(sozialQuestions.slice(16).map((question) => question.id));
+
+function buildExamQuestions(exam: ExamDefinition, attempt: number, updatedCatalogue = false) {
+  const isLawDay = exam.id === "tag-3";
+  const baseBanks = !isLawDay ? exam.banks : updatedCatalogue
+    ? [...exam.banks, wissenschaftQuestions]
+    : exam.banks.map((bank, index) => index === 0 ? bank.filter((q) => !NEW_LIABILITY_QUESTION_IDS.has(q.id)) : bank);
+  const banks = baseBanks.map((bank, index) => seededShuffle(bank, `${exam.id}-${attempt}-${index}`));
   const questions: ExamQuestion[] = [];
+  if (isLawDay && updatedCatalogue) {
+    // Reserve four slots; over each five consecutive catalogues all 20 questions appear.
+    const offset = (attempt - 1) * 4;
+    const rotation = seededShuffle(sozialQuestions, "tag-3-sozialrecht-haftung");
+    for (let index = 0; index < 4; index += 1) questions.push(rotation[(offset + index) % rotation.length]);
+  }
   let row = 0;
   while (questions.length < EXAM_QUESTION_COUNT) {
     let added = false;
     banks.forEach((bank) => {
       const question = bank[row];
+      if (question && updatedCatalogue) added = true;
       if (question && questions.length < EXAM_QUESTION_COUNT && !questions.some((entry) => entry.id === question.id)) {
         questions.push(question);
         added = true;
@@ -121,6 +138,15 @@ function buildExamQuestions(exam: ExamDefinition, attempt: number) {
     row += 1;
   }
   return seededShuffle(questions, `${exam.id}-${attempt}-all-topics`);
+}
+
+function resolveExamQuestions(exam: ExamDefinition, attempt: number, ids?: string[]) {
+  if (!ids?.length) return buildExamQuestions(exam, attempt);
+  const lookup = new Map([...exam.banks, ...(exam.id === "tag-3" ? [wissenschaftQuestions] : [])].flat().map((question) => [question.id, question]));
+  return ids.flatMap((id) => {
+    const question = lookup.get(id);
+    return question ? [question] : [];
+  });
 }
 
 function readAttempt(examId: ExamDefinition["id"]): StoredAttempt | null {
@@ -164,7 +190,8 @@ export default function WrittenStateExam({ onBack }: { onBack: () => void }) {
   const [now, setNow] = useState(() => Date.now());
   const selectedExam = EXAMS.find((exam) => exam.id === selectedId) || null;
   const attemptNumber = attempt?.attempt;
-  const questions = useMemo(() => selectedExam && attemptNumber ? buildExamQuestions(selectedExam, attemptNumber) : [], [selectedExam, attemptNumber]);
+  const attemptQuestionIds = attempt?.questionIds;
+  const questions = useMemo(() => selectedExam && attemptNumber ? resolveExamQuestions(selectedExam, attemptNumber, attemptQuestionIds) : [], [selectedExam, attemptNumber, attemptQuestionIds]);
   const remainingSeconds = attempt ? Math.max(0, EXAM_DURATION_SECONDS - Math.floor((now - attempt.startedAt) / 1000)) : EXAM_DURATION_SECONDS;
   const submitted = Boolean(attempt?.submittedAt);
 
@@ -209,9 +236,13 @@ export default function WrittenStateExam({ onBack }: { onBack: () => void }) {
   };
 
   const startExam = () => {
-    const previous = selectedId ? readAttempt(selectedId) : null;
-    setNow(Date.now());
-    setAttempt({ attempt: (previous?.attempt || 0) + 1, startedAt: Date.now(), current: 0, answers: {} });
+    if (!selectedExam) return;
+    const previous = readAttempt(selectedExam.id);
+    const nextAttempt = (previous?.attempt || 0) + 1;
+    const timestamp = Date.now();
+    const questionIds = buildExamQuestions(selectedExam, nextAttempt, true).map((question) => question.id);
+    setNow(timestamp);
+    setAttempt({ attempt: nextAttempt, startedAt: timestamp, current: 0, answers: {}, questionIds });
   };
 
   const toggleAnswer = (question: ExamQuestion, optionIndex: number) => {

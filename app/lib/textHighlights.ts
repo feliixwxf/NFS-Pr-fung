@@ -1,12 +1,19 @@
 import { getSupabaseClient } from "./supabaseClient";
 
+export const TEXT_HIGHLIGHT_COLORS = ["yellow", "red", "green", "blue"] as const;
+export type TextHighlightColor = (typeof TEXT_HIGHLIGHT_COLORS)[number];
+
+function isTextHighlightColor(value: unknown): value is TextHighlightColor {
+  return TEXT_HIGHLIGHT_COLORS.some((color) => color === value);
+}
+
 export type TextHighlight = {
   id: string;
   pagePath: string;
   quote: string;
   prefix: string;
   suffix: string;
-  color?: "yellow" | "red";
+  color?: TextHighlightColor;
   createdAt: string;
   updatedAt: string;
 };
@@ -25,6 +32,7 @@ function isHighlight(value: unknown): value is TextHighlight {
     && typeof item.quote === "string"
     && typeof item.prefix === "string"
     && typeof item.suffix === "string"
+    && (item.color === undefined || isTextHighlightColor(item.color))
     && typeof item.createdAt === "string"
     && typeof item.updatedAt === "string";
 }
@@ -68,7 +76,7 @@ export async function syncTextHighlights(userId: string) {
     quote: String(row.quote),
     prefix: String(row.prefix || ""),
     suffix: String(row.suffix || ""),
-    color: row.color === "red" ? "red" : "yellow",
+    color: isTextHighlightColor(row.color) ? row.color : "yellow",
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at),
   }));

@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { deleteTextHighlight, readLocalTextHighlights, saveTextHighlight, syncTextHighlights, type TextHighlight } from "./lib/textHighlights";
+import { deleteTextHighlight, readLocalTextHighlights, saveTextHighlight, syncTextHighlights, TEXT_HIGHLIGHT_COLORS, type TextHighlight, type TextHighlightColor } from "./lib/textHighlights";
 
-const HIGHLIGHT_NAMES = {
-  yellow: "notsan-personal-highlights-yellow",
-  red: "notsan-personal-highlights-red",
-} as const;
+const PALETTE = {
+  yellow: { label: "Gelb", background: "#ffe36d" },
+  red: { label: "Rot", background: "#ff9f9f" },
+  green: { label: "Grün", background: "#a7e5a9" },
+  blue: { label: "Blau", background: "#9bd5ff" },
+} satisfies Record<TextHighlightColor, { label: string; background: string }>;
+const highlightName = (color: TextHighlightColor) => `notsan-personal-highlights-${color}`;
 const CONTEXT_LENGTH = 90;
 const MAX_QUOTE_LENGTH = 1200;
 
@@ -192,7 +195,8 @@ export default function TextHighlighter({ userId, contextKey }: { userId: string
           : before.toString().length;
         const rects = range.getClientRects();
         const rect = rects.length ? rects[rects.length - 1] : range.getBoundingClientRect();
-        const left = Math.min(window.innerWidth - 84, Math.max(84, rect.left + rect.width / 2));
+        const edge = Math.min(110, window.innerWidth / 2);
+        const left = Math.min(window.innerWidth - edge, Math.max(edge, rect.left + rect.width / 2));
         const top = Math.max(12, rect.top - 52);
         setCandidate({
           quote,
@@ -221,13 +225,13 @@ export default function TextHighlighter({ userId, contextKey }: { userId: string
       window.cancelAnimationFrame(frame);
       frame = window.requestAnimationFrame(() => {
         const path = window.location.pathname;
-        for (const color of ["yellow", "red"] as const) {
+        for (const color of TEXT_HIGHLIGHT_COLORS) {
           const ranges = highlights
             .filter((highlight) => highlight.pagePath === path && (highlight.color || "yellow") === color)
             .map((highlight) => rangeForHighlight(root, highlight))
             .filter((range): range is Range => Boolean(range));
-          api.registry.delete(HIGHLIGHT_NAMES[color]);
-          if (ranges.length) api.registry.set(HIGHLIGHT_NAMES[color], new api.HighlightClass(...ranges));
+          api.registry.delete(highlightName(color));
+          if (ranges.length) api.registry.set(highlightName(color), new api.HighlightClass(...ranges));
         }
       });
     };
@@ -237,12 +241,11 @@ export default function TextHighlighter({ userId, contextKey }: { userId: string
     return () => {
       window.cancelAnimationFrame(frame);
       observer.disconnect();
-      api.registry.delete(HIGHLIGHT_NAMES.yellow);
-      api.registry.delete(HIGHLIGHT_NAMES.red);
+      for (const color of TEXT_HIGHLIGHT_COLORS) api.registry.delete(highlightName(color));
     };
   }, [contextKey, highlights]);
 
-  const addHighlight = async (color: "yellow" | "red") => {
+  const addHighlight = async (color: TextHighlightColor) => {
     if (!candidate) return;
     if (candidate.quote.length > MAX_QUOTE_LENGTH) {
       setMessage("Bitte markiere höchstens einen kurzen Absatz.");
@@ -300,8 +303,12 @@ export default function TextHighlighter({ userId, contextKey }: { userId: string
   };
 
   return <>
-    <style>{`::highlight(${HIGHLIGHT_NAMES.yellow}){background:#ffe36d;color:inherit}::highlight(${HIGHLIGHT_NAMES.red}){background:#ff9f9f;color:inherit}`}</style>
-    {candidate && <div className="text-highlight-actions text-highlight-ui" style={{ left: candidate.left, top: candidate.top }} onPointerDown={(event) => event.preventDefault()}>{candidate.highlightId ? <button className="text-highlight-action remove" type="button" onClick={() => void removeHighlight(candidate.highlightId!)}><span aria-hidden="true" /> Markierung entfernen</button> : <><button className="text-highlight-action yellow" type="button" onClick={() => void addHighlight("yellow")}><span aria-hidden="true" /> Gelb</button><button className="text-highlight-action red" type="button" onClick={() => void addHighlight("red")}><span aria-hidden="true" /> Rot</button></>}</div>}
+    <style>{TEXT_HIGHLIGHT_COLORS.map((color) => `::highlight(${highlightName(color)}){background:${PALETTE[color].background};color:inherit}`).join("")}</style>
+    {candidate && <div className="text-highlight-actions text-highlight-ui" role="group" aria-label="Textmarkierung" style={{ left: candidate.left, top: candidate.top }} onPointerDown={(event) => event.preventDefault()}>
+      {candidate.highlightId ? <button className="text-highlight-action remove" type="button" onClick={() => void removeHighlight(candidate.highlightId!)}><span aria-hidden="true" /> Markierung entfernen</button> : TEXT_HIGHLIGHT_COLORS.map((color) => (
+        <button key={color} className="text-highlight-swatch" type="button" aria-label={`In ${PALETTE[color].label} markieren`} onClick={() => void addHighlight(color)}><span aria-hidden="true" style={{ backgroundColor: PALETTE[color].background }} /></button>
+      ))}
+    </div>}
     {message && <div className="text-highlight-message text-highlight-ui" role="status"><span>{message}</span><button type="button" onClick={() => setMessage("")} aria-label="Hinweis schließen">×</button></div>}
   </>;
 }

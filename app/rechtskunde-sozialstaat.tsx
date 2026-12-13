@@ -94,19 +94,21 @@ export function Sozialversicherung() {
       <p><strong>Leistungen:</strong> {item.benefit}</p>
       <p><strong>Voraussetzungen:</strong> {item.letter === "U" ? <>Ein versicherter <mark><strong>Arbeitsunfall</strong></mark>, <mark><strong>Wegeunfall</strong></mark> oder eine anerkannte <mark><strong>Berufskrankheit</strong></mark>. Beschäftigte zahlen üblicherweise keine eigenen Beiträge.</> : item.condition}</p>
     </Versicherungskarte>)}</div>
-    <h3>Pflegegrad beantragen</h3>
-    <ol className="legal-care-levels">
-      <li><span aria-hidden="true">01</span><div><h4>Antrag stellen</h4><p>Bei der Pflegekasse, auch telefonisch. Privat Versicherte wenden sich an ihre Pflegepflichtversicherung. Antragsdatum notieren.</p></div></li>
-      <li><span aria-hidden="true">02</span><div><h4>Begutachtung</h4><p>Bei gesetzlich Versicherten prüft meist der Medizinische Dienst, wie selbstständig die Person im Alltag ist.</p></div></li>
-      <li><span aria-hidden="true">03</span><div><h4>Bescheid prüfen</h4><p>Die Pflegekasse entscheidet auf Grundlage des Gutachtens und teilt den Pflegegrad schriftlich mit.</p></div></li>
-      <li><span aria-hidden="true">04</span><div><h4>Falls nötig: Widerspruch</h4><p>Gesetzlich Versicherte können gegen den Bescheid Widerspruch einlegen. Frist und Hinweise im Bescheid beachten.</p></div></li>
-    </ol>
-    <p><a href="https://www.bundesgesundheitsministerium.de/themen/pflege/online-ratgeber-pflege/pflegebeduerftig-was-nun">BMG: Antragsverfahren</a></p>
+    <figure className="legal-care-path">
+      <figcaption><h3>Pflegegrad beantragen</h3><p>Vom ersten Anruf bis zum schriftlichen Bescheid</p></figcaption>
+      <ol>
+        <li><span aria-hidden="true">1</span><div><h4>Antrag stellen</h4><p>Bei der <strong>Pflegekasse</strong>, auch telefonisch. Privat Versicherte wenden sich an ihre Pflegepflichtversicherung. Datum notieren.</p></div></li>
+        <li><span aria-hidden="true">2</span><div><h4>Begutachtung</h4><p>Meist prüft der <strong>Medizinische Dienst</strong> bei gesetzlich Versicherten die Selbstständigkeit im Alltag.</p></div></li>
+        <li><span aria-hidden="true">3</span><div><h4>Bescheid prüfen</h4><p>Die <strong>Pflegekasse entscheidet</strong> auf Grundlage des Gutachtens und schickt den Bescheid.</p></div></li>
+        <li><span aria-hidden="true">4</span><div><h4>Falls nötig: Widerspruch</h4><p>Gesetzlich Versicherte können widersprechen. <strong>Frist und Hinweise</strong> im Bescheid beachten.</p></div></li>
+      </ol>
+      <p className="legal-care-path-source"><a href="https://www.bundesgesundheitsministerium.de/themen/pflege/online-ratgeber-pflege/pflegebeduerftig-was-nun">BMG: Antragsverfahren</a></p>
+    </figure>
   </div>;
 }
 
 export function Krankenhausrecht() {
-  return <div className="legal-copy">
+  return <div className="legal-copy legal-hospital">
     <h3>Akteure im Gesundheitssystem</h3>
     <div className="legal-grid">
       <article><b>Leistungsfinanzierer (Kostenträger)</b><p>Zum Beispiel gesetzliche Krankenkassen, private Krankenversicherer und bei Arbeitsunfällen die gesetzliche Unfallversicherung.</p></article>
@@ -121,18 +123,18 @@ export function Krankenhausrecht() {
     <aside className="legal-key legal-funding">
       <h3>Merke: Duale Krankenhausfinanzierung</h3>
       <div className="legal-compare">
-        <article><strong>Länder → Investitionen</strong><p>Zum Beispiel Klinikneubauten und größere Medizingeräte.</p></article>
-        <article><strong>Kostenträger → Behandlung</strong><p>Die laufenden Behandlungskosten tragen vor allem die Krankenkassen.</p></article>
+        <article><h4><mark>Länder → Investitionen</mark></h4><p>Zum Beispiel Klinikneubauten und größere Medizingeräte.</p></article>
+        <article><h4><mark>Kostenträger → Behandlung</mark></h4><p>Die laufenden Behandlungskosten tragen vor allem die Krankenkassen.</p></article>
       </div>
       <p><a href="https://www.gesetze-im-internet.de/khg/__4.html">§ 4 KHG</a> · <a href="https://www.bundesgesundheitsministerium.de/krankenhausfinanzierung/">BMG: Krankenhausfinanzierung</a></p>
     </aside>
     <h3>Vier klassische Versorgungsstufen</h3>
     <p>Die Fachrichtungen zeigen die klassische Einteilung fürs Lernen. Sie sind <strong>keine bundesweit verbindliche Mindestliste</strong>.</p>
     <ol className="legal-care-levels">
-      <li><span aria-hidden="true">01</span><div><h4>Grundversorgung</h4><p><strong>Typischer Kern:</strong> Innere Medizin und Allgemeinchirurgie für die wohnortnahe Basisversorgung.</p></div></li>
-      <li><span aria-hidden="true">02</span><div><h4>Regelversorgung</h4><p><strong>Zusätzlich zum Kern</strong> weitere Abteilungen, z. B. Gynäkologie und Geburtshilfe oder Orthopädie.</p></div></li>
-      <li><span aria-hidden="true">03</span><div><h4>Schwerpunktversorgung</h4><p><strong>Breiter und spezialisierter:</strong> z. B. zusätzlich Neurologie oder Kinder- und Jugendmedizin.</p></div></li>
-      <li><span aria-hidden="true">04</span><div><h4>Maximalversorgung</h4><p><strong>Sehr breites Angebot</strong> mit hoch spezialisierten Fächern, z. B. Herzchirurgie oder Neurochirurgie. Viele Universitätskliniken gehören dazu.</p></div></li>
+      <li><span aria-hidden="true">01</span><div><h4>Grundversorgung</h4><p>Typischer Kern: <strong>Innere Medizin und Allgemeinchirurgie</strong> für die wohnortnahe Basisversorgung.</p></div></li>
+      <li><span aria-hidden="true">02</span><div><h4>Regelversorgung</h4><p>Weitere Abteilungen, z. B. <strong>Gynäkologie und Geburtshilfe</strong> oder <strong>Orthopädie</strong>.</p></div></li>
+      <li><span aria-hidden="true">03</span><div><h4>Schwerpunktversorgung</h4><p>Breiter und spezialisierter, z. B. zusätzlich <strong>Neurologie</strong> oder <strong>Kinder- und Jugendmedizin</strong>.</p></div></li>
+      <li><span aria-hidden="true">04</span><div><h4>Maximalversorgung</h4><p>Hoch spezialisierte Fächer, z. B. <strong>Herzchirurgie</strong> oder <strong>Neurochirurgie</strong>. Viele Universitätskliniken gehören dazu.</p></div></li>
     </ol>
     <p><b>Für den Rettungsdienst:</b> Für einen konkreten Standort in Thüringen zählen der Versorgungsauftrag, zugewiesene Leistungsgruppen und aktuell verfügbare Ressourcen – etwa ein tatsächlich verfügbares Herzkatheterlabor. Ein <b>Fachkrankenhaus</b> ist ein spezialisierter Kliniktyp, keine fünfte Stufe.</p>
     <p><a href="https://gesund.bund.de/krankenhaeuser">Gesund.bund: Versorgungsstufen</a> · <a href="https://soziales.thueringen.de/gesundheit/krankenhaus/krankenhausplanung">Thüringer Krankenhausplanung</a></p>
@@ -143,16 +145,19 @@ export function Krankenhausrecht() {
       <article><b>Privat</b><p>Zum Beispiel ein privatwirtschaftliches Klinikunternehmen.</p></article>
     </div>
     <h3>Drei Formen des Krankenhausaufnahmevertrags</h3>
-    <div className="legal-contracts">
+    <div className="legal-grid legal-contracts">
       <article><h4>Totaler Krankenhausaufnahmevertrag</h4><p><strong>Vertraglich haftet der Krankenhausträger</strong> für Pflichtverletzungen bei Behandlung, Pflege und Organisation. Fehler seines eingesetzten Personals werden ihm im Rahmen seiner Vertragspflichten zugerechnet.</p></article>
       <article><h4>Gespaltener Krankenhausaufnahmevertrag</h4><p><strong>Vertraglich haftet der Belegarzt</strong> für Fehler bei seiner ärztlichen Behandlung. <strong>Der Krankenhausträger haftet</strong> für Verletzungen eigener Pflichten, etwa bei Pflege, Unterbringung oder Organisation.</p></article>
       <article><h4>Totaler Vertrag mit Arztzusatzvertrag</h4><p><strong>Der Krankenhausträger bleibt Vertragspartner für die Behandlung.</strong> Der Wahlarzt haftet zusätzlich vertraglich für Pflichten aus seinem eigenen Vertrag. Bei einem Behandlungsfehler können beide haften.</p></article>
     </div>
-    <p><b>Prüfungsfalle:</b> Eine Wahlleistungsvereinbarung ist nicht automatisch ein eigener Arztvertrag. Auch ohne eigenen Vertrag kann ein Arzt für eine eigene schuldhafte Rechtsgutverletzung <b>deliktisch</b> haften. Die Vertragsform zeigt, wer welche Pflicht schuldet; ob tatsächlich ein Anspruch besteht, hängt vom Fall ab.</p>
+    <aside className="legal-callout">
+      <h4>Prüfungsfalle: vertraglich oder deliktisch?</h4>
+      <p>Eine Wahlleistungsvereinbarung ist <strong>nicht automatisch ein Arztzusatzvertrag</strong>. Auch ohne eigenen Vertrag kann der Arzt für eine eigene schuldhafte Rechtsgutverletzung <strong>deliktisch</strong> haften. Die Vertragsform zeigt, wer welche Pflicht schuldet; ob tatsächlich ein Anspruch besteht, hängt vom Fall ab.</p>
+    </aside>
     <p><a href="https://www.gesetze-im-internet.de/bgb/__280.html">§ 280 BGB</a> · <a href="https://www.gesetze-im-internet.de/bgb/__278.html">§ 278 BGB</a> · <a href="https://www.gesetze-im-internet.de/bgb/__823.html">§ 823 BGB</a></p>
     <h3>Notfallaufnahme in Thüringen</h3>
     <div className="legal-compare">
-      <article><b>§ 18 ThürKHG · Aufnahmepflicht</b><p>Notfallpatienten sind im Rahmen von Versorgungsauftrag und Leistungsfähigkeit vorrangig aufzunehmen und zu versorgen. Bei eingeschränkten Möglichkeiten bleibt die Notaufnahmeverpflichtung bestehen. Erstversorgung und weitere Maßnahmen müssen so abgesichert sein, dass bei Weiterverlegung keine Gefährdung zu erwarten ist.</p><p><a href="https://parldok.thueringer-landtag.de/ParlDok/dokument/96506/130_plenarsitzung.pdf#page=83">Thüringer Landtag zur Notfallaufnahme</a></p></article>
+      <article><b>§ 18 ThürKHG · Aufnahmepflicht</b><p>Notfallpatienten sind im Rahmen von Versorgungsauftrag und Leistungsfähigkeit vorrangig aufzunehmen und zu versorgen. Bei eingeschränkten Möglichkeiten <strong>bleibt die Notaufnahmeverpflichtung bestehen</strong>. Erstversorgung und weitere Maßnahmen müssen so abgesichert sein, dass bei Weiterverlegung keine Gefährdung zu erwarten ist.</p><p><a href="https://parldok.thueringer-landtag.de/ParlDok/dokument/96506/130_plenarsitzung.pdf#page=83">Thüringer Landtag zur Notfallaufnahme</a></p></article>
       <article><b>§ 323c StGB · unterlassene Hilfeleistung</b><p>Allgemeine Pflicht zur erforderlichen und zumutbaren Hilfe in Notlagen. Sie kann bei verweigerter Hilfe zusätzlich relevant sein, ist aber nicht die spezielle Grundlage der Krankenhaus-Aufnahmepflicht.</p><p><a href="https://www.gesetze-im-internet.de/stgb/__323c.html">§ 323c StGB</a></p></article>
     </div>
     <p><b>Präklinisch:</b> Zielklinik nach medizinischer Eignung und Leistungsfähigkeit auswählen; mit Leitstelle und Klinik abstimmen und die Entscheidung dokumentieren.</p>

@@ -66,11 +66,14 @@ test("written exams use refreshed pools and visibly varied catalogues", () => {
   assert.match(exam, /pharmakologieQuestions/);
 });
 
-test("personal highlighting offers yellow and red account-synced colors", () => {
-  assert.match(highlighter, /addHighlight\("yellow"\)/);
-  assert.match(highlighter, /addHighlight\("red"\)/);
-  assert.match(highlightStore, /color\?: "yellow" \| "red"/);
+test("personal highlighting offers four text-free swatches and preserves the color in account sync", () => {
+  assert.match(highlighter, /className="text-highlight-swatch"[^>]+aria-label=/);
+  assert.match(highlighter, /TEXT_HIGHLIGHT_COLORS\.map/);
+  assert.match(highlightStore, /\["yellow", "red", "green", "blue"\] as const/);
+  assert.match(highlightStore, /isTextHighlightColor\(row\.color\) \? row\.color : "yellow"/);
   assert.match(highlightStore, /color: highlight\.color \|\| "yellow"/);
+  const migration = readFileSync(new URL("../supabase/migrations/202612130001_text_highlight_palette.sql", import.meta.url), "utf8");
+  assert.match(migration, /check \(color in \('yellow', 'red', 'green', 'blue'\)\)/);
 });
 
 test("legal categories themselves follow a systematic learning order", () => {

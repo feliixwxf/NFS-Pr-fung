@@ -126,6 +126,30 @@ const questions: QuestionSpec[] = [
     ["Der Arztzusatzvertrag befreit den Träger automatisch von vertraglicher Haftung für die Behandlung.", false],
     ["Eine Wahlleistungsvereinbarung allein beweist immer, dass auch ein eigener Arztvertrag besteht.", false],
   ], "Beim totalen Vertrag mit Arztzusatz entsteht eine zusätzliche vertragliche Verpflichtung des Arztes. Die des Trägers entfällt nicht."],
+  ["Beim öffentlichen Rettungsdienst in Thüringen bleibt ein Patient mit Thoraxschmerz zu Hause. Später wird ein Herzinfarkt festgestellt. Welche Aussagen sind richtig?", [
+    ["Für das Handeln in Ausübung eines öffentlichen Amtes ist Amtshaftung zu prüfen.", true],
+    ["Die spätere Infarktdiagnose beweist bereits, dass eine rettungsdienstliche Pflicht verletzt wurde.", false],
+    ["Ob ein 12-Kanal-EKG geboten war, ist anhand des damaligen Befunds und des fachlichen Standards zu prüfen.", true],
+    ["Nach außen haftet bei Amtshaftung grundsätzlich das Team persönlich.", false],
+  ], "Für die Amtshaftung zählen unter anderem die drittbezogene Pflicht, ihre schuldhafte Verletzung und die Kausalität. Ein schlechter Ausgang allein genügt nicht."],
+  ["Eine Patientin verstirbt nach schwieriger technischer Rettung und einer zusätzlichen Verzögerung in der Klinik. Wie wird die Haftung geprüft?", [
+    ["Präklinische Versorgung und Klinikbehandlung werden rechtlich getrennt geprüft.", true],
+    ["Eine lange Rettungszeit beweist unabhängig von den Umständen eine Pflichtverletzung.", false],
+    ["Für eine Klinikverzögerung kommen vertragliche und gegebenenfalls deliktische Ansprüche in Betracht.", true],
+    ["Es ist zu prüfen, ob eine rechtzeitige Maßnahme im jeweiligen Abschnitt den Schaden verhindert hätte.", true],
+  ], "Verantwortlichkeit und Ursachenzusammenhang sind für jeden Abschnitt zu prüfen. Die zeitliche Abfolge belegt keine Kausalität."],
+  ["Ein grober Behandlungsfehler war grundsätzlich geeignet, die eingetretene gesundheitliche Verletzung zu verursachen. Was bedeutet § 630h Abs. 5 BGB?", [
+    ["Unter diesen Voraussetzungen kann die Ursächlichkeit des Fehlers vermutet werden.", true],
+    ["Jeder einfache Behandlungsfehler löst dieselbe Vermutung aus.", false],
+    ["Das Unterlassen eines medizinisch gebotenen Befunds kann unter weiteren gesetzlichen Voraussetzungen ebenfalls relevant sein.", true],
+    ["Der Eintritt eines Schadens beweist automatisch einen groben Fehler.", false],
+  ], "§ 630h Abs. 5 BGB unterscheidet den groben Behandlungsfehler und den qualifizierten Befunderhebungsfehler. Ein schlechter Verlauf reicht dafür nicht."],
+  ["Welche Ansprüche kommen nach § 844 BGB bei einer haftungsrechtlich zurechenbaren Tötung in Betracht?", [
+    ["Ersatz der Beerdigungskosten für den dazu Verpflichteten.", true],
+    ["Ersatz des entgangenen gesetzlichen Unterhalts, wenn die Voraussetzungen vorliegen.", true],
+    ["Hinterbliebenengeld bei besonderem persönlichem Näheverhältnis.", true],
+    ["Jeder Angehörige erhält ohne weitere Prüfung den gesamten künftigen Verdienst der Verstorbenen.", false],
+  ], "§ 844 BGB betrifft unter anderem Beerdigungskosten, Unterhaltsschaden und Hinterbliebenengeld. Die Anspruchsvoraussetzungen sind jeweils einzeln zu prüfen."],
 ];
 
 export const sozialQuestions: LegalQuestion[] = questions.map(([prompt, options, source], i) => ({

@@ -226,7 +226,6 @@ export default function AnatomyLibrary() {
       <div><span className="eyebrow light">DIGITALER LERNBEREICH</span><h1 id="anatomy-title">Anatomie</h1><p>Das vollständige Skript ist in 13 Lernkapitel gegliedert. Texte und Abbildungen lassen sich direkt auf der Seite lesen und vergrößern.</p></div>
       <div className="anatomy-count" aria-label="13 Kapitel"><b>13</b><span>Kapitel</span></div>
     </header>
-    <div className="anatomy-source-ready"><span aria-hidden="true">✓</span><div><b>Anatomie-Skript als Lernseiten eingebunden</b><p>Die Suche umfasst geprüfte Kapitel-, Zusammenfassungs- und Schlagwortdaten. Sie ist keine Volltextsuche aller Skriptseiten.</p></div></div>
     <label className="anatomy-search"><span>Kapitel und Schlagwörter suchen</span><input type="search" value={search} onChange={event=>setSearch(event.target.value)} placeholder="z. B. Herzklappen oder Niere" /></label>
     <div className="anatomy-grid">
       {anatomyChapters.filter(chapter=>!normalizeSearch(search)||normalizeSearch(`${chapter.title} ${chapter.summary} ${chapter.topics.join(" ")}`).includes(normalizeSearch(search))).map((chapter) => <button key={chapter.slug} type="button" onClick={() => openChapter(chapter.slug)}>
