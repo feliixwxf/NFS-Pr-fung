@@ -2636,6 +2636,37 @@ html.standalone-app :is(button,[role="button"],summary){touch-action:manipulatio
 
 /* Keep native controls and long German labels inside the available space. */
 .medication-mechanism-filter select { width:100%; min-width:0; max-width:100%; }
+.med-effect-lab { min-width:0; border:1px solid #cfe2dc; border-radius:14px; background:#eef7f4; color:#21474b; }
+.med-effect-lab > summary { min-height:44px; padding:12px; cursor:pointer; font-size:15px; font-weight:800; }
+.med-effect-lab > summary span { display:inline-block; margin-inline-start:5px; padding:2px 6px; border-radius:6px; background:#d9ebe5; font-size:11px; }
+.med-effect-lab-body { min-width:0; display:grid; gap:10px; padding:0 clamp(10px,2vw,16px) 14px; }
+.med-effect-lab-body p { margin:0; color:#314d52; font-size:14px; line-height:1.55; }
+.med-effect-lab-body > small { color:#405b62; font-size:12px; font-weight:600; letter-spacing:0; text-transform:none; }
+.med-effect-prompt { font-weight:750; }
+.med-effect-organs,.med-effect-choice { display:grid; gap:7px; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.med-effect-choice { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.med-effect-lab button { min-width:0; min-height:44px; border:1px solid #bfd7d0; border-radius:10px; background:white; color:#21474b; font:inherit; font-size:13px; font-weight:750; cursor:pointer; overflow-wrap:anywhere; }
+.med-effect-lab button:focus-visible,.med-effect-lab summary:focus-visible { outline:2px solid #215e59; outline-offset:2px; }
+.med-effect-lab button[aria-pressed="true"] { border-color:#397e75; background:#d9ede7; box-shadow:inset 0 0 0 1px #397e75; }
+.med-effect-organs button { display:grid; justify-items:center; gap:4px; padding:5px 3px 8px; }
+.med-effect-organs svg { display:block; width:100%; max-width:76px; }
+.med-effect-node { transform-box:fill-box; transform-origin:center; animation:med-effect-node-pulse .9s ease-out 2; }
+@keyframes med-effect-node-pulse { 50% { transform:scale(1.6); } }
+.med-effect-chain { list-style:none; display:grid; gap:6px; padding:0; margin:9px 0; }
+.med-effect-chain li { display:grid; gap:2px; padding:7px 8px; background:#fff; border-left:3px solid #518d83; border-radius:5px; font-size:13px; }
+.med-effect-lab .med-effect-reset { justify-self:start; padding:0 10px; }
+.med-effect-lab .med-effect-feedback { margin:7px 0 0; padding:8px; border-radius:8px; background:#fff; }
+.med-effect-fibrin { min-width:0; margin:0; text-align:center; }
+.med-effect-fibrin svg { display:block; width:100%; max-height:172px; }
+.med-effect-fibrin figcaption { color:#803b48; font-size:13px; font-weight:800; }
+.med-effect-fibrin g { fill:none; stroke:#9a4255; stroke-width:3; stroke-linecap:round; transition:opacity .5s ease; }
+.med-effect-fibrin .med-effect-fragments,.med-effect-fibrin[data-mode="lysis"] .med-effect-mesh { opacity:0; }
+.med-effect-fibrin[data-mode="lysis"] .med-effect-fragments { opacity:1; }
+.med-effect-check { display:grid; gap:7px; padding-top:9px; border-top:1px solid #cfe2dc; }
+@media (prefers-reduced-motion:reduce) {
+  .med-effect-node { animation:none; }
+  .med-effect-fibrin g { transition:none; }
+}
 .medication-effect-card header > div { min-width:0; }
 .medication-effect-card header :is(h2,h3) { overflow-wrap:anywhere; }
 .written-reading-grid .written-card-copy h2,
