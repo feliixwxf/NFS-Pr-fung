@@ -472,7 +472,7 @@ export function FurosemidEffectVisual() {
         </div>
         <div aria-live="polite">{answer !== null && <p className="med-effect-feedback">{answer ? "Richtig. Furosemid blockiert NKCC2 in der Henle-Schleife. Die stärkere Wasserausscheidung ist eine Folge davon." : "Noch nicht. Im Sammelrohr zeigt sich eine Folge. Die Blockade sitzt weiter oben an NKCC2."}</p>}</div>
       </div>
-      <small>Lernmodell · keine Mengen oder Zeitangaben. <a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK557838/">Quelle zum Wirkmechanismus</a></small>
+      <small>Die Bewegung wiederholt sich zur Veranschaulichung. Keine Mengen oder Zeitangaben. <a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK557838/">Quelle zum Wirkmechanismus</a></small>
     </div>
   </details>;
 }
@@ -629,7 +629,7 @@ export function DrugSignalVisual({ drug }: { drug: SignalDrug }) {
   </details>;
 }
 
-export type ComparisonDrug = "ass" | "buscopan" | "histakut";
+export type ComparisonDrug = "ass" | "buscopan" | "histakut" | "nitro" | "metamizol";
 
 const comparisonDrugs = {
   ass: {
@@ -658,6 +658,24 @@ const comparisonDrugs = {
     question: "Blockiert Histakut den Rezeptor, oder verhindert es die Freisetzung von Histamin?", right: "Es blockiert H₁-Rezeptoren", wrong: "Es stoppt die Histaminfreisetzung",
     source: "https://www.fachinfo.de/fi/detail/22002/Histakut-Dimetindenmaleat-1-mg-ml-Injektionsloesung",
   },
+  nitro: {
+    name: "Nitro", prompt: "Vergleiche, wie die Weite der Vene den Blutrückstrom zum Herzen beeinflusst.",
+    before: "Blut fließt über die Venen zurück zum Herzen. Die Füllung vor der Kontraktion trägt zur Vorlast bei.",
+    after: "Glyceroltrinitrat wirkt über Stickstoffmonoxid (NO) und cGMP. Die Gefäßmuskulatur entspannt sich. Vor allem die Venen werden weiter und nehmen mehr Blut auf. Weniger Blut fließt zum Herzen zurück.",
+    beforeTitle: "Blut fließt zum Herzen zurück", afterTitle: "Vene wird weiter · Rückstrom und Vorlast sinken",
+    takeaway: "Weniger Vorlast entlastet das Herz und kann seinen Sauerstoffbedarf senken. Der Blutdruck kann dabei abfallen.",
+    question: "Was passiert mit der Vorlast, wenn Nitro die Venen erweitert?", right: "Die Vorlast sinkt", wrong: "Die Vorlast steigt",
+    source: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=de06a4da-ea70-441e-bba2-e40eb51a8c3a",
+  },
+  metamizol: {
+    name: "Metamizol", prompt: "Vergleiche drei mögliche Effekte: auf Schmerz, Fieber und Krämpfe der glatten Muskulatur.",
+    before: "Schmerz, Fieber und ein Krampf können einzeln auftreten. Das Schema stellt sie zum Lernen nebeneinander.",
+    after: "Metamizol wirkt schmerzlindernd, fiebersenkend und krampflösend. Der genaue Wirkmechanismus ist nicht vollständig geklärt; die Animation zeigt deshalb nur die beobachtbaren Effekte.",
+    beforeTitle: "Schmerz · Fieber · Krampf", afterTitle: "Schmerz nimmt ab · Fieber kann sinken · Krampf kann nachlassen",
+    takeaway: "Metamizol ist ein Nichtopioidanalgetikum. Die Animation zeigt keine Behandlung der Ursache.",
+    question: "Was zeigt die Grafik zu Metamizol?", right: "Drei mögliche Wirkungen auf Beschwerden", wrong: "Eine Blockade des μ-Opioidrezeptors",
+    source: "https://www.fachinfo.de/fi/pdf/014709#page=4",
+  },
 } as const;
 
 function DrugComparisonDrawing({ drug, active, label }: { drug: ComparisonDrug; active: boolean; label: string }) {
@@ -668,7 +686,7 @@ function DrugComparisonDrawing({ drug, active, label }: { drug: ComparisonDrug; 
       <path d="M128 98q17-13 31 0Z" fill="#bc7770"/>
       <text x="155" y="25" textAnchor="middle" fill="#733d3a" fontSize="12" fontWeight="750">Blutgefäß</text>
       {[[61, 43, 74, 38], [104, 35, 44, 37], [210, 41, -52, 33], [252, 63, -87, 17], [173, 31, -38, 27]].map(([x, y, dx, dy], index) => (
-        <g key={x} className={active ? "med-effect-platelet-pass" : "med-effect-platelet-join"} style={{ "--platelet-x": `${dx}px`, "--platelet-y": `${dy}px`, animationDelay: `${index * .23}s` } as CSSProperties}>
+        <g key={x} className={active ? "med-effect-platelet-pass" : "med-effect-platelet-join"} style={{ "--platelet-x": `${dx}px`, "--platelet-y": `${dy}px`, animationDelay: `${index * .07}s` } as CSSProperties}>
           <ellipse cx={x} cy={y} rx="9" ry="5.5" fill="#df9b53" stroke="#945a2a" strokeWidth="1.5"/>
         </g>
       ))}
@@ -688,9 +706,30 @@ function DrugComparisonDrawing({ drug, active, label }: { drug: ComparisonDrug; 
       <path d="M22 78h266" stroke="#a34549" strokeWidth="4" strokeDasharray={active ? undefined : "22 9"}/>
       <rect x="121" y="45" width="68" height="28" rx="7" fill={active ? "#f8ddd8" : "#cfe6df"} stroke={active ? "#a34549" : "#54877e"} strokeWidth="2"/>
       <text x="155" y="63" textAnchor="middle" fill="#21474b" fontSize="13" fontWeight="800">{active ? "H₁ blockiert" : "H₁ aktiv"}</text>
-      {(active ? [222] : [50, 100, 222, 254]).map((x, index) => <path key={x} className={active ? "med-effect-leak-small" : "med-effect-leak-large"} style={{ animationDelay: `${index * .55}s` }} d={`M${x} 62q-6 7-6 11a6 6 0 0 0 12 0q0-4-6-11Z`} fill="#337eaf"/>)}
+      {(active ? [222] : [50, 100, 222, 254]).map((x, index) => <path key={x} className={active ? "med-effect-leak-small" : "med-effect-leak-large"} style={{ animationDelay: `${index * .12}s` }} d={`M${x} 62q-6 7-6 11a6 6 0 0 0 12 0q0-4-6-11Z`} fill="#337eaf"/>)}
       <text x="155" y="39" textAnchor="middle" fill="#733d3a" fontSize="12" fontWeight="750">Blutgefäß</text>
       <text x="25" y="129" fill="#21474b" fontSize="12" fontWeight="750">Gewebe</text>
+    </>}
+    {drug === "nitro" && <>
+      <rect x="14" y="21" width="181" height="75" rx="33" fill="#dbeaf8" stroke="#286292" strokeWidth="3" className={active ? "med-effect-nitro-vein" : "med-effect-nitro-vein-base"}/>
+      <path d="M37 58h177m-8-7 8 7-8 7" fill="none" stroke="#376c94" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+      {(active ? [0] : [0,1,2]).map(i => <circle key={i} cx="66" cy="58" r="5" className="med-effect-nitro-return" style={{ animationDelay: `${i * .24}s` }} fill="#286292"/>)}
+      {active && <g fill="#286292"><circle cx="65" cy="40" r="4"/><circle cx="102" cy="78" r="4"/><circle cx="144" cy="40" r="4"/><circle cx="165" cy="77" r="4"/></g>}
+      <path d="M253 89c-6-6-33-19-33-37 0-17 20-21 33-7 13-14 33-10 33 7 0 18-27 31-33 37Z" fill="#fac5bd" stroke="#a34549" strokeWidth="2.5"/>
+      <text x="104" y="120" textAnchor="middle" fill="#21474b" fontSize="13" fontWeight="750">Vene</text>
+      <text x="253" y="120" textAnchor="middle" fill="#21474b" fontSize="13" fontWeight="750">Herz</text>
+    </>}
+    {drug === "metamizol" && <>
+      {[55,155,255].map((x, i) => <rect key={x} x={x-43} y="14" width="86" height="98" rx="12" fill={i === 1 ? "#fff3e8" : "#edf5f2"} stroke="#adcac1"/>)}
+      <path d="M59 37 40 65h13l-4 18 21-27H57Z" fill="#b07c20" className={active ? "med-effect-metamizol-pain" : undefined}/>
+      <path d="M153 75V34a3 3 0 0 1 6 0v41a11 11 0 1 1-6 0Z" fill="#fff" stroke="#a34549" strokeWidth="2"/>
+      <path d="M156 39v41" stroke="#a34549" strokeWidth="4" strokeLinecap="round" className={active ? "med-effect-metamizol-fever" : undefined}/>
+      <circle cx="156" cy="84" r="7" fill="#a34549"/>
+      <rect x="222" y="48" width="66" height="33" rx="15" fill="#dda89c" stroke="#905a53" strokeWidth="2"/>
+      <rect x="226" y="53" width="58" height="23" rx="10" fill="#fff8ef" className={active ? "med-effect-spasm-relax" : "med-effect-metamizol-constricted"}/>
+      <text x="55" y="104" textAnchor="middle" fill="#21474b" fontSize="12" fontWeight="750">Schmerz</text>
+      <text x="155" y="104" textAnchor="middle" fill="#21474b" fontSize="12" fontWeight="750">Fieber</text>
+      <text x="255" y="104" textAnchor="middle" fill="#21474b" fontSize="12" fontWeight="750">Krampf</text>
     </>}
   </svg>;
 }
