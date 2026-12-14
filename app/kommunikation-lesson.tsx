@@ -4,6 +4,7 @@
 
 import { ReactNode, useRef, useState } from "react";
 import WrittenTermSearch from "./written-term-search";
+import HandoverPractice from "./handover-practice";
 
 function CommunicationSection({ number, kicker, title, children }: { number: string; kicker: string; title: string; children: ReactNode }) {
   return <details className="communication-section"><summary><span>{number}</span><div><small>{kicker}</small><h2>{title}</h2></div><i>⌄</i></summary><div className="communication-section-content">{children}</div></details>;
@@ -140,6 +141,7 @@ export default function KommunikationLesson({ onBack, finale }: { onBack: () => 
           <div className="communication-study-grid"><CommunicationStudyCard title="Call-out"><p>Wichtiger Befund wird für das gesamte Team hörbar ausgesprochen.</p></CommunicationStudyCard><CommunicationStudyCard title="Check-back"><p>Empfänger wiederholt; Sender bestätigt oder korrigiert.</p></CommunicationStudyCard><CommunicationStudyCard title="Closed Loop"><p>Auftrag, Bestätigung, Durchführung und Ergebnis sind geschlossen.</p></CommunicationStudyCard><CommunicationStudyCard title="Speak up"><p>Sicherheitsbedenken klar, konkret und bei Bedarf eskalierend äußern.</p></CommunicationStudyCard></div>
           <h3>Übergabe: strukturiert statt vollständig ungefiltert</h3><div className="handover-line"><span><b>S</b>Situation</span><span><b>B</b>Background</span><span><b>A</b>Assessment</span><span><b>R</b>Recommendation / Request</span></div>
           <p>Lokale Vorgaben können ISBAR, SBAR oder SINNHAFT nutzen. Unabhängig vom Akronym gehören größte Gefahr, Verlauf, relevante Vorgeschichte, Befunde, Arbeitsdiagnose, Maßnahmen mit Wirkung und offene Aufgaben in die Übergabe.</p>
+          <HandoverPractice />
         </div>
       </CommunicationSection>
 

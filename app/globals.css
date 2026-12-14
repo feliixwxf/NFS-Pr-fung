@@ -2533,6 +2533,42 @@ html.standalone-app :is(button,[role="button"],summary){touch-action:manipulatio
 @keyframes hemostasis-net-break{from{opacity:1}to{opacity:0}}
 @media(prefers-reduced-motion:reduce){.written-lab svg *{animation:none!important}}
 .capno-trace{stroke-dasharray:1;animation:manv-draw-path 2.8s linear both}
+.airway-location-figure{position:relative}
+.airway-location-figure svg{width:100%;height:auto;min-height:200px}
+.airway-hotspot{position:absolute;left:77%;transform:translate(-50%,-50%);width:44px;height:44px;border:2px solid #2d7571;border-radius:50%;background:#fff;color:#165959;font-weight:800;cursor:pointer}
+.airway-hotspot[data-result="correct"]{background:#17665d;color:#fff}
+.airway-hotspot[data-result="incorrect"]{border-color:#a44532;background:#fff0eb;color:#883e30}
+.airway-swelling{animation:airway-swelling .85s ease-out both}
+.airway-stream{animation:airway-stream 1.15s linear 4}
+@keyframes airway-swelling{from{stroke-width:6;opacity:.1}}
+@keyframes airway-stream{to{stroke-dashoffset:-22}}
+.handover-practice{margin:18px 0;border:1px solid #b2d1cf;border-radius:16px;background:#eff7f6}
+.handover-practice>.seizure-lab{margin:0;border:0;border-top:1px solid #b2d1cf;border-radius:0 0 15px 15px}
+.handover-practice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.handover-practice-grid>div{min-width:0}
+.handover-practice h4{margin:0 0 8px}
+.handover-practice-options,.handover-practice-queue{display:grid;gap:7px}
+.handover-practice-queue{padding-inline-start:24px;margin:0}
+.handover-practice-options button,.handover-practice-queue button{min-height:44px;padding:7px 10px;border:1px solid #a6c8c2;border-radius:9px;background:#fff;color:#214f55;font:inherit;font-size:.86rem;line-height:1.42;cursor:pointer}
+.handover-practice-options button{text-align:left}
+.handover-practice-options button[aria-pressed=true]{background:#215d65;color:#fff}
+.handover-practice-queue li{padding:7px 9px;background:#fff;border-radius:8px;line-height:1.42;font-size:.88rem}
+.handover-practice-queue button{min-width:44px;margin:4px 4px 0 0}
+.handover-practice-queue button:disabled{opacity:.5;cursor:default}
+.handover-practice-feedback ul{margin:.25rem 0 0;padding-left:1.2rem}
+@media(max-width:680px){.handover-practice-grid{grid-template-columns:minmax(0,1fr)}}
+@media print{.handover-practice{display:none!important}}
+.mechanics-views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mechanics-views figure{min-width:0;margin:0;padding:9px;border:1px solid #c0d8d6;border-radius:12px;background:#fff}
+.mechanics-views svg{display:block;width:100%;height:auto;max-height:250px}
+.mechanics-views figcaption{font-size:.84rem;line-height:1.45;color:#45636d;margin-top:5px}
+.mechanics-motion{transition:transform .65s ease-in-out}
+.renal-urine-flow{animation:renal-flow .95s linear 5}
+.renal-waves{animation:renal-flow 1.5s linear 3;--renal-end:-1.03}
+.renal-waves-attenuated{opacity:.55}
+@keyframes renal-flow{to{stroke-dashoffset:var(--renal-end,-28)}}
+@media(max-width:540px){.mechanics-views{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.mechanics-motion{transition:none}}
 .av-block-figure{margin:0 auto;width:min(100%,660px);min-width:0}
 .av-block-figure svg{display:block;width:100%;height:auto}
 .av-block-figure figcaption{font-size:.84rem;color:#45636d;margin-top:5px}
