@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import ConfidentialityPracticeCase from "./confidentiality-practice-case";
 
 const books = [
   ["Allgemeiner Teil", "Grundbegriffe wie Rechtsfähigkeit, Geschäftsfähigkeit und Stellvertretung."],
@@ -17,6 +18,14 @@ export function RechtsgrundlagenEinstieg() {
       <article><b>Öffentliches Recht</b><p>Staatliches Handeln und Behördenzuständigkeiten, z. B. die Erlaubnis zum Führen der NotSan-Berufsbezeichnung. Auch das Strafrecht gehört dazu.</p></article>
     </div>
     <aside className="legal-key"><h3>Grundgesetz und BGB nicht verwechseln</h3><p>Das <strong>Grundgesetz (GG)</strong> ist Deutschlands Verfassung: Es schützt Grundrechte und regelt den Staatsaufbau. In fünf Bücher ist dagegen das <strong>Bürgerliche Gesetzbuch (BGB)</strong> gegliedert.</p></aside>
+    <h3>Gewaltenteilung: Die drei Staatsgewalten</h3>
+    <p>Staatliche Macht wird auf verschiedene Organe verteilt und dadurch begrenzt. Die Grundlage steht in <a href="https://www.gesetze-im-internet.de/gg/art_20.html">Art. 20 Abs. 2 GG</a>.</p>
+    <div className="legal-grid">
+      <article><b><mark>Legislative</mark> · Gesetzgebung</b><p>Beschließt Gesetze. <strong>Beispiel:</strong> Der Thüringer Landtag beschließt das Thüringer Rettungsdienstgesetz.</p></article>
+      <article><b><mark>Exekutive</mark> · Vollziehende Gewalt</b><p>Regierung und Verwaltung setzen Gesetze um. <strong>Beispiel:</strong> Die zuständige Behörde erteilt die Erlaubnis zum Führen der NotSan-Berufsbezeichnung.</p></article>
+      <article><b><mark>Judikative</mark> · Rechtsprechung</b><p>Unabhängige Gerichte entscheiden Rechtsstreitigkeiten. <strong>Beispiel:</strong> Ein Verwaltungsgericht prüft, ob die Behörde eine solche Erlaubnis zu Recht abgelehnt hat.</p></article>
+    </div>
+    <p><strong>Merksatz:</strong> Das Parlament beschließt, die Verwaltung setzt um, das Gericht entscheidet im Streitfall.</p>
     <h3>Die fünf Bücher des BGB</h3>
     <ol className="legal-care-levels">{books.map(([title, description], index) => <li key={title}><span aria-hidden="true">{index + 1}</span><div><h4>{title}</h4><p>{description}</p></div></li>)}</ol>
     <p><a href="https://www.gesetze-im-internet.de/gg/">Grundgesetz</a> · <a href="https://www.gesetze-im-internet.de/bgb/inhalts_bersicht.html">BGB: Inhaltsübersicht</a></p>
@@ -50,6 +59,7 @@ export function Schweigepflicht() {
       <article><b>Angehörige</b><p>Auch bei Alkohol oder Hilflosigkeit keine automatische Auskunft. Einwilligungsfähigkeit, Patientenwillen und Rechtsgrundlage prüfen.</p></article>
     </div>
     <aside className="legal-warning"><b><a href="https://www.gesetze-im-internet.de/stgb/__34.html">§ 34 StGB</a>: rechtfertigender Notstand</b><p>Eine Weitergabe kann gerechtfertigt sein, wenn eine <strong>gegenwärtige, nicht anders abwendbare Gefahr</strong> besteht, das geschützte Interesse wesentlich überwiegt und die Mitteilung angemessen ist. Nur das Erforderliche mitteilen. Empfänger, Anlass, Umfang und Rechtsgrundlage dokumentieren.</p></aside>
+    <ConfidentialityPracticeCase />
     <PracticeCase title="Vertiefung · Gericht und geplante Straftaten">
       <p><strong>Gericht:</strong> Schweigepflicht bedeutet nicht automatisch Zeugnisverweigerungsrecht. Für NotSan kann bei Mitwirkung an ärztlicher Tätigkeit <a href="https://www.gesetze-im-internet.de/stpo/__53a.html">§ 53a StPO</a> greifen; eine wirksame Entbindung gilt insoweit auch für Mitwirkende.</p>
       <p><strong>Geplante Straftaten:</strong> Bei bestimmten noch abwendbaren schweren Straftaten Anzeigepflicht und Ausnahmen prüfen (<a href="https://www.gesetze-im-internet.de/stgb/__138.html">§ 138</a> und <a href="https://www.gesetze-im-internet.de/stgb/__139.html">§ 139 StGB</a>).</p>

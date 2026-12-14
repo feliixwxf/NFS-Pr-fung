@@ -629,7 +629,7 @@ export function DrugSignalVisual({ drug }: { drug: SignalDrug }) {
   </details>;
 }
 
-export type ComparisonDrug = "ass" | "buscopan" | "histakut" | "nitro" | "metamizol";
+export type ComparisonDrug = "ass" | "buscopan" | "histakut" | "nitro" | "metamizol" | "prednisolon" | "partusisten" | "heparin";
 
 const comparisonDrugs = {
   ass: {
@@ -676,10 +676,37 @@ const comparisonDrugs = {
     question: "Was zeigt die Grafik zu Metamizol?", right: "Drei mögliche Wirkungen auf Beschwerden", wrong: "Eine Blockade des μ-Opioidrezeptors",
     source: "https://www.fachinfo.de/fi/pdf/014709#page=4",
   },
+  prednisolon: {
+    name: "Prednisolon", prompt: "Vergleiche, wie viele Entzündungsbotenstoffe die Zelle mit und ohne Prednisolon bildet.",
+    before: "Entzündungssignale regen die Zelle an, weitere Botenstoffe zu bilden.",
+    after: "Prednisolon bindet in der Zelle an den Glukokortikoidrezeptor. Der Komplex beeinflusst im Zellkern, welche Gene abgelesen werden. Dadurch bildet die Zelle weniger entzündungsfördernde Botenstoffe.",
+    beforeTitle: "Entzündungsbotenstoffe werden gebildet", afterTitle: "Genaktivität verändert · weniger Entzündungsbotenstoffe",
+    takeaway: "Die Wirkung über den Zellkern braucht Zeit. Prednisolon erweitert die Bronchien nicht akut.",
+    question: "Was zeigt die Animation?", right: "Gedämpfte Entzündung über veränderte Genaktivität", wrong: "Sofortige Erweiterung der Bronchien",
+    source: "https://geneesmiddelentekort.nl/wp-content/uploads/2022/03/SPC-Solu-Decortin-poeder-en-oplossing-voor-injectie-of-infusie-Merck.pdf",
+  },
+  partusisten: {
+    name: "Partusisten", prompt: "Vergleiche, wie stark sich die Gebärmuttermuskulatur mit und ohne Fenoterol zusammenzieht.",
+    before: "Bei einer Wehe zieht sich die glatte Muskulatur der Gebärmutter zusammen. Die Höhe der Welle zeigt im Modell die Stärke der Kontraktion.",
+    after: "Fenoterol aktiviert β₂-Rezeptoren an der Gebärmuttermuskulatur. Die Muskulatur entspannt sich; Wehen können dadurch vorübergehend schwächer werden.",
+    beforeTitle: "Deutliche Kontraktion", afterTitle: "β₂-Rezeptor aktiviert · schwächere Kontraktion",
+    takeaway: "Tokolyse bedeutet Wehenhemmung. Fenoterol entspannt dafür die Gebärmuttermuskulatur.",
+    question: "Welcher Rezeptor vermittelt die gezeigte Wirkung?", right: "β₂-Rezeptor", wrong: "α₁-Rezeptor",
+    source: "https://www.hikma.com/media/yjcd22cm/spcde-partusisten-intrapartal-200121.pdf",
+  },
+  heparin: {
+    name: "Heparin", prompt: "Schau, was mit einem bestehenden Gerinnsel passiert und wie viel neues Fibrin hinzukommt.",
+    before: "Faktor Xa trägt zur Bildung von Thrombin bei. Thrombin macht aus Fibrinogen Fibrin. Die neuen Fibrinfäden können das Gerinnsel vergrößern.",
+    after: "Unfraktioniertes Heparin verstärkt Antithrombin. Dadurch werden Faktor Xa und Thrombin (IIa) stärker gehemmt. Es entsteht weniger neues Fibrin.",
+    beforeTitle: "Gerinnsel kann durch neues Fibrin wachsen", afterTitle: "Weniger neues Fibrin · vorhandenes Netz bleibt",
+    takeaway: "Heparin bremst die Gerinnung. Es löst bestehende Gerinnsel nicht auf.",
+    question: "Was passiert mit dem vorhandenen Fibrinnetz?", right: "Heparin löst es nicht auf", wrong: "Heparin baut es wie ein Lysemittel ab",
+    source: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7df6c90c-3b55-4bb6-8a72-6e6a4e7c",
+  },
 } as const;
 
 function DrugComparisonDrawing({ drug, active, label }: { drug: ComparisonDrug; active: boolean; label: string }) {
-  return <svg viewBox={drug === "buscopan" ? "0 0 310 133" : "0 0 310 152"} role="img" aria-label={label}>
+  return <svg viewBox={drug === "buscopan" ? "0 0 310 133" : drug === "heparin" ? "0 0 310 181" : "0 0 310 152"} role="img" aria-label={label}>
     {drug === "ass" && <>
       <rect x="10" y="12" width="290" height="106" rx="24" fill="#fff1ee" stroke="#a44d57" strokeWidth="4"/>
       <path d="M30 33h250M30 99h100l13-10 13 10h124" fill="none" stroke="#a34549" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
@@ -731,6 +758,56 @@ function DrugComparisonDrawing({ drug, active, label }: { drug: ComparisonDrug; 
       <text x="155" y="104" textAnchor="middle" fill="#21474b" fontSize="12" fontWeight="750">Fieber</text>
       <text x="255" y="104" textAnchor="middle" fill="#21474b" fontSize="12" fontWeight="750">Krampf</text>
     </>}
+    {drug === "prednisolon" && <>
+      <rect x="10" y="16" width="290" height="120" rx="26" fill="#edf5f2" stroke="#8ab6ac" strokeWidth="2"/>
+      <ellipse cx="148" cy="72" rx="42" ry="33" fill="#dbe9f5" stroke="#5680a3" strokeWidth="2"/>
+      <path d="M130 58c0 11 36 11 36 22m0-22c0 11-36 11-36 22m3-20h30m-21 8h12m-21 10h30" fill="none" stroke="#315675" strokeWidth="2" strokeLinecap="round"/>
+      <text x="148" y="96" textAnchor="middle" fill="#21474b" fontSize="11" fontWeight="750">Zellkern</text>
+      {active ? <>
+        <path d="M33 72h66m-7-6 7 6-7 6" fill="none" stroke="#39766d" strokeWidth="2" strokeDasharray="3 3"/>
+        <g className="med-effect-pred-receptor"><circle cx="49" cy="72" r="8" fill="#26766e"/><path d="M43 69h12v6H43z" fill="#f3b542"/></g>
+        <text x="48" y="51" textAnchor="middle" fill="#21474b" fontSize="10" fontWeight="750">Prednisolon</text>
+      </> : <text x="49" y="75" textAnchor="middle" fill="#21474b" fontSize="11">Zelle</text>}
+      <path d="M196 72h23m-6-5 6 5-6 5" fill="none" stroke="#627576" strokeWidth="2"/>
+      {(active ? [[247, 71], [265, 85]] : [[231, 58], [248, 50], [267, 55], [245, 72], [270, 75], [235, 87], [256, 91], [280, 62]]).map(([x, y], i) =>
+        <circle key={x} cx={x} cy={y} r="4.5" fill={active ? "#ac6741" : "#b84d38"} className="med-effect-pred-mediator" style={{ animationDelay: `${i * .12}s` }}/>
+      )}
+      <text x="252" y="117" textAnchor="middle" fill="#21474b" fontSize="11" fontWeight="750">Botenstoffe</text>
+    </>}
+    {drug === "partusisten" && <>
+      <rect x="10" y="16" width="290" height="120" rx="20" fill="#fcf1ec" stroke="#dbb7a9" strokeWidth="2"/>
+      <g className={`med-effect-uterus ${active ? "med-effect-uterus-relaxed" : "med-effect-uterus-contracting"}`}>
+        <path d="M39 54q-10-12-19-3m103 3q10-12 19-3" fill="none" stroke="#a34559" strokeWidth="4" strokeLinecap="round"/>
+        <path d="M39 54q42-18 84 0c-4 16-10 28-29 37l-4 18H72l-4-18c-19-9-25-21-29-37Z" fill="#e393a0" stroke="#a34559" strokeWidth="3" strokeLinejoin="round"/>
+        <path d="M54 57q27-7 54 0L81 85Z" fill="#fff4ef" stroke="#a34559" strokeWidth="2"/>
+      </g>
+      <text x="81" y="125" textAnchor="middle" fill="#733d48" fontSize="11" fontWeight="750">Gebärmutter</text>
+      <text x="224" y="42" textAnchor="middle" fill="#733d48" fontSize="12" fontWeight="750">{active ? "β₂ aktiviert" : "Wehenstärke"}</text>
+      <path d="M160 57v47h129" fill="none" stroke="#ad857b" strokeWidth="1.5"/>
+      <path d={active ? "M166 99h10q10 0 15-10t15 0 15 10h8q10 0 15-10t15 0 15 10h12" : "M166 99h10q10 0 15-29t15 0 15 29h8q10 0 15-29t15 0 15 29h12"} pathLength="1" className="med-effect-contraction-wave" fill="none" stroke={active ? "#26766e" : "#a34559"} strokeWidth="3" strokeLinecap="round"/>
+      <text x="224" y="123" textAnchor="middle" fill="#733d48" fontSize="11" fontWeight="750">Schematischer Verlauf</text>
+    </>}
+    {drug === "heparin" && <>
+      <rect x="10" y="6" width="290" height="70" rx="14" fill="#edf5f2" stroke="#9bbeb5"/>
+      <text x="155" y="24" textAnchor="middle" fill="#21474b" fontSize="12" fontWeight="800">{active ? "Heparin verstärkt Antithrombin" : "Signale der Gerinnung"}</text>
+      <g fill={active ? "#fff" : "#f8ded6"} stroke={active ? "#59817b" : "#a34559"}>
+        <rect x="40" y="34" width="88" height="28" rx="10"/><rect x="147" y="34" width="123" height="28" rx="10"/>
+      </g>
+      <g fill="#21474b" fontSize="11" fontWeight="750" textAnchor="middle">
+        <text x="84" y="52">{active ? "Xa gehemmt" : "Faktor Xa"}</text>
+        <text x="208" y="52">{active ? "IIa gehemmt" : "Thrombin (IIa)"}</text>
+      </g>
+      <path d="M155 80v14m-5-5 5 5 5-5" fill="none" stroke="#47716c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+      <rect x="10" y="99" width="290" height="76" rx="14" fill="#fff1ee" stroke="#deb2aa"/>
+      <g fill="none" stroke="#88485b" strokeWidth="2.5" strokeLinecap="round">
+        <path d="M29 121q45-20 101 4M30 147q51-27 100-2M43 114l35 39m-9-44 35 44m-55 0 51-41m-24 41 41-32"/>
+      </g>
+      {(active ? ["M132 125q29-13 51-7"] : ["M132 125q57-29 144-8", "M132 145q58-26 144-2", "M143 117l52 34", "M181 111l59 39", "M157 150l61-39", "M219 150l51-35"]).map((segment, i) => <path key={segment} d={segment} pathLength="1" className="med-effect-heparin-thread" style={{ animationDelay: `${i * .4}s` }} fill="none" stroke="#b6562e" strokeWidth="2.5" strokeLinecap="round"/>)}
+      <g textAnchor="middle" fontSize="11" fontWeight="750">
+        <text x="80" y="166" fill="#743c4d">Vorhandenes Netz</text>
+        <text x="218" y="166" fill="#8a3d20">{active ? "Weniger neues Fibrin" : "Neues Fibrin"}</text>
+      </g>
+    </>}
   </svg>;
 }
 
@@ -741,7 +818,7 @@ export function DrugComparisonVisual({ drug }: { drug: ComparisonDrug }) {
   const info = comparisonDrugs[drug];
   const title = active ? info.afterTitle : info.beforeTitle;
   const choose = (next: boolean) => { setActive(next); setRun(n => n + 1); };
-  return <details className="med-effect-lab" data-comparison={drug}>
+  return <details className="med-effect-lab" data-comparison={drug} onToggle={(event) => { if (event.currentTarget.open) setRun(n => n + 1); }}>
     <summary>Wirkung ausprobieren <span>{info.name}</span></summary>
     <div className="med-effect-lab-body">
       <p className="med-effect-prompt">{info.prompt}</p>

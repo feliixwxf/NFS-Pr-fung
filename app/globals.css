@@ -55,6 +55,27 @@
 .legal-section :is(.legal-recall-card,.legal-exam-group .legal-case-solution) > summary::-webkit-details-marker { display:inline; }
 .legal-recall-card > div { padding:0 15px 14px; }
 .legal-recall-card h4 { margin:15px 0 6px; }
+.legal-section .confidentiality-case{margin:16px 0;border-color:#accbc6;background:#f8fcfb}
+.confidentiality-case-body{display:grid;gap:12px;min-width:0}
+.confidentiality-case-body p{margin:0}
+.confidentiality-scenario,.confidentiality-question,.confidentiality-feedback{border-radius:11px;padding:12px;background:#fff;border:1px solid #d6e5e2}
+.confidentiality-case .confidentiality-question h4{margin:0 0 5px}
+.confidentiality-options,.confidentiality-question{display:grid;gap:8px;min-width:0}
+.confidentiality-stations,.confidentiality-controls{display:flex;flex-wrap:wrap;gap:7px}
+.confidentiality-case-body button{max-width:100%;min-height:44px;padding:7px 10px;border:1px solid #a6c8c2;border-radius:9px;background:#fff;color:#214f55;font:inherit;font-weight:650;line-height:1.35;overflow-wrap:anywhere;cursor:pointer}
+.confidentiality-options button{text-align:left}
+.confidentiality-case-body button[aria-pressed=true],.confidentiality-controls button:nth-child(2){background:#215d65;color:#fff;border-color:#215d65}
+.confidentiality-options button:disabled{cursor:default}
+.confidentiality-feedback{margin-top:4px;background:#eef7f3;border-color:#abcab9}
+.confidentiality-feedback[data-correct=false]{background:#fff5ed;border-color:#dfbfaa}
+.confidentiality-feedback p{margin-top:5px}
+@media print{.legal-section details.confidentiality-case{display:none!important}}
+.liability-detective .confidentiality-scenario h4{margin:2px 0 6px}
+.liability-detective .confidentiality-scenario small{font-weight:750;color:#41686c}
+.liability-detective .confidentiality-scenario[data-variant=true]{border-left:4px solid #a36939;background:#fff9f3}
+.liability-detective-review{display:grid;gap:8px;margin:0;padding-left:22px}
+.liability-detective-review span{display:block}
+.liability-detective-sources{font-size:.84rem}
 .legal-exam-group { margin:18px 0 25px; padding:clamp(12px,3vw,20px); border:1px solid #d6e1de; border-radius:14px; background:#f6faf9; }
 .legal-exam-group > h4 { margin:0 0 14px; }
 .legal-exam-group > ol { margin:0; gap:0; }
@@ -1891,7 +1912,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 
 /* Pharmakologie: gleiche Leseschrift wie die übrigen schriftlichen Kapitel. */
 .pharma-reader{width:min(1040px,91%);font-family:var(--font-sans)}
-.pharma-reader .communication-hero h1{max-width:720px;font-size:clamp(2.35rem,5vw,4.25rem);line-height:1.03}
+.pharma-reader .communication-hero>div{min-width:0}
+.pharma-reader .communication-hero h1{max-width:100%;font-size:clamp(2rem,4.6vw,4rem);line-height:1.1;overflow-wrap:anywhere}
+.pharma-reader .communication-hero>div:last-child{padding:10px;overflow-wrap:anywhere}
+@media(max-width:900px){.pharma-reader .communication-hero{grid-template-columns:minmax(0,1fr);gap:18px}}
+@media(max-width:530px){.pharma-reader .communication-hero>div:last-child{min-height:0}}
 .pharma-reader .communication-copy{max-width:900px;margin:0 auto;color:#30464d;font-size:17px;line-height:1.72}
 .pharma-reader .communication-copy>p{max-width:76ch}
 .pharma-reader .communication-grid article,.pharma-reader .communication-compare article{min-width:0;padding:21px}
@@ -2386,6 +2411,147 @@ html.standalone-app :is(button,[role="button"],summary){touch-action:manipulatio
 @media(max-width:530px){.learning-plan-page,.case-generator-page{width:calc(100% - 24px);margin-top:22px}.dashboard-smart-tools{padding:20px 16px}.dashboard-smart-grid{grid-template-columns:1fr}.dashboard-smart-grid>button{grid-template-columns:44px minmax(0,1fr);padding:17px}.dashboard-smart-grid>button>span{width:42px;height:42px}.learning-plan-list article{grid-template-columns:34px minmax(0,1fr);gap:10px;padding:16px}.learning-plan-icon{grid-column:1;width:34px;height:34px}.learning-plan-list article>div:nth-of-type(2){grid-column:2;grid-row:1/3}.learning-plan-list article>button{grid-column:1/-1}.offline-status-card{grid-template-columns:1fr;padding:18px}.case-generator-preview h2{font-size:23px}}
 
 /* Barotrauma: drei Tauchphasen mit Schwerpunkt Dekompression */
+.dive-lab{display:grid;gap:14px;min-width:0;margin:0 0 24px;padding:clamp(12px,3vw,23px);border:1px solid #b4d2cb;border-radius:19px;background:linear-gradient(150deg,#f9fdfc,#e9f4f3);color:#173f45}
+.dive-lab-explanation > p{margin:0!important}
+.dive-lab-note{display:block;color:#385f65;font-size:.84rem;line-height:1.45}
+.dive-lab-steps,.dive-lab-actions{display:flex;flex-wrap:wrap;gap:7px}
+.dive-lab :is(.dive-lab-steps,.dive-lab-actions) button{min-height:44px;padding:7px 10px;border:1px solid #a6c8c2;border-radius:11px;background:#fff;color:#214f55;font:inherit;font-weight:750;font-size:.88rem;cursor:pointer}
+.dive-lab-steps button span{display:inline-block;margin-right:6px;opacity:.8}
+.dive-lab :is(button[aria-pressed="true"],.dive-lab-actions button:last-child){background:#1d6468;color:#fff;border-color:#1d6468}
+.dive-lab button:disabled{opacity:.5;cursor:default}
+.dive-lab-stage{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:12px;align-items:start}
+.dive-lab-stage figure{min-width:0;margin:0}
+.dive-lab-stage figcaption{margin-top:5px;font-weight:700;color:#315b62;font-size:.85rem}
+.dive-lab-svg{display:block;width:100%;height:auto}
+.dive-lab-svg text{fill:#214d57;text-anchor:middle;font-weight:720;font-size:12px}
+.dive-lab-position{transition:transform .65s ease-in-out}
+.dive-lab-pressure,.dive-lab-outflow{animation:dive-lab-flow 1.15s ease-in-out 4}
+.dive-lab-outflow{--dive-shift-y:-8px;--dive-shift-x:0px}
+.dive-lab-drum,.dive-lab-alveolus,.dive-lab-bubble{transform-box:fill-box;transform-origin:center}
+.dive-lab-drum{animation:dive-lab-drum 1.1s ease-out both}
+.dive-lab-dissolve{animation:dive-lab-reveal 1.4s ease both}
+.dive-lab-bubble{animation:dive-lab-bubble 1.25s ease-out both}
+.dive-lab-alveolus{animation:dive-lab-alveolus 2.3s ease-in-out both}
+.dive-lab-leak{animation:dive-lab-reveal 1.05s 1.9s ease both}
+.dive-lab-explanation{display:grid;gap:6px;padding:12px 14px;background:#fff;border-left:3px solid #267278;border-radius:0 12px 12px 0}
+@keyframes dive-lab-flow{50%{transform:translate(var(--dive-shift-x,7px),var(--dive-shift-y,0px));opacity:.6}}
+@keyframes dive-lab-drum{from{transform:scaleX(.2)}}
+@keyframes dive-lab-reveal{from{opacity:0}}
+@keyframes dive-lab-bubble{from{transform:scale(.3);opacity:.2}}
+@keyframes dive-lab-alveolus{0%{transform:scale(.83)} 70%{transform:scale(1.13)}}
+@media(max-width:600px){
+  .dive-lab-stage{grid-template-columns:minmax(0,1fr)}
+  .dive-lab-stage figure:first-child{width:min(100%,225px);justify-self:center}
+  .dive-lab-steps button{flex:1 1 43%}
+}
+@media(prefers-reduced-motion:reduce){.dive-lab svg *{animation:none!important;transition:none!important}}
+@media print{.animation-accordion,body.printing-topic .topic-print-root details.animation-accordion{display:none!important}}
+.seizure-lab{display:grid;gap:14px;min-width:0;margin:0 0 24px;padding:clamp(12px,3vw,24px);border:1px solid #b2d1cf;border-radius:20px;background:linear-gradient(145deg,#f8fcfb,#eaf4f5);color:#163d48}
+.seizure-lab-description p{margin:0!important}
+.seizure-lab-description small{font-weight:800;letter-spacing:.085em;text-transform:uppercase;color:#46666e}
+.seizure-lab-stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}
+.seizure-lab-stage figure,.seizure-lab-description{min-width:0;margin:0;padding:12px;background:#fff;border:1px solid #c0d8d6;border-radius:13px}
+.seizure-lab-stage svg{display:block;width:100%;height:auto;max-height:250px}
+.seizure-svg-label{fill:#294f5c;text-anchor:middle;font-weight:750;font-size:12px}
+.seizure-lab-stage figcaption,.seizure-lab-note{color:#45636d;font-size:.84rem;line-height:1.45}
+.seizure-lab-stage figcaption{text-align:center}
+.seizure-lab-description{display:grid;gap:8px;align-content:start}
+.seizure-lab-description > b{font-size:1.08rem;line-height:1.3}
+.seizure-lab-example{padding-left:9px;border-left:3px solid #956da5}
+.seizure-lab-steps,.seizure-lab-controls{display:flex;flex-wrap:wrap;gap:8px}
+.seizure-lab :is(.seizure-lab-steps,.seizure-lab-controls) button{min-height:44px;padding:7px 10px;border:1px solid #a6c8c2;border-radius:11px;background:#fff;color:#214f55;font:inherit;font-weight:750;font-size:.88rem;cursor:pointer}
+.seizure-lab-steps button span{display:inline-block;margin-right:5px;opacity:.8}
+.seizure-lab :is(button[aria-pressed="true"],.seizure-lab-controls button:last-child){background:#215d65;color:#fff;border-color:#215d65}
+.seizure-lab button:disabled{opacity:.5;cursor:default}
+.seizure-axon-signal{animation:seizure-axon-signal 1.65s ease-in-out both}
+.seizure-synapse-dot{animation:seizure-synapse-release .65s var(--synaptic-delay) ease-out both}
+.seizure-link-active{stroke-dasharray:1;animation:seizure-link .7s ease-out both}
+.seizure-node-wave{transform-box:fill-box;transform-origin:center;animation:seizure-node-wave .95s ease-in-out 3 backwards}
+@keyframes seizure-axon-signal{to{transform:translateX(148px)}}
+@keyframes seizure-synapse-release{from{transform:translateX(-6px);opacity:0}to{transform:translateX(4px)}}
+@keyframes seizure-link{from{stroke-dashoffset:1;opacity:.25}}
+@keyframes seizure-node-wave{0%{opacity:0;transform:scale(.6)}45%{opacity:.85;transform:scale(1.65)}}
+@media(max-width:680px){
+  .seizure-lab-stage{grid-template-columns:minmax(0,1fr)}
+  .seizure-lab-steps button{flex:1 1 43%}
+}
+@media(prefers-reduced-motion:reduce){.seizure-lab svg *{animation:none!important}}
+.tension-svg-label{fill:#294f5c;text-anchor:middle;font-weight:750;font-size:12px}
+.tension-readouts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:2px 0}
+.tension-readouts div{padding:7px 8px;background:#edf5f5;border-radius:8px;min-width:0}
+.tension-readouts dt{font-size:.77rem;line-height:1.3;color:#476971}
+.tension-readouts dd{font-size:.85rem;font-weight:750;line-height:1.32;margin:2px 0 0}
+.tension-lung{transform-box:fill-box;transform-origin:right center;transform:scaleX(var(--lung-current));animation:tension-collapse 1.8s .5s ease-in-out both}
+.tension-new-air{animation:tension-air 1s .75s ease-out both}
+.tension-valve-in{animation:tension-valve-in 1.6s ease-in-out both}
+.tension-valve-stop{animation:tension-air .55s 1.5s ease-out both}
+.tension-return{animation:tension-flow 1s 2 ease-in-out}
+.animation-accordion{min-width:0;margin:13px 0 22px;padding:0;border:1px solid #b2d1cf;border-radius:16px;background:#eff7f6;color:#173f45}
+.animation-accordion>.animation-accordion-summary{box-sizing:border-box;display:grid;grid-template-columns:34px minmax(0,1fr) 22px;gap:10px;align-items:center;min-height:62px;padding:10px 12px;list-style:none;cursor:pointer;border-radius:15px;max-width:100%}
+.animation-accordion>.animation-accordion-summary>span{width:auto;height:auto;min-width:0;min-height:0;display:block;background:none;border-radius:0;color:inherit;overflow-wrap:anywhere}
+.animation-accordion-summary::-webkit-details-marker{display:none}
+.animation-accordion-summary:focus-visible{outline:2px solid #176a6d;outline-offset:3px}
+.animation-accordion-summary small,.animation-accordion-summary strong{display:block;line-height:1.35}
+.animation-accordion-summary small{color:#46666e;font-weight:750;font-size:.75rem}
+.animation-accordion-summary strong{font-size:clamp(.95rem,2.4vw,1.08rem)}
+.animation-accordion>.animation-accordion-summary>.animation-accordion-play{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#d6ebe8;color:#236468;font-size:.85rem}
+.animation-accordion-chevron{justify-self:end;font-size:1.24rem;line-height:1;transition:transform .2s ease}
+.animation-accordion[open] .animation-accordion-chevron{transform:rotate(180deg)}
+.animation-accordion > :is(.dive-lab,.seizure-lab,.manv-map-lab){margin:0;border:0;border-top:1px solid #b2d1cf;border-radius:0 0 15px 15px}
+.manv-map-lab{display:grid;gap:12px;padding:clamp(8px,2.1vw,18px)}
+.manv-map-stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:start}
+.manv-map{position:relative;min-width:0;width:100%;max-width:430px;margin-inline:auto;aspect-ratio:360/382;border-radius:12px;background:#f8fcfb}
+.manv-map svg{display:block;width:100%;height:auto;pointer-events:none}
+.manv-map button{position:absolute;transform:translate(-50%,-50%);width:38%;min-height:44px;padding:4px 3px;border:1px solid #acc6c2;border-radius:9px;background:#fff;color:#254d51;font:inherit;font-size:clamp(.65rem,2.7vw,.88rem);font-weight:750;line-height:1.13;overflow-wrap:anywhere;cursor:pointer}
+.manv-map button[data-kind=vehicle]{border-style:dashed;border-color:#9381aa;color:#543972}
+.manv-map button[data-route=true]{border-color:#36988a}
+.manv-map button[aria-pressed=true]{background:#12695f;color:#fff;border-color:#12695f}
+.manv-map button[data-kind=vehicle][aria-pressed=true]{background:#644881;color:#fff;border-color:#644881}
+.manv-map-side{display:grid;gap:9px}
+.manv-map-lab :is(.manv-map-options,.manv-map-controls) button{min-height:44px;padding:7px 10px;border:1px solid #a6c8c2;border-radius:10px;background:#fff;color:#214f55;font:inherit;font-size:.86rem;font-weight:750;cursor:pointer}
+.manv-map-lab :is(button[aria-pressed="true"],.manv-map-controls button:last-child){background:#215d65;color:#fff;border-color:#215d65}
+.manv-map-lab button:disabled{opacity:.5;cursor:default}
+.manv-map-legend{display:grid;gap:3px;margin:0!important;color:#425962;font-size:.83rem}
+.manv-map-legend span::before{content:"";display:inline-block;width:19px;border-top:3px solid #237869;margin:0 6px 3px 0}
+.manv-map-legend span:last-child::before{border-top-style:dashed;border-color:#746694}
+.manv-map-highlight{stroke-dasharray:1;animation:manv-draw-path .85s ease-out both}
+@keyframes manv-draw-path{from{stroke-dashoffset:1}}
+@media(max-width:760px){.manv-map-stage{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.manv-map-highlight{animation:none}}
+.written-lab .seizure-lab-description{align-self:stretch}
+.hemostasis-options{display:grid;gap:7px}
+.oximeter-trace,.hemostasis-thread{stroke-dasharray:1;animation:manv-draw-path 1.65s ease-out both}
+.oximeter-light{animation:oximeter-light 1.1s linear 4}
+.oximeter-artery{animation:oximeter-pulse 1.12s ease-in-out 4}
+.hemostasis-platelet{animation:hemostasis-platelet 1.05s ease-out both}
+.hemostasis-net-break{opacity:0;animation:hemostasis-net-break 2s .35s ease-in both}
+.hemostasis-net-break-fast{animation-duration:1.2s}
+.hemostasis-net-remainder{animation:tension-air 1s .75s ease-out both}
+@keyframes oximeter-light{to{stroke-dashoffset:-18}}
+@keyframes oximeter-pulse{50%{stroke-width:11}}
+@keyframes hemostasis-platelet{from{transform:translate(20px,-34px);opacity:0}}
+@keyframes hemostasis-net-break{from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.written-lab svg *{animation:none!important}}
+.capno-trace{stroke-dasharray:1;animation:manv-draw-path 2.8s linear both}
+.av-block-figure{margin:0 auto;width:min(100%,660px);min-width:0}
+.av-block-figure svg{display:block;width:100%;height:auto}
+.av-block-figure figcaption{font-size:.84rem;color:#45636d;margin-top:5px}
+.av-strip-reveal{animation:av-strip-reveal 5.865s linear both}
+.av-beat-flash{opacity:0;animation:av-beat-flash .42s var(--av-delay) ease-out both}
+.muscle-particle,.muscle-particle-blocked{animation:muscle-cross 1.15s var(--muscle-delay) ease-in-out both;--muscle-travel:28px}
+.muscle-particle-blocked{--muscle-travel:15px}
+.muscle-contract,.muscle-fasciculate{transform-box:fill-box;transform-origin:center}
+.muscle-contract{animation:muscle-contract .75s 1.25s ease-in-out}
+.muscle-fasciculate{animation:muscle-contract .28s 1.15s ease-in-out 2}
+@keyframes av-strip-reveal{from{width:0}}
+@keyframes av-beat-flash{0%,100%{opacity:0}25%,55%{opacity:1}}
+@keyframes muscle-cross{from{opacity:0} 35%{opacity:1}to{transform:translateY(var(--muscle-travel))}}
+@keyframes muscle-contract{50%{transform:scaleX(.78)}}
+@media(prefers-reduced-motion:reduce){.muscle-particle,.muscle-particle-blocked{transform:translateY(var(--muscle-travel))}}
+@keyframes tension-collapse{0%{transform:scaleX(var(--lung-previous))}55%{transform:scaleX(calc(var(--lung-current) + .05))}}
+@keyframes tension-air{from{opacity:0}}
+@keyframes tension-valve-in{0%{transform:translateX(7px);opacity:0}50%{opacity:1}to{opacity:.42}}
+@keyframes tension-flow{50%{opacity:calc(var(--flow) * .5)}}
 .barotrauma-lesson .phase-learning-intro{margin-bottom:18px;padding:15px 17px;border-left:4px solid #2b7b75;border-radius:4px 14px 14px 4px;background:#edf7f5;color:#365b61}
 .barotrauma-anatomy-figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin:18px 0 22px}.barotrauma-anatomy-figures>.source-figure{min-width:0;margin:0}.barotrauma-anatomy-figures .source-figure img{width:100%;height:300px;object-fit:contain;background:#fff}
 .barotrauma-phase-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
@@ -2777,6 +2943,8 @@ html.standalone-app :is(button,[role="button"],summary){touch-action:manipulatio
 }
 .med-effect-comparison svg { max-height:150px; }
 .med-effect-lab:is([data-comparison="ass"],[data-comparison="histakut"]) .med-effect-comparison svg { max-height:195px; }
+.med-effect-lab[data-comparison="heparin"] .med-effect-comparison svg { max-height:205px; }
+.med-effect-heparin-thread { stroke-dasharray:1; animation:med-effect-contraction-wave 2.45s ease-out both; }
 .med-effect-platelet-join { animation:med-effect-platelet-join .95s ease-in-out 5 both; }
 .med-effect-platelet-pass { animation:med-effect-platelet-pass .95s ease-out 5 both; }
 .med-effect-spasm-relax,.med-effect-spasm-tighten { transform-box:fill-box; transform-origin:center; }
@@ -2797,7 +2965,19 @@ html.standalone-app :is(button,[role="button"],summary){touch-action:manipulatio
 @keyframes med-effect-nitro-return { from { opacity:0; transform:translateX(0); } 18%,78% { opacity:1; } to { opacity:0; transform:translateX(150px); } }
 @keyframes med-effect-metamizol-pain { to { opacity:.38; } }
 @keyframes med-effect-metamizol-fever { to { transform:scaleY(.55); } }
+.med-effect-pred-receptor { animation:med-effect-pred-receptor 1.65s ease-in-out both; }
+.med-effect-pred-mediator { animation:med-effect-pred-mediator 1.35s ease-out 4; }
+.med-effect-uterus { transform-box:fill-box; transform-origin:center; }
+.med-effect-uterus-contracting { animation:med-effect-uterus-contract 2.15s ease-in-out 3; }
+.med-effect-uterus-relaxed { animation:med-effect-uterus-contract 2.15s ease-in-out 3; --uterus-contraction:.96; }
+.med-effect-contraction-wave { stroke-dasharray:1; animation:med-effect-contraction-wave 4.3s linear both; }
+@keyframes med-effect-pred-receptor { to { transform:translateX(64px) translateY(-18px); } }
+@keyframes med-effect-pred-mediator { 0% { opacity:0; transform:translateX(-10px); } 50% { opacity:1; } }
+@keyframes med-effect-uterus-contract { 50% { transform:scaleX(var(--uterus-contraction,.83)); } }
+@keyframes med-effect-contraction-wave { from { stroke-dashoffset:1; } }
 @media (prefers-reduced-motion:reduce) {
+  :is(.med-effect-pred-receptor,.med-effect-pred-mediator,.med-effect-uterus,.med-effect-contraction-wave,.med-effect-heparin-thread) { animation:none; }
+  .med-effect-pred-receptor { transform:translateX(64px) translateY(-18px); }
   .med-effect-node { animation:none; }
   :is(.med-effect-nitro-vein,.med-effect-nitro-return,.med-effect-metamizol-pain,.med-effect-metamizol-fever) { animation:none; }
   .med-effect-metamizol-pain { opacity:.38; }

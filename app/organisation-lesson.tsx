@@ -2,6 +2,7 @@
 
 import { ReactNode, useRef, useState } from "react";
 import WrittenTermSearch from "./written-term-search";
+import ManvPatientRoute from "./manv-patient-route";
 
 function OrganisationSection({ number, kicker, title, children }: { number: string; kicker: string; title: string; children: ReactNode }) {
   return <details className="communication-section organisation-section"><summary><span>{number}</span><div><small>{kicker}</small><h2>{title}</h2></div><i>⌄</i></summary><div className="communication-section-content">{children}</div></details>;
@@ -86,6 +87,7 @@ export default function OrganisationLesson({ onBack, finale }: { onBack: () => v
       </div></OrganisationSection>
 
       <OrganisationSection number="08" kicker="Raumordnung" title="Räume mit klarer Funktion"><div className="communication-copy">
+        <ManvPatientRoute />
         <div className="organisation-room-flow"><article><span>Gefahrenbereich</span><b>Schadensstelle</b><p>Ort des Ereignisses; technische Rettung und Gefahrenabwehr haben hier Vorrang.</p></article><i>→</i><article><span>Grenze Gefahrenbereich</span><b>Patientenablage</b><p>Patienten sammeln, soweit möglich erstversorgen und für BHP oder direkten Abtransport vorbereiten.</p></article><i>→</i><article><span>Außerhalb der Gefahr</span><b>Behandlungsplatz</b><p>Einrichtung mit festgelegter Struktur zur Versorgung nach Sichtung und Vorbereitung des Weitertransports.</p></article><i>→</i><article><span>Abtransport</span><b>Transportorganisation</b><p>Transportpriorität, geeignetes Rettungsmittel, Zielklinik und Abfahrtreihenfolge koordinieren.</p></article></div>
         <p className="organisation-room-card-hint">Lernmodus: Jede Karte lässt sich umdrehen. Auf der Rückseite steht nur der Überbegriff – erkläre ihn zuerst selbst und tippe anschließend zur Kontrolle zurück.</p>
         <div className="organisation-room-cards">
