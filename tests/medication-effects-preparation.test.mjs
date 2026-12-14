@@ -21,7 +21,7 @@ test("Urapidil and Midazolam show their complete five millilitre ampoules", () =
 });
 
 test("every medication effect card has a VFA preparation panel", () => {
-  const medicationEntries = library.match(/\{ name: "[^"]+"[^\n]+\},/g) ?? [];
+  const medicationEntries = library.match(/^  \{ (?:visual: "[^"]+", )?name: "[^"]+"[^\n]+\},/gm) ?? [];
   assert.ok(medicationEntries.length >= 20);
   for (const entry of medicationEntries) assert.match(entry, /preparation: \{/);
 });

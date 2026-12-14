@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
+import { SozialversicherungPruefungsfrage, StaatskundePruefungsfragen } from "./rechtskunde-pruefungsfragen";
 
 function Practice({ children }: { children: ReactNode }) {
   return <details className="legal-case-solution"><summary>Musterlösung anzeigen</summary><div>{children}</div></details>;
@@ -52,6 +53,7 @@ export function Sozialstaat() {
       <article><b>Solidarität: gemeinsam tragen</b><p>Die Gemeinschaft trägt Risiken gemeinsam. In der gesetzlichen Krankenversicherung richten sich Beiträge grundsätzlich nach dem beitragspflichtigen Einkommen, medizinisch notwendige Leistungen nach dem Bedarf.</p></article>
       <article><b>Subsidiarität: nachrangig helfen</b><p>Bei bedarfsabhängiger Hilfe werden zuerst anrechenbares Einkommen, verwertbares Vermögen und vorrangige Ansprüche geprüft. Sozialhilfe greift, wenn der notwendige Bedarf danach nicht gedeckt ist. Schutzgrenzen sind zu beachten.</p></article>
     </div>
+    <StaatskundePruefungsfragen />
     <details className="legal-exam-panel">
       <summary>Prüfungsfragen üben · 11 Aufgaben</summary>
       <div>
@@ -94,6 +96,7 @@ export function Sozialversicherung() {
       <p><strong>Leistungen:</strong> {item.benefit}</p>
       <p><strong>Voraussetzungen:</strong> {item.letter === "U" ? <>Ein versicherter <mark><strong>Arbeitsunfall</strong></mark>, <mark><strong>Wegeunfall</strong></mark> oder eine anerkannte <mark><strong>Berufskrankheit</strong></mark>. Beschäftigte zahlen üblicherweise keine eigenen Beiträge.</> : item.condition}</p>
     </Versicherungskarte>)}</div>
+    <SozialversicherungPruefungsfrage />
     <figure className="legal-care-path">
       <figcaption><h3>Pflegegrad beantragen</h3><p>Vom ersten Anruf bis zum schriftlichen Bescheid</p></figcaption>
       <ol>

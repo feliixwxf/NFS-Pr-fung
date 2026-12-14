@@ -61,6 +61,9 @@
 .legal-exam-group > ol > li { padding:12px 0; border-top:1px solid #dde7e4; }
 .legal-exam-group .legal-case-solution { margin-top:8px; }
 .legal-exam-group .legal-case-solution p { font-size:inherit; }
+.legal-copy .legal-chapter-practice ol.legal-exam-group { margin:12px 0; padding-left:34px; font-size:13px; overflow-wrap:anywhere; }
+.legal-chapter-practice .legal-case-solution > div { padding-top:7px; }
+.legal-chapter-practice .legal-case-solution .legal-compare { margin:8px 0 0; }
 .legal-copy > ol.legal-care-levels,.legal-flip-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:0; }
 .legal-care-levels > li { display:grid; grid-template-columns:auto minmax(0,1fr); align-content:start; align-items:start; gap:12px; padding:14px; border:1px solid #d6e1de; border-radius:12px; background:#f6faf9; }
 .legal-care-levels > li > span,.legal-flip-front > span { display:grid; place-items:center; min-width:35px; min-height:35px; border-radius:9px; background:#e2eeeb; color:var(--navy); font-weight:850; }
@@ -774,6 +777,16 @@ footer { margin-top:auto; display:flex; justify-content:space-between; gap:30px;
 @media (max-width:800px) { .legal-hero { grid-template-columns:1fr; padding:34px 27px; }.legal-hero > div:last-child { justify-self:start; grid-template-columns:auto auto; column-gap:10px; align-items:center; }.legal-hero > div:last-child b { grid-row:1 / 3; }.legal-reader-tool-row { flex-direction:column; }.legal-expand-actions button { min-width:0; min-height:40px; }.legal-levels,.legal-responsibility { grid-template-columns:1fr 1fr; }.legal-decision-chain { display:grid; grid-template-columns:1fr; }.legal-decision-chain i { transform:rotate(90deg); justify-self:center; }.legal-checklist,.training-contract-cards { grid-template-columns:1fr 1fr; } }
 @media (max-width:530px) { .legal-reader { width:calc(100% - 22px); }.legal-hero { min-height:0; padding:30px 20px; }.legal-hero h1 { font-size:34px; }.legal-disclaimer { grid-template-columns:1fr; }.legal-reader-tools { padding:10px; }.legal-expand-actions { grid-template-columns:1fr; }.legal-search-results > header { align-items:flex-start; flex-direction:column; gap:3px; }.legal-search-results > div { max-height:55vh; }.legal-section summary { grid-template-columns:38px 1fr 20px; gap:10px; padding:14px; }.legal-section summary > span { width:36px; height:36px; }.legal-section summary h2 { font-size:19px; }.legal-section-content { padding:22px 17px 27px; }.legal-grid,.legal-compare,.legal-levels,.legal-checklist,.legal-responsibility,.training-contract-cards { grid-template-columns:1fr; }.legal-formula { align-items:stretch; flex-direction:column; text-align:center; }.legal-formula span { transform:rotate(90deg); }.written-reading-grid > button header { margin-bottom:32px; }.written-reading-grid > button footer { margin-top:24px; }.written-folder-grid > button { min-height:220px; }.written-folder-grid h2,.written-folder-grid p { min-height:0; } }
 /* Rechtskunde: einheitliche Lesetypografie und Pflegegrad-Ablauf */
+.legal-after-death { margin:24px 0; padding:clamp(14px,3vw,24px); border:1px solid #ccdeda; border-radius:15px; background:#f0f7f5; color:#40555d; overflow-wrap:anywhere; }
+.legal-after-death h3 { margin:0 0 8px; line-height:1.3; }
+.legal-after-death p { margin:8px 0 0; font-size:14px; line-height:1.55; }
+.legal-after-death-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:14px 0; }
+.legal-after-death-grid article { min-width:0; padding:12px; border:1px solid #d6e4e0; border-radius:10px; background:#fff; }
+.legal-after-death-grid h4 { margin:0; color:var(--navy); font-size:16px; }
+.legal-after-death-grid p { margin-top:4px; }
+.legal-after-death .legal-after-death-rule { padding:10px 12px; border-radius:8px; background:#fff2cf; color:#513b19; }
+.legal-after-death .legal-after-death-sources { margin-top:12px; font-size:12px; }
+@media (max-width:580px) { .legal-after-death-grid { grid-template-columns:minmax(0,1fr); } }
 .legal-hospital { font-size:14px; line-height:1.6; color:#40555d; }
 .legal-hospital > h3 { margin:30px 0 10px; font-size:21px; line-height:1.3; }
 .legal-hospital > h3:first-child { margin-top:0; }
@@ -1677,7 +1690,7 @@ h1,h2,h3,h4,h5,h6{font-family:var(--font-display)!important;font-weight:700}
 /* Gemeinsame Felix/Dustin-Ergänzungen */
 .legal-reading-flow{margin-bottom:28px}
 .medication-effects-page{max-width:1180px}
-.medication-effects-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.medication-effects-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px}
 .medication-effect-card{display:grid;min-width:0;gap:14px;padding:22px;overflow:hidden;border:1px solid #dce6e3;border-radius:18px;background:linear-gradient(145deg,#fff 70%,#f0f7f4);box-shadow:0 8px 24px #102b3508}
 .medication-effect-card header{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid #e6edeb}.medication-effect-card header>div{min-width:0;flex:1}
 .medication-effect-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#e88968;color:#fff;font-size:20px}
@@ -2650,6 +2663,10 @@ html.standalone-app :is(button,[role="button"],summary){touch-action:manipulatio
 .med-effect-lab button[aria-pressed="true"] { border-color:#397e75; background:#d9ede7; box-shadow:inset 0 0 0 1px #397e75; }
 .med-effect-organs button { display:grid; justify-items:center; gap:4px; padding:5px 3px 8px; }
 .med-effect-organs svg { display:block; width:100%; max-width:76px; }
+.med-effect-urapidil-targets button { display:grid; justify-items:center; align-content:center; padding:6px; }
+.med-effect-urapidil-targets svg { display:block; width:min(90px,100%); }
+.med-effect-urapidil-lumen { transform-origin:center; transform-box:fill-box; transform:scaleY(.48); transition:transform .35s ease; }
+.med-effect-urapidil-targets button[aria-pressed="true"] .med-effect-urapidil-lumen { transform:scaleY(1); }
 .med-effect-node { transform-box:fill-box; transform-origin:center; animation:med-effect-node-pulse .9s ease-out 2; }
 @keyframes med-effect-node-pulse { 50% { transform:scale(1.6); } }
 .med-effect-chain { list-style:none; display:grid; gap:6px; padding:0; margin:9px 0; }
@@ -2659,13 +2676,139 @@ html.standalone-app :is(button,[role="button"],summary){touch-action:manipulatio
 .med-effect-fibrin { min-width:0; margin:0; text-align:center; }
 .med-effect-fibrin svg { display:block; width:100%; max-height:172px; }
 .med-effect-fibrin figcaption { color:#803b48; font-size:13px; font-weight:800; }
+.med-effect-bronchus-lumen { transform-origin:center; transform-box:fill-box; transform:scale(.48); transition:transform .35s ease; }
+.med-effect-bronchus[data-widened="true"] .med-effect-bronchus-lumen { transform:scale(1); }
 .med-effect-fibrin g { fill:none; stroke:#9a4255; stroke-width:3; stroke-linecap:round; transition:opacity .5s ease; }
 .med-effect-fibrin .med-effect-fragments,.med-effect-fibrin[data-mode="lysis"] .med-effect-mesh { opacity:0; }
 .med-effect-fibrin[data-mode="lysis"] .med-effect-fragments { opacity:1; }
 .med-effect-check { display:grid; gap:7px; padding-top:9px; border-top:1px solid #cfe2dc; }
+.med-effect-naloxon-stages { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.med-effect-naloxon-stages button { padding:5px 3px; }
+.med-effect-naloxon-visuals { display:grid; gap:8px; }
+.med-effect-naloxon-visuals figure { min-width:0; margin:0; padding:6px 8px; border:1px solid #cfe2dc; border-radius:10px; background:#fff; text-align:center; }
+.med-effect-naloxon-visuals svg { display:block; width:100%; max-height:105px; }
+.med-effect-naloxon-visuals figcaption { color:#21474b; font-size:13px; font-weight:750; }
+.med-effect-atropin-model { margin:8px 0; padding:6px; border:1px solid #cfe2dc; border-radius:10px; background:#fff; text-align:center; }
+.med-effect-atropin-model svg { display:block; width:100%; max-height:125px; }
+.med-effect-atropin-model figcaption { color:#21474b; font-size:13px; font-weight:750; }
+.med-effect-atropin-heart { transform-box:fill-box; transform-origin:center; animation:med-effect-adrenalin-beat 1.15s ease-in-out 2; }
+.med-effect-atropin-heart[data-unbraked="true"] { animation-duration:.57s; animation-iteration-count:4; }
+.med-effect-seat-model { padding:10px; border:1px solid #cfe2dc; border-radius:10px; background:#fff; }
+.med-effect-seat-model ol { list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; padding:0; margin:9px 0; }
+.med-effect-seat-model li { display:grid; justify-items:center; align-content:start; gap:3px; min-width:0; padding:5px 3px; border-radius:7px; background:#edf6f2; text-align:center; font-size:12px; line-height:1.35; overflow-wrap:anywhere; }
+.med-effect-seat-model svg { width:min(80px,100%); }
+.med-effect-receptor-opioid { animation:med-effect-opioid-leaves 1s ease-in-out both; }
+.med-effect-receptor-naloxon { animation:med-effect-naloxon-binds 1s ease-in-out both; }
+@keyframes med-effect-opioid-leaves {
+  0%,15% { transform:translate(96px,32px); }
+  58%,100% { transform:translate(0,0); }
+}
+@keyframes med-effect-naloxon-binds {
+  0%,58% { transform:translate(96px,-32px); }
+  100% { transform:translate(0,0); }
+}
+.med-effect-receptor-opioid-returns { animation:med-effect-opioid-returns 1.15s ease-in-out both; --seat-x:-96px; --seat-y:-32px; }
+.med-effect-receptor-naloxon-leaves { animation:med-effect-naloxon-leaves 1.15s ease-in-out both; --seat-x:-96px; --seat-y:32px; }
+.med-effect-seat-opioid-returns { animation:med-effect-opioid-returns 1.15s ease-in-out both; --seat-x:-26px; --seat-y:-14px; }
+.med-effect-seat-naloxon-leaves { animation:med-effect-naloxon-leaves 1.15s ease-in-out both; --seat-x:-27px; --seat-y:14px; }
+@keyframes med-effect-naloxon-leaves {
+  0%,15% { transform:translate(var(--seat-x),var(--seat-y)); }
+  45%,100% { transform:translate(0,0); }
+}
+@keyframes med-effect-opioid-returns {
+  0%,60% { transform:translate(var(--seat-x),var(--seat-y)); }
+  100% { transform:translate(0,0); }
+}
+.med-effect-nifedipin-calcium { animation:med-effect-calcium-approach .85s ease-out both; }
+.med-effect-nifedipin-vessel { transform-box:fill-box; transform-origin:center; animation:med-effect-vessel-widen .75s ease-out both; }
+.med-effect-nifedipin-heart { transform-box:fill-box; transform-origin:center; animation:med-effect-node-pulse .65s ease-out 3; }
+@keyframes med-effect-calcium-approach {
+  0% { transform:translateY(-8px); opacity:.5; }
+  65% { transform:translateY(12px); }
+  100% { transform:translateY(6px); opacity:1; }
+}
+@keyframes med-effect-vessel-widen { from { transform:scaleY(.42); } to { transform:scaleY(1); } }
+.med-effect-neural-particle { animation:med-effect-neural-signal .65s ease-out both; }
+@keyframes med-effect-neural-signal { from { transform:translateY(0); } to { transform:translateY(var(--neural-travel,58px)); } }
+.med-effect-chloride-stream { animation:med-effect-chloride-flow 1.14s linear infinite both; }
+@keyframes med-effect-chloride-flow {
+  0% { opacity:0; transform:translateY(0); }
+  14% { opacity:1; }
+  82% { opacity:1; }
+  100% { opacity:0; transform:translateY(66px); }
+}
+.med-effect-furosemid-overview { min-width:0; margin:0; padding:6px; border:1px solid #cfe2dc; border-radius:10px; background:white; }
+.med-effect-furosemid-overview svg { display:block; width:100%; max-height:122px; }
+.med-effect-furosemid-cross { animation:med-effect-salt-cross 4.5s ease-in-out both; }
+.med-effect-furosemid-stay { animation:med-effect-salt-stay 4.5s ease-in-out both; }
+.med-effect-furosemid-block { animation:med-effect-block-appear 1.25s ease-out both; }
+.med-effect-furosemid-urine { animation:med-effect-water-flow 2.4s ease-in-out 2 both; }
+@keyframes med-effect-salt-cross { 0%,12% { transform:translateX(0); } 80%,100% { transform:translateX(159px); } }
+@keyframes med-effect-salt-stay { 0% { transform:translate(0,0); } 40%,60% { transform:translateX(14px); } 100% { transform:translateY(24px); } }
+@keyframes med-effect-block-appear { from { opacity:.15; } to { opacity:1; } }
+@keyframes med-effect-water-flow { from { transform:translateY(0); } to { transform:translateY(33px); } }
+.med-effect-reentry-loop { offset-path:path("M92 59a48 38 0 1 1 96 0a48 38 0 1 1-96 0Z"); offset-rotate:0deg; animation:med-effect-reentry-travel 1.65s linear 2 both; }
+.med-effect-reentry-slow { offset-path:path("M92 59a48 38 0 1 1 96 0a48 38 0 1 1-96 0Z"); offset-rotate:0deg; animation:med-effect-reentry-brake 2.9s linear 2 both; }
+@keyframes med-effect-reentry-travel { from { offset-distance:0%; } to { offset-distance:100%; } }
+@keyframes med-effect-reentry-brake {
+  0% { offset-distance:0%; }
+  24% { offset-distance:41%; }
+  75% { offset-distance:59%; }
+  100% { offset-distance:100%; }
+}
+.med-effect-adrenalin-buttons button { padding:5px 3px; }
+.med-effect-adrenalin-buttons strong,.med-effect-adrenalin-buttons span { display:block; }
+.med-effect-adrenalin-buttons strong { font-size:17px; }
+.med-effect-adrenalin svg { max-height:132px; }
+.med-effect-adrenalin-vessel { transform-box:fill-box; transform-origin:center; animation:med-effect-adrenalin-narrow .8s ease-out both; }
+.med-effect-adrenalin-bronchus { transform-box:fill-box; transform-origin:center; animation:med-effect-adrenalin-widen .8s ease-out both; }
+.med-effect-adrenalin-heart { transform-box:fill-box; transform-origin:center; animation:med-effect-adrenalin-beat .48s ease-in-out 4; }
+@keyframes med-effect-adrenalin-narrow { from { transform:scaleY(1); } to { transform:scaleY(.42); } }
+@keyframes med-effect-adrenalin-widen { from { transform:scale(.48); } to { transform:scale(1); } }
+@keyframes med-effect-adrenalin-beat { 45% { transform:scale(1.17); } }
+.med-effect-signal-pass,.med-effect-signal-attenuate { animation:med-effect-signal-travel 1.15s ease-out both; }
+.med-effect-signal-attenuate { --signal-mid-opacity:.24; --signal-end-opacity:.18; }
+@keyframes med-effect-signal-travel {
+  0% { transform:translateX(0); opacity:0; }
+  12% { opacity:1; }
+  45% { transform:translateX(43px); opacity:1; }
+  60% { transform:translateX(116px); opacity:var(--signal-mid-opacity,1); }
+  100% { transform:translateX(164px); opacity:var(--signal-end-opacity,1); }
+}
+.med-effect-comparison svg { max-height:150px; }
+.med-effect-lab:is([data-comparison="ass"],[data-comparison="histakut"]) .med-effect-comparison svg { max-height:195px; }
+.med-effect-platelet-join { animation:med-effect-platelet-join 3.8s ease-in-out both; }
+.med-effect-platelet-pass { animation:med-effect-platelet-pass 3.8s ease-out both; }
+.med-effect-spasm-relax,.med-effect-spasm-tighten { transform-box:fill-box; transform-origin:center; }
+.med-effect-spasm-relax { animation:med-effect-vessel-widen .8s ease-out both; }
+.med-effect-spasm-tighten { animation:med-effect-adrenalin-narrow .8s ease-out both; }
+.med-effect-leak-small { animation:med-effect-leak-small 4.6s ease-in-out both; }
+.med-effect-leak-large { animation:med-effect-leak-large 3.1s ease-in-out both; }
+@keyframes med-effect-platelet-join { to { transform:translate(var(--platelet-x),var(--platelet-y)); } }
+@keyframes med-effect-platelet-pass { to { transform:translateX(18px); } }
+@keyframes med-effect-leak-small { 0%,15% { transform:translateY(0); } 85%,100% { transform:translateY(16px); } }
+@keyframes med-effect-leak-large { 0%,10% { transform:translateY(0); } 84%,100% { transform:translateY(42px); } }
 @media (prefers-reduced-motion:reduce) {
   .med-effect-node { animation:none; }
-  .med-effect-fibrin g { transition:none; }
+  :is(.med-effect-platelet-join,.med-effect-platelet-pass,.med-effect-spasm-relax,.med-effect-spasm-tighten,.med-effect-leak-small,.med-effect-leak-large) { animation:none; }
+  .med-effect-platelet-join { transform:translate(var(--platelet-x),var(--platelet-y)); }
+  .med-effect-spasm-tighten { transform:scaleY(.42); }
+  .med-effect-leak-small { transform:translateY(16px); }
+  .med-effect-leak-large { transform:translateY(42px); }
+  .med-effect-atropin-heart { animation:none; }
+  .med-effect-signal-pass,.med-effect-signal-attenuate { animation:none; }
+  .med-effect-signal-attenuate { opacity:.24; }
+  :is(.med-effect-reentry-loop,.med-effect-reentry-slow,.med-effect-adrenalin-vessel,.med-effect-adrenalin-bronchus,.med-effect-adrenalin-heart) { animation:none; }
+  .med-effect-reentry-slow { offset-distance:50%; }
+  .med-effect-adrenalin-vessel { transform:scaleY(.42); }
+  .med-effect-neural-particle { animation:none; }
+  .med-effect-chloride-stream { animation:none; }
+  .med-effect-chloride-stream ~ .med-effect-chloride-stream { display:none; }
+  :is(.med-effect-furosemid-cross,.med-effect-furosemid-stay,.med-effect-furosemid-block,.med-effect-furosemid-urine) { animation:none; }
+  .med-effect-furosemid-cross { transform:translateX(159px); }
+  .med-effect-receptor-opioid,.med-effect-receptor-naloxon { animation:none; }
+  :is(.med-effect-receptor-opioid-returns,.med-effect-receptor-naloxon-leaves,.med-effect-seat-opioid-returns,.med-effect-seat-naloxon-leaves,.med-effect-nifedipin-calcium,.med-effect-nifedipin-vessel,.med-effect-nifedipin-heart) { animation:none; }
+  .med-effect-fibrin g,.med-effect-urapidil-lumen,.med-effect-bronchus-lumen { transition:none; }
 }
 .medication-effect-card header > div { min-width:0; }
 .medication-effect-card header :is(h2,h3) { overflow-wrap:anywhere; }
