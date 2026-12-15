@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import ConfidentialityPracticeCase from "./confidentiality-practice-case";
+import { SchuldrechtPruefungsfragen } from "./rechtskunde-pruefungsfragen";
 
 const books = [
   ["Allgemeiner Teil", "Grundbegriffe wie Rechtsfähigkeit, Geschäftsfähigkeit und Stellvertretung."],
@@ -29,6 +30,7 @@ export function RechtsgrundlagenEinstieg() {
     <h3>Die fünf Bücher des BGB</h3>
     <ol className="legal-care-levels">{books.map(([title, description], index) => <li key={title}><span aria-hidden="true">{index + 1}</span><div><h4>{title}</h4><p>{description}</p></div></li>)}</ol>
     <p><a href="https://www.gesetze-im-internet.de/gg/">Grundgesetz</a> · <a href="https://www.gesetze-im-internet.de/bgb/inhalts_bersicht.html">BGB: Inhaltsübersicht</a></p>
+    <SchuldrechtPruefungsfragen />
     <h3>Was ist eine Rechtsnorm?</h3>
   </>;
 }

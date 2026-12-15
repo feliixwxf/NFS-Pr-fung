@@ -2,6 +2,7 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { SozialversicherungPruefungsfrage, StaatskundePruefungsfragen } from "./rechtskunde-pruefungsfragen";
+import Versicherungspraxis from "./rechtskunde-versicherungspraxis";
 
 function Practice({ children }: { children: ReactNode }) {
   return <details className="legal-case-solution"><summary>Musterlösung anzeigen</summary><div>{children}</div></details>;
@@ -50,8 +51,8 @@ export function Sozialstaat() {
       <article><b>Sozialhilfeprinzip (Fürsorgeprinzip)</b><p>Steuerfinanzierte Hilfe bei ungedecktem Bedarf. Eigene Mittel und vorrangige Leistungen reichen nicht aus. Beispiel: Hilfe zur Pflege.</p></article>
     </div>
     <div className="legal-compare">
-      <article><b>Solidarität: gemeinsam tragen</b><p>Die Gemeinschaft trägt Risiken gemeinsam. In der gesetzlichen Krankenversicherung richten sich Beiträge grundsätzlich nach dem beitragspflichtigen Einkommen, medizinisch notwendige Leistungen nach dem Bedarf.</p></article>
-      <article><b>Subsidiarität: nachrangig helfen</b><p>Bei bedarfsabhängiger Hilfe werden zuerst anrechenbares Einkommen, verwertbares Vermögen und vorrangige Ansprüche geprüft. Sozialhilfe greift, wenn der notwendige Bedarf danach nicht gedeckt ist. Schutzgrenzen sind zu beachten.</p></article>
+      <article><b>Solidarität: gemeinsam tragen</b><p><strong>(Viele tragen gemeinsam, damit niemand mit den Kosten allein dasteht.)</strong></p><p>Die Gemeinschaft trägt Risiken gemeinsam. In der gesetzlichen Krankenversicherung richten sich Beiträge grundsätzlich nach dem beitragspflichtigen Einkommen, medizinisch notwendige Leistungen nach dem Bedarf.</p></article>
+      <article><b>Subsidiarität: nachrangig helfen</b><p><strong>(Erst schauen, was man selbst zahlen kann und welche andere Hilfe zusteht. Reicht das nicht, springt die Sozialhilfe ein.)</strong></p><p>Bei bedarfsabhängiger Hilfe werden zuerst anrechenbares Einkommen, verwertbares Vermögen und vorrangige Ansprüche geprüft. Sozialhilfe greift, wenn der notwendige Bedarf danach nicht gedeckt ist. Schutzgrenzen sind zu beachten.</p></article>
     </div>
     <StaatskundePruefungsfragen />
     <details className="legal-exam-panel">
@@ -107,6 +108,7 @@ export function Sozialversicherung() {
       </ol>
       <p className="legal-care-path-source"><a href="https://www.bundesgesundheitsministerium.de/themen/pflege/online-ratgeber-pflege/pflegebeduerftig-was-nun">BMG: Antragsverfahren</a></p>
     </figure>
+    <Versicherungspraxis />
   </div>;
 }
 
