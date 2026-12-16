@@ -5,6 +5,7 @@ import { organisationQuestions } from "./organisation-data";
 import { diagnostikQuestions } from "./diagnostik-data";
 import { rechtskundeQuestions } from "./rechtskunde-data";
 import { sozialQuestions } from "./rechtskunde-sozialfragen";
+import { rechtVertiefungExamSlice, rechtVertiefungQuestions } from "./rechtskunde-vertiefung-data";
 import { wissenschaftQuestions } from "./wissenschaftliches-arbeiten-data";
 import { qmQuestions } from "./qm-data";
 import { hygieneQuestions } from "./hygiene-data";
@@ -108,20 +109,22 @@ function seededShuffle<T>(items: T[], seedText: string) {
 }
 
 // Older attempts saved answer indices but not the catalogue. Keep their original bank order.
-const NEW_LIABILITY_QUESTION_IDS = new Set(sozialQuestions.slice(16).map((question) => question.id));
+const LEGACY_EXCLUDED_LAW_IDS = new Set([...sozialQuestions.slice(16), ...rechtVertiefungQuestions].map((question) => question.id));
+const LAW_REFRESH_IDS = new Set(rechtVertiefungQuestions.map((question) => question.id));
 
 function buildExamQuestions(exam: ExamDefinition, attempt: number, updatedCatalogue = false) {
   const isLawDay = exam.id === "tag-3";
   const baseBanks = !isLawDay ? exam.banks : updatedCatalogue
-    ? [...exam.banks, wissenschaftQuestions]
-    : exam.banks.map((bank, index) => index === 0 ? bank.filter((q) => !NEW_LIABILITY_QUESTION_IDS.has(q.id)) : bank);
+    ? [...exam.banks.map((bank, index) => index === 0 ? bank.filter((q) => !LAW_REFRESH_IDS.has(q.id)) : bank), wissenschaftQuestions]
+    : exam.banks.map((bank, index) => index === 0 ? bank.filter((q) => !LEGACY_EXCLUDED_LAW_IDS.has(q.id)) : bank);
   const banks = baseBanks.map((bank, index) => seededShuffle(bank, `${exam.id}-${attempt}-${index}`));
   const questions: ExamQuestion[] = [];
   if (isLawDay && updatedCatalogue) {
-    // Reserve four slots; over each five consecutive catalogues all 20 questions appear.
-    const offset = (attempt - 1) * 4;
+    // Keep saved attempts stable by ID; new catalogues reserve slots for the latest legal material.
+    questions.push(...rechtVertiefungExamSlice(attempt, seededShuffle(rechtVertiefungQuestions, "tag-3-recht-vertiefung")));
+    const offset = (attempt - 1) * 2;
     const rotation = seededShuffle(sozialQuestions, "tag-3-sozialrecht-haftung");
-    for (let index = 0; index < 4; index += 1) questions.push(rotation[(offset + index) % rotation.length]);
+    for (let index = 0; index < 2; index += 1) questions.push(rotation[(offset + index) % rotation.length]);
   }
   let row = 0;
   while (questions.length < EXAM_QUESTION_COUNT) {
