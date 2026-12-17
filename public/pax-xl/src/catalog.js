@@ -23,13 +23,41 @@
             id: "local-package-" + records.length, name, activeIngredient: substance,
             strength: amount !== undefined ? format.format(amount) + " " + unit : concentration,
             strengthMg: amount === undefined ? undefined : unit === "mg" ? amount : unit === "µg" ? amount / 1000 : unit === "g" ? amount * 1000 : undefined,
-            volumeMl: ml, packageVolume: ml ? format.format(ml) + " ml" : size, carrier,
+            volumeMl: ml, packageVolume: ml ? format.format(ml) + " ml" : size, carrier: "",
             concentration, notes: form
           });
+          if(carrier && !records.some(record=>record.kind==="carrier"&&record.name===carrier)){
+            const carrierVolume=carrier.match(/^([\d,]+)/)?.[1];
+            records.push({id:"local-carrier-"+records.length,kind:"carrier",name:carrier,activeIngredient:"Lösungsmittel laut Packungsangabe",
+              volumeMl:carrierVolume?num(carrierVolume):undefined,notes:"Separates Behältnis · "+name,ampoule:{type:"plastic",labelColor:"#80b9df"}});
+          }
         }
       }
     }
     return records;
   }
-  globalThis.PAX_CATALOG={fromPackages};
+  function fromImages(files) {
+    const labels={aufziehkanuele:"Aufziehkanüle",dreiwegehahn:"Dreiwegehahn","mad-nasalzerstaeuber":"MAD-Nasalzerstäuber",rectiole:"Rektiole",zaepfchen:"Zäpfchen",tranexamsaeure:"Tranexamsäure"};
+    return files.map(file=>{
+      const id=file.replace(/\.png$/i,"");
+      const pretty=id.replace(/(\d)-(\d)(?=(?:mg|ug|ml)\b)/g,"$1,$2").replace(/-(?!\d)/g," ")
+        .replace(/-/g," ").replace(/(\d)(mg|ug|ml|ie|g)\b/gi,(_,n,u)=>n+" "+({ug:"µg",ie:"I.E."}[u]||u))
+        .split(" ").map(word=>labels[word]||word).join(" ");
+      const name=labels[id]||pretty.charAt(0).toUpperCase()+pretty.slice(1);
+      const volume=id.match(/(?:^|-)(\d+(?:-\d+)?)ml$/)?.[1];
+      const isAccessory=/^(?:spritze-|aufziehkanuele$|dreiwegehahn$|mad-)/.test(id);
+      return {id:"image-"+id,assetId:file,name,kind:isAccessory?"accessory":"original",volumeMl:volume?Number(volume.replace("-",".")):undefined,notes:"Originalansicht aus dem lokalen PNG-Satz"};
+    });
+  }
+  function matchImage(record, files) {
+    if(record.kind==="carrier"||!Number.isFinite(record.strengthMg)||!record.volumeMl)return;
+    const slug=value=>String(value||"").toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/[^a-z0-9]+/g,"-");
+    const words=[record.activeIngredient,record.name].flatMap(value=>String(value||"").split(/\s*\/\s*/)).map(slug).filter(Boolean);
+    const amount=record.strengthMg;
+    const n=value=>String(value).replace(".","-");
+    const suffix=[n(amount)+"mg",n(amount*1000)+"ug",...(amount>=1000?[n(amount/1000)+"g"]:[])].map(value=>"-"+value+"-"+n(record.volumeMl)+"ml.png");
+    const matches=files.filter(file=>words.some(word=>file.startsWith(word+"-"))&&suffix.some(end=>file.endsWith(end)));
+    if(matches.length===1)return matches[0];
+  }
+  globalThis.PAX_CATALOG={fromPackages,fromImages,matchImage};
 })();

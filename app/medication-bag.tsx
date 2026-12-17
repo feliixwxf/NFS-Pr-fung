@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import type { PaxCardReference } from "./lib/pax-learning-card";
 import { getSupabaseClient } from "./lib/supabaseClient";
 import standardPlacements from "./medication-bag-standard.json";
 
@@ -11,8 +12,10 @@ type Placements = Record<string, unknown>;
 type Template = { name: string; placements: Placements };
 type BagViewer = { loadTemplate: (placements: Placements) => boolean; getTemplate: () => Placements; setTemplateEditing: (allowed: boolean, start?: boolean) => void };
 
-export default function MedicationBag({ userId }: { userId: string | null }) {
+export default function MedicationBag({ userId, renderLearningCard }: { userId: string | null; renderLearningCard?: (record: PaxCardReference) => ReactNode }) {
   const frame = useRef<HTMLIFrameElement>(null);
+  const learningDialog = useRef<HTMLDialogElement>(null);
+  const [pickedCard, setPickedCard] = useState<{ card: ReactNode; editing: boolean } | null>(null);
   const templatesId = useId();
   const baseline = useRef("{}");
   const [height, setHeight] = useState<number>();
@@ -22,6 +25,7 @@ export default function MedicationBag({ userId }: { userId: string | null }) {
   const [personal, setPersonal] = useState<Template | null>(null);
   const standard: Placements = standardPlacements;
   const [localStandard, setLocalStandard] = useState<Placements | null>(null);
+  const [localEditing, setLocalEditing] = useState(false);
   const [selection, setSelection] = useState<"standard" | "personal" | "draft">("standard");
   const [creating, setCreating] = useState(false);
   const [draftName, setDraftName] = useState("");
@@ -31,22 +35,33 @@ export default function MedicationBag({ userId }: { userId: string | null }) {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const displayedStandard = localStandard ?? standard;
-
-  function openLocalEditor() {
-    if (!isLoopback()) {
-      setTemplatesOpen(true);
-      setMessage("Der lokale Editor ist nur über localhost verfügbar.");
-      return;
-    }
-    window.open("/pax-xl/index.html?local-standard=1", "_blank", "noopener,noreferrer");
-  }
+  const activeTemplate = selection === "standard"
+    ? standardName + (localEditing ? " · Lokal" : " · Nur ansehen")
+    : name + (selection === "draft" ? " · Entwurf" : "");
 
   function viewer() {
     return (frame.current?.contentWindow as (Window & { PaxXL?: BagViewer }) | null)?.PaxXL;
   }
 
   useEffect(() => {
+    function showLearningCard(event: MessageEvent) {
+      if (event.origin !== window.location.origin || event.source !== frame.current?.contentWindow ||
+          event.data?.type !== "notsan-pax-xl-learning-card" || !event.data.record) return;
+      const card = renderLearningCard?.(event.data.record);
+      if (card) setPickedCard({ card, editing: event.data.editing === true });
+      else frame.current?.contentWindow?.postMessage({ type: "notsan-pax-xl-package-card" }, window.location.origin);
+    }
+    window.addEventListener("message", showLearningCard);
+    return () => window.removeEventListener("message", showLearningCard);
+  }, [renderLearningCard]);
+
+  useEffect(() => {
+    if (pickedCard && !learningDialog.current?.open) learningDialog.current?.showModal();
+  }, [pickedCard]);
+
+  useEffect(() => {
     if (process.env.NODE_ENV !== "development" || !isLoopback()) return;
+    setLocalEditing(true);
     function syncLocal() {
       try {
         const saved = JSON.parse(window.localStorage.getItem(localStandardKey) ?? "null");
@@ -88,11 +103,35 @@ export default function MedicationBag({ userId }: { userId: string | null }) {
     if (!ready || selection !== "standard") return;
     const bag = (frame.current?.contentWindow as (Window & { PaxXL?: BagViewer }) | null)?.PaxXL;
     if (!bag?.getTemplate) return;
-    if (JSON.stringify(bag.getTemplate()) === baseline.current && bag.loadTemplate(displayedStandard)) {
+    const current = JSON.stringify(bag.getTemplate());
+    if (current === baseline.current && current !== JSON.stringify(displayedStandard) && bag.loadTemplate(displayedStandard)) {
       baseline.current = JSON.stringify(bag.getTemplate());
     }
-    bag.setTemplateEditing(false);
-  }, [ready, selection, displayedStandard]);
+    bag.setTemplateEditing(localEditing);
+  }, [ready, selection, displayedStandard, localEditing]);
+
+  useEffect(() => {
+    if (!localEditing || selection !== "standard") return;
+    const activeFrame = frame.current;
+    function saveLocal(event: MessageEvent) {
+      if (event.origin !== window.location.origin || event.source !== activeFrame?.contentWindow ||
+          event.data?.type !== "notsan-pax-xl-placement-changed") return;
+      const bag = (activeFrame?.contentWindow as (Window & { PaxXL?: BagViewer }) | null)?.PaxXL;
+      if (!bag?.getTemplate) return;
+      const placements = bag.getTemplate();
+      const serialized = JSON.stringify(placements);
+      try {
+        window.localStorage.setItem(localStandardKey, serialized);
+        baseline.current = serialized;
+        setLocalStandard(placements);
+        activeFrame?.contentWindow?.postMessage({type:"notsan-pax-xl-save-state", ok:true}, window.location.origin);
+      } catch {
+        activeFrame?.contentWindow?.postMessage({type:"notsan-pax-xl-save-state", ok:false}, window.location.origin);
+      }
+    }
+    window.addEventListener("message", saveLocal);
+    return () => window.removeEventListener("message", saveLocal);
+  }, [localEditing, selection]);
 
   function canDiscard(bag: BagViewer) {
     return JSON.stringify(bag.getTemplate()) === baseline.current || window.confirm("Vorlage wechseln und ungespeicherte Änderungen verwerfen?");
@@ -103,7 +142,7 @@ export default function MedicationBag({ userId }: { userId: string | null }) {
     if (!bag?.getTemplate || next === selection || (next === "personal" && !personal)) return;
     if (!canDiscard(bag)) return;
     if (!bag.loadTemplate(next === "personal" && personal ? personal.placements : displayedStandard)) return;
-    bag.setTemplateEditing(next === "personal");
+    bag.setTemplateEditing(next === "personal" || localEditing);
     baseline.current = JSON.stringify(bag.getTemplate());
     setSelection(next);
     setName(personal?.name ?? "");
@@ -165,6 +204,7 @@ export default function MedicationBag({ userId }: { userId: string | null }) {
     function resize(event: MessageEvent) {
       if (event.origin !== window.location.origin || event.source !== frame.current?.contentWindow) return;
       if (event.data?.type === "notsan-pax-xl-fullscreen") { setMaximized(value => !value); return; }
+      if (event.data?.type === "notsan-pax-xl-templates") { setTemplatesOpen(value => !value); return; }
       if (event.data?.type !== "notsan-pax-xl-height") return;
       const next = event.data.height;
       if (Number.isFinite(next) && next >= 250 && next <= 3500) setHeight(next + 2);
@@ -172,6 +212,10 @@ export default function MedicationBag({ userId }: { userId: string | null }) {
     window.addEventListener("message", resize);
     return () => window.removeEventListener("message", resize);
   }, []);
+
+  useEffect(() => {
+    frame.current?.contentWindow?.postMessage({ type: "notsan-pax-xl-active", label: activeTemplate }, window.location.origin);
+  }, [activeTemplate]);
 
   useEffect(() => {
     frame.current?.contentWindow?.postMessage({ type: "notsan-pax-xl-fullscreen-state", active: maximized }, window.location.origin);
@@ -183,15 +227,13 @@ export default function MedicationBag({ userId }: { userId: string | null }) {
     return () => { document.body.style.overflow = previous; document.removeEventListener("keydown", exit); };
   }, [maximized]);
 
-  return <section className={`medication-bag${maximized ? " medication-bag-maximized" : ""}`} aria-labelledby="medication-bag-title">
+  return <section className={`medication-bag${maximized ? " medication-bag-maximized" : ""}${templatesOpen ? " medication-bag-templates-open" : ""}`} aria-labelledby="medication-bag-title">
     <header>
       <div><span className="eyebrow">Interaktives Modell</span><h2 id="medication-bag-title">Medikamententasche</h2></div>
       <div className="medication-bag-toolbar">
         <button type="button" className="secondary-button" aria-expanded={templatesOpen} aria-controls={templatesId} onClick={() => setTemplatesOpen(open => !open)}>Vorlage wechseln</button>
-        {process.env.NODE_ENV === "development" && <button type="button" className="secondary-button" onClick={openLocalEditor}>Standard lokal bearbeiten</button>}
         {maximized && <button type="button" className="secondary-button" onClick={() => setMaximized(false)}>Vollbild beenden</button>}
       </div>
-      <p className="medication-bag-active-template">Aktiv: {selection === "standard" ? standardName : name} {selection === "standard" ? (localStandard ? "· Lokaler Standard" : "· Nur ansehen") : selection === "draft" ? "· Entwurf" : ""}</p>
       <div className="medication-bag-templates" id={templatesId} hidden={!templatesOpen}>
         <div className="medication-bag-template-choices" role="group" aria-label="Taschenvorlage auswählen">
           <button type="button" className="secondary-button" aria-pressed={selection === "standard"} disabled={!ready || saving || selection === "standard"} onClick={() => switchTemplate("standard")}>{standardName} · Standard</button>
@@ -220,13 +262,26 @@ export default function MedicationBag({ userId }: { userId: string | null }) {
       onLoad={() => {
         const bag = viewer();
         frame.current?.contentWindow?.postMessage({ type: "notsan-pax-xl-fullscreen-state", active: maximized }, window.location.origin);
+        frame.current?.contentWindow?.postMessage({ type: "notsan-pax-xl-active", label: activeTemplate }, window.location.origin);
         if (!bag?.getTemplate) return;
         bag.loadTemplate(displayedStandard);
-        bag.setTemplateEditing(false);
+        bag.setTemplateEditing(localEditing);
         baseline.current = JSON.stringify(bag.getTemplate());
         setSelection("standard");
         setReady(true);
       }}
       style={height && !maximized ? { height } : undefined} allowFullScreen referrerPolicy="no-referrer" />
+    <dialog ref={learningDialog} className="pax-learning-dialog" aria-label="Medikamentenlernkarte" onClose={() => setPickedCard(null)}>
+      {pickedCard && <>
+        <div className="pax-learning-toolbar">
+          {pickedCard.editing && <button type="button" className="secondary-button" onClick={() => {
+            learningDialog.current?.close();
+            frame.current?.contentWindow?.postMessage({ type: "notsan-pax-xl-package-card" }, window.location.origin);
+          }}>Steckplatz bearbeiten</button>}
+          <button type="button" className="secondary-button" onClick={() => learningDialog.current?.close()} aria-label="Lernkarte schließen">×</button>
+        </div>
+        {pickedCard.card}
+      </>}
+    </dialog>
   </section>;
 }

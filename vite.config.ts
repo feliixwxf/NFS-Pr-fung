@@ -1,6 +1,6 @@
 import vinext from "vinext";
 import { defineConfig } from "vite";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import hostingConfig from "./.openai/hosting.json";
 import { sites } from "./build/sites-vite-plugin";
@@ -55,6 +55,32 @@ export default defineConfig(async () => {
         name: "local-medication-packages",
         apply: "serve",
         configureServer(server) {
+          server.middlewares.use("/api/local-pax-assets", async (req, res) => {
+            const loopback = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i;
+            const site = req.headers["sec-fetch-site"];
+            res.setHeader("X-Content-Type-Options", "nosniff");
+            if (req.method !== "GET" || !loopback.test(req.headers.host ?? "") ||
+              !["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress ?? "") ||
+              (site && site !== "same-origin" && site !== "none")) {
+              res.statusCode = 404; res.end(); return;
+            }
+            const dir = join(server.config.root, ".private-medication-data", "pax-assets");
+            const valid = (file: string) => /^[a-z0-9][a-z0-9-]*\.png$/.test(file);
+            try {
+              const file = new URL(req.url ?? "/", "http://localhost").searchParams.get("file");
+              if (!file) {
+                const files = (await readdir(dir)).filter(valid).sort();
+                res.setHeader("Cache-Control", "no-store");
+                res.setHeader("Content-Type", "application/json");
+                res.end(JSON.stringify(files));
+              } else if (valid(file)) {
+                const image = await readFile(join(dir, file));
+                res.setHeader("Cache-Control", "private, max-age=3600");
+                res.setHeader("Content-Type", "image/png");
+                res.end(image);
+              } else { res.statusCode = 404; res.end(); }
+            } catch { res.statusCode = 404; res.end(); }
+          });
           server.middlewares.use("/api/local-medication-standard", async (req, res) => {
             res.setHeader("Cache-Control", "no-store");
             const host = req.headers.host ?? "";

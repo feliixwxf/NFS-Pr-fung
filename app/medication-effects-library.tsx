@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { supplementalMedications } from "./supplemental-medications";
 import { LocalMedicationPackageLabel, LocalMedicationPackages } from "./local-medication-packages";
 import MedicationBag from "./medication-bag";
+import { findPaxLearningCard, type PaxCardReference } from "./lib/pax-learning-card";
 import { AdrenalinEffectVisual, AmiodaronEffectVisual, AtropinEffectVisual, BronchodilatorEffectVisual, DrugComparisonVisual, DrugSignalVisual, FibrinEffectVisual, FurosemidEffectVisual, NaloxonEffectVisual, NeuralEffectVisual, NifedipinEffectVisual, UrapidilEffectVisual, type Bronchodilator, type ComparisonDrug, type NeuralDrug, type SignalDrug } from "./medication-effect-visuals";
 
 export type MedicationEffect = {
@@ -296,7 +297,12 @@ export default function MedicationEffectsLibrary({ userId = null }: { userId?: s
   const totalMatches = filtered.length + supplemental.length;
   return <LocalMedicationPackages><section className="page-section medication-effects-page">
     <div className="section-heading"><div><span className="eyebrow">Pharmakologie · Lernübersicht</span><h1>Wirkung der Medikamente</h1><p>Rettungsdienstliche Wirkprofile zum Wiederholen. Handelsnamen stehen als Präparatebeispiele in Klammern; Dosierungen bleiben an die gültige Thüringer VFA gebunden.</p></div><div className="source-badge"><b>{totalMatches}</b><span>Treffer</span></div></div>
-    <MedicationBag key={userId ?? "guest"} userId={userId} />
+    <MedicationBag key={userId ?? "guest"} userId={userId} renderLearningCard={(record: PaxCardReference) => {
+      const item = findPaxLearningCard(record, [...medications, ...supplementalMedications]);
+      if (!item) return null;
+      if ("model" in item) return <SupplementalCard item={item} />;
+      return <MedicationEffectCard item={item} />;
+    }} />
     <div className="medication-library-controls">
       <label className="medication-search"><span aria-hidden="true">⌕</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Medikament suchen …" aria-label="Medikament suchen" />{search && <button type="button" onClick={() => setSearch("")} aria-label="Suche löschen">×</button>}</label>
       <div className="medication-filter-list">

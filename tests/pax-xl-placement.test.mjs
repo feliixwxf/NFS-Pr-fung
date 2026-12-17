@@ -8,6 +8,7 @@ test("PAX shelf starts empty and can drop a synthetic item on a free slot", () =
     children = [];
     dataset = {};
     handlers = {};
+    classList = { toggle() {} };
     setAttribute() {}
     append(...children) { this.children.push(...children); }
     replaceChildren() { this.children = []; }
@@ -86,6 +87,9 @@ test("PAX shelf starts empty and can drop a synthetic item on a free slot", () =
   assert.equal(bag.get("lid-1-01").volumeMl, 5);
   elements["mode-learn"].fire("click");
   window.fire("pax:slot-selected", { detail: { slot: { id: "lid-1-01" }, medication: bag.get("lid-1-01") } });
+  assert.deepEqual(messages.at(-1), ["notsan-pax-xl-learning-card", origin]);
+  assert.equal(elements["drug-drawer"].open, undefined);
+  window.fire("message", { origin, source: window.parent, data: { type: "notsan-pax-xl-package-card" } });
   assert.equal(elements["drug-drawer"].open, true);
   const [drug, carrier] = elements["drug-content"].children[0].children;
   assert.deepEqual(drug.children[0].children.map(field => field.textContent), ["Training", "Synthetic test item", "1 mg"]);
@@ -93,4 +97,10 @@ test("PAX shelf starts empty and can drop a synthetic item on a free slot", () =
   assert.deepEqual(carrier.children[0].children.map(field => field.textContent), ["Trägerlösung", "Testlösung"]);
   elements["delete-drug"].fire("click");
   assert.equal(bag.size, 1);
+  window.PaxXL.setTemplateEditing(true,true);
+  bag.set("pocket-1",{name:"Testartikel"});
+  bag.set("pocket-2",{name:"Anderer Artikel"});
+  window.fire("pax:move-finish",{detail:{from:"pocket-1",to:"pocket-2",x:7,y:3}});
+  assert.equal(bag.get("pocket-1").position.x,7);
+  assert.equal(bag.get("pocket-2").name,"Anderer Artikel");
 });

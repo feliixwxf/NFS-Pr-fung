@@ -8,12 +8,16 @@ const M={red:[.75,.038,.085,1,1],red2:[.90,.075,.13,1,1],redDark:[.47,.020,.050,
 const lidPositions=[Array.from({length:16},(_,i)=>.045+i*.060),Array.from({length:15},(_,i)=>.035+i*.0665),Array.from({length:13},(_,i)=>.037+i*.075)];
 const basePositions=[Array.from({length:16},(_,i)=>.037+i*.062),Array.from({length:15},(_,i)=>.036+i*.0665),[.047,.128,.21,.293,.375,.457,.539,.623,.735,.852,.952]];
 const slots=[];const groups={lid:[],base:[],middle:[],pocket:[]};
+function pocketPosition(x,y){
+  if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>13.65||y< -8.9||y>8.75)return null;
+  return {x:Math.max(-12.9,Math.min(12.9,x)),y:Math.max(-8.1,Math.min(7.95,y))};
+}
 function makeSlots(name,positions,rows){positions.forEach((pos,r)=>{const a=pos.map(p=>-14.45+p*26.9);a.forEach((x,i)=>{const sep=i<a.length-1?a[i+1]-x:x-a[i-1];const width=Math.min(sep*.68,r===0?1.12:r===1?1.28:1.73);const s={id:`${name}-${r+1}-${String(i+1).padStart(2,'0')}`,section:name,part:name,row:r+1,index:i+1,x,y:rows[r],z:.89,sign:1,width,bandDepth:.99+r*.16,hitWidth:sep*.90,hitLength:r===0?4.7:5.7};slots.push(s);groups[name].push(s);});});}
 makeSlots('lid',lidPositions,[6.75,0,-6.75]);makeSlots('base',basePositions,[-6.75,0,6.75]);
 for(let r=0;r<2;r++)for(let i=0;i<8;i++){const s={id:`middle-${r+1}-${String(i+1).padStart(2,'0')}`,section:'middle',part:'flap',row:r+1,index:i+1,x:-12.25+i*3.5,y:-4.5+r*9,z:-.40,sign:-1,width:3.43,bandDepth:2.45,hitWidth:3.4,hitLength:7.6};slots.push(s);groups.middle.push(s);}
 for(let i=0;i<4;i++){const s={id:`pocket-${i+1}`,section:'pocket',part:'flap',index:i+1,x:i===3?0:-9.1+i*9.1,y:i===3?6.75:-2.2,z:.90,sign:1,width:i===3?25:8.7,hitWidth:i===3?25.5:8.85,hitLength:i===3?3.5:12.9};slots.push(s);groups.pocket.push(s);}
 const slotMap=Object.fromEntries(slots.map(s=>[s.id,s]));
-function geometry(data={},selected=null){
+function geometry(data={},selected=null,detail=false){
 let mesh;const parts=[];
 function add(poly,c,t=id){const p=poly.map(t);if(p.length<3)return;const a=p[1].map((v,i)=>v-p[0][i]),b=p[2].map((v,i)=>v-p[0][i]);let n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];const l=Math.hypot(...n);if(l<1e-8)return;n=n.map(v=>v/l);const arr=c[3]<1?mesh.trans:mesh.opaque;for(let i=1;i<p.length-1;i++)for(const q of [p[0],p[i],p[i+1]])arr.push(...q,...n,...c);mesh.faces.push({p,n,c});p.forEach(q=>q.forEach((v,i)=>{mesh.min[i]=Math.min(mesh.min[i],v);mesh.max[i]=Math.max(mesh.max[i],v)}));}
 function part(name,fn){mesh={name,opaque:[],trans:[],faces:[],min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};fn();parts.push(mesh);}
@@ -24,7 +28,7 @@ function box(x,y,w,h,r,z0,z1,c,t=id){let a=rr(x,y,w,h,r,z0),b=rr(x,y,w,h,r,z1);a
 function strip(x,y,z,w,h,c,t=id){add([V(x,y,z),V(x+w,y,z),V(x+w,y+h,z),V(x,y+h,z)],c,t);}
 function shell(h){const a=rr(-16.25,-11.25,32.5,22.5,2.4,.05),b=rr(-16.5,-11.5,33,23,2.65,.55),c=rr(-16.5,-11.5,33,23,2.65,h-.24),d=rr(-16.33,-11.33,32.66,22.66,2.48,h),e=rr(-15.82,-10.82,31.64,21.64,1.97,h),f=rr(-15.55,-10.55,31.1,21.1,1.7,.67);add(a,M.redDark);wall(a,b,M.red);wall(b,c,M.red);wall(c,d,M.red2);wall(d,e,M.binding);wall(e,f,M.gray);add(f,M.grayLight);const g=rr(-16.30,-11.30,32.6,22.6,2.45,h+.035),k=rr(-16.14,-11.14,32.28,22.28,2.29,h+.035);wall(g,k,M.zip);wall(rr(-15.75,-10.75,31.5,21.5,1.92,h-.07),rr(-15.65,-10.65,31.3,21.3,1.82,h-.07),M.grayLight);
 for(let i=0;i<g.length;i++){let j=(i+1)%g.length,A=g[i],B=g[j];const len=Math.hypot(A[0]-B[0],A[1]-B[1]),cnt=Math.max(1,Math.floor(len/.32));for(let m=0;m<cnt;m++){const u=(m+.15)/cnt,v=(m+.48)/cnt,P=(C,E,s)=>C.map((n,k)=>n+(E[k]-n)*s);add([P(g[i],g[j],u),P(g[i],g[j],v),P(k[i],k[j],v),P(k[i],k[j],u)].map(p=>[p[0],p[1],p[2]+.015]),M.redDark);}}}
-function elastic(cx,y,z,w,h,depth,t=id){const N=9;for(let i=0;i<N;i++){const a=i*PI/N,b=(i+1)*PI/N,x1=cx-w*.5*Math.cos(a),x2=cx-w*.5*Math.cos(b),z1=z+Math.sin(a)*h,z2=z+Math.sin(b)*h;for(const [f,g,col] of [[0,.32,M.white],[.32,.62,M.elasticRed],[.62,1,M.white]]){const y1=y+depth*(f-.5),y2=y+depth*(g-.5);add([V(x1,y1,z1),V(x2,y1,z2),V(x2,y2,z2),V(x1,y2,z1)],col,t);add([V(x1,y1,z1-.07),V(x2,y1,z2-.07),V(x2,y2,z2-.07),V(x1,y2,z1-.07)],M.binding,t);}}}
+function elastic(cx,y,z,w,h,depth,t=id){const N=detail?18:9;for(let i=0;i<N;i++){const a=i*PI/N,b=(i+1)*PI/N,x1=cx-w*.5*Math.cos(a),x2=cx-w*.5*Math.cos(b),z1=z+Math.sin(a)*h,z2=z+Math.sin(b)*h;for(const [f,g,col] of [[0,.32,M.white],[.32,.62,M.elasticRed],[.62,1,M.white]]){const y1=y+depth*(f-.5),y2=y+depth*(g-.5);add([V(x1,y1,z1),V(x2,y1,z2),V(x2,y2,z2),V(x1,y2,z1)],col,t);add([V(x1,y1,z1-.07),V(x2,y1,z2-.07),V(x2,y2,z2-.07),V(x1,y2,z1-.07)],M.binding,t);}}}
 function ribbon(points,width,colors,t=id){for(let i=0;i<points.length-1;i++){let a=points[i],b=points[i+1];for(const [f,g,c] of [[-.5,-.17,colors[0]],[-.17,.17,colors[1]],[.17,.5,colors[0]]])add([V(a[0],a[1]+f*width,a[2]),V(b[0],b[1]+f*width,b[2]),V(b[0],b[1]+g*width,b[2]),V(a[0],a[1]+g*width,a[2])],c,t);}}
 function adjuster(x,y,z){box(x-.5,y-.53,1.32,1.06,.22,z,z+.68,M.yellow);box(x-.65,y-.7,.45,1.40,.13,z+.55,z+.80,M.yellow);box(x+.10,y-.24,.45,.48,.09,z+.68,z+.72,M.yellowDark);let p=[];for(let i=0;i<=18;i++){let a=i/18*PI*1.65;p.push(V(x+.65+Math.sin(a)*.95,y+.20+(1-Math.cos(a))*.80,z+.35+Math.sin(a*.7)*.38));}ribbon(p,.73,[M.white,M.elasticRed]);}
 function hexColor(val){if(typeof val!=='string'||!/^#[0-9a-f]{6}$/i.test(val))return M.label;return [parseInt(val.slice(1,3),16)/255,parseInt(val.slice(3,5),16)/255,parseInt(val.slice(5,7),16)/255,1,1];}
@@ -45,6 +49,7 @@ if(q.type==='vial')revolve(s.x,s.y,z,q.length,r,[[.79,.75],[.80,.87],[.93,.87],[
 return q;}
 function ampoule(slot,m,t=id){
   const s=m.position?{...slot,...m.position}:slot;
+  if(m.photoReady&&!m.carrier)return ampSpec(m,s);
   if(!m.carrier)return singleAmpoule(s,ampSpec(m,s),t);
   const gap=.10,split={...s,width:s.width/2,hitWidth:(s.hitWidth-gap)/2};
   const drug=ampSpec(m,split),carrier=ampSpec({ampoule:{type:'plastic',lengthCm:drug.length*.84,diameterCm:drug.dia,labelColor:'#80b9df'}},split);
@@ -53,7 +58,8 @@ function ampoule(slot,m,t=id){
   return {dia:drug.dia+carrier.dia+gap,height:Math.max(drug.dia,carrier.dia)};
 }
 function highlight(s,z,t=id){const w=s.hitWidth,h=s.section==='pocket'?s.hitLength:Math.min(s.hitLength,6.9),x=s.x-w/2,y=s.y-h/2,mat=[.98,.68,.10,1,2],b=.10;strip(x,y,z,w,b,mat,t);strip(x,y+h-b,z,w,b,mat,t);strip(x,y+b,z,b,h-2*b,mat,t);strip(x+w-b,y+b,z,b,h-2*b,mat,t);}
-function row(name,r,y){box(-14.45,y-1.56,26.9,3.12,.07,.78,.83,M.black);for(const s of groups[name].filter(s=>s.row===r)){const d=data[s.id],spec=d?ampoule(s,d):null;elastic(s.x,s.y,s.z,spec?Math.max(s.width,spec.dia*1.18):s.width,spec?(spec.height??spec.dia)+.12:.28+(r-1)*.085,s.bandDepth);if(selected===s.id)highlight(s,.94);}adjuster(13.45,y,.89);}
+function rowStitches(y){if(detail)for(const edge of [y-1.42,y+1.42])for(let x=-14.2;x<12.2;x+=.29)strip(x,edge,.846,.15,.035,M.gray);}
+function row(name,r,y){box(-14.45,y-1.56,26.9,3.12,.07,.78,.83,M.black);rowStitches(y);for(const s of groups[name].filter(s=>s.row===r)){const d=data[s.id],spec=d?ampoule(s,d):null;elastic(s.x,s.y,s.z,spec?Math.max(s.width,spec.dia*1.18):s.width,spec?(spec.height??spec.dia)+.12:.28+(r-1)*.085,s.bandDepth);if(selected===s.id)highlight(s,.94);}adjuster(13.45,y,.89);}
 function textLine(segments,x,y,z,scale,c){for(const [u,v,a,b] of segments){let dx=a-u,dy=b-v,l=Math.hypot(dx,dy)||1,nx=-dy/l*.055,ny=dx/l*.055;add([[u+nx,v+ny],[a+nx,b+ny],[a-nx,b-ny],[u-nx,v-ny]].map(q=>V(x+q[0]*scale,y+q[1]*scale,z)),c);}}
 part('base',()=>{shell(6.6);for(let i=0;i<3;i++)row('base',i+1,-6.75+i*6.75);
 for(const x of [-7,7]){box(x-.36,-10.37,.72,.28,.1,4.7,5.4,M.steel);box(x-.15,-10.39,.30,.32,.08,4.84,5.27,M.black);}
@@ -79,5 +85,5 @@ function matrix(part,state){if(part==='base')return identity;if(part==='lid'){co
 function transform(p,m,vector=false){return [p[0]*m[0]+p[1]*m[4]+p[2]*m[8]+(vector?0:m[12]),p[0]*m[1]+p[1]*m[5]+p[2]*m[9]+(vector?0:m[13]),p[0]*m[2]+p[1]*m[6]+p[2]*m[10]+(vector?0:m[14])];}
 function camera(state){const c=Math.cos(state.yaw),s=Math.sin(state.yaw),cp=Math.cos(state.pitch),sp=Math.sin(state.pitch);return{x:[c,s,0],y:[s*sp,-c*sp,cp],z:[s*cp,-c*cp,-sp]};}
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-global.PAX_MODEL={M,slots,groups,slotMap,geometry,matrix,transform,camera,dot,targets};
+global.PAX_MODEL={M,slots,groups,slotMap,geometry,matrix,transform,camera,dot,targets,pocketPosition};
 })(typeof window!=='undefined'?window:globalThis);

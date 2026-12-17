@@ -6,6 +6,10 @@ const sample={name:'TEST RECORD (test only)',ampoule:{type:'glass',color:'clear'
 for(const slotId of ['lid-1-01','middle-1-01','base-1-01','pocket-1']){const occupied=m.geometry({[slotId]:sample});assert(occupied.reduce((n,p)=>n+p.opaque.length,0)>empty.reduce((n,p)=>n+p.opaque.length,0));const selected=m.geometry({},slotId);assert(selected.reduce((n,p)=>n+p.opaque.length,0)>empty.reduce((n,p)=>n+p.opaque.length,0));}
 for(let stage=0;stage<5;stage++){const state=m.targets[stage];for(const part of empty){const p=m.transform(part.min,m.matrix(part.name,state));assert(p.every(Number.isFinite));}}
 const vertices=parts=>parts.reduce((n,p)=>n+p.opaque.length+p.trans.length,0);
+assert(vertices(m.geometry({},null,true))>vertices(empty));
+assert.deepEqual(m.pocketPosition(8,3),{x:8,y:3});
+assert.equal(m.pocketPosition(15,0),null);
+assert.deepEqual(m.pocketPosition(13.5,8.5),{x:12.9,y:7.95});
 for(const id of ['lid-1-01','middle-1-01','base-1-01','pocket-1']){
   const pair=m.geometry({[id]:{...sample,carrier:'Testlösung'}});
   assert(vertices(pair)>vertices(m.geometry({[id]:sample})));
