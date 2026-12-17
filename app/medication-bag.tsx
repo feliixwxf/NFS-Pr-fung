@@ -5,6 +5,7 @@ import type { PaxCardReference } from "./lib/pax-learning-card";
 import { getSupabaseClient } from "./lib/supabaseClient";
 import standardPlacements from "./medication-bag-standard.json";
 import publicPaxAssets from "./pax-public-assets.json";
+import { resolvePublicPaxImage } from "./lib/pax-public-image";
 
 const standardName = "RTW- DRK Saalfeld";
 const publicPaxAsset = (value:string) => publicPaxAssets.includes(value);
@@ -29,6 +30,8 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
   const [canPublish, setCanPublish] = useState(false);
   const [ownerCheck, setOwnerCheck] = useState<"loading" | "ready" | "error">("loading");
   const [editingShared, setEditingShared] = useState(false);
+  const [unmapped, setUnmapped] = useState<Array<{slot:string;name:string}>>([]);
+  const [imageChoices, setImageChoices] = useState<Record<string,{name:string;assetId:string}>>({});
   const standard: Placements = standardPlacements;
   const [localStandard, setLocalStandard] = useState<Placements | null>(null);
   const [localEditing, setLocalEditing] = useState(false);
@@ -231,6 +234,8 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
     baseline.current=JSON.stringify(bag.getTemplate());
     setSelection("standard");
     setEditingShared(true);
+    setUnmapped([]);
+    setImageChoices({});
     setTemplatesOpen(false);
     setMessage("");
     bag.setTemplateEditing(true,true);
@@ -241,14 +246,24 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
     if(!canPublish||!userId||!editingShared||saving||!bag?.getTemplate)return;
     const source=bag.getTemplate();
     const placements:Placements={};
+    const missing:typeof unmapped=[];
     for(const [slot,item] of Object.entries(source)){
-      const {assetId,position}=item as {assetId?:string;position?:{x:number;y:number}};
-      if(typeof assetId!=="string"||!publicPaxAsset(assetId)){
-        setMessage("Veröffentlichen geht nur mit Artikeln aus dem öffentlichen Bildkatalog. Private und selbst angelegte Artikel bitte vorher entfernen.");
-        return;
+      const record=item as {assetId?:string;name?:string;activeIngredient?:string;strengthMg?:number;volumeMl?:number;position?:{x:number;y:number}};
+      const choice=imageChoices[slot];
+      const assetId=resolvePublicPaxImage(record,publicPaxAssets)??(choice?.name===record.name?choice?.assetId:undefined);
+      if(!assetId||!publicPaxAsset(assetId)){
+        missing.push({slot,name:record.name||"Artikel"});
+        continue;
       }
+      const {position}=record;
       const cleanPosition=Number.isFinite(position?.x)&&Number.isFinite(position?.y)?{x:position?.x,y:position?.y}:undefined;
       placements[slot]={name:assetId.replace(/\.png$/,"").replace(/-/g," "),assetId,publicCatalog:true,position:cleanPosition};
+    }
+    setUnmapped(missing);
+    if(missing.length){
+      setTemplatesOpen(true);
+      setMessage("Für diese Steckplätze konnte kein Bild eindeutig zugeordnet werden. Wähle das passende öffentliche Bild aus und klicke erneut auf „Standardtasche veröffentlichen“.");
+      return;
     }
     if(!window.confirm("Diese Bestückung wird zur gemeinsamen Standardtasche für alle. Jetzt veröffentlichen?"))return;
     setSaving(true);
@@ -258,6 +273,7 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
       const {data,error}=await client.from("medication_bag_standard").update({placements}).eq("singleton",true).select("placements").single();
       if(error||!data)throw Error();
       setShared(data.placements);
+      setImageChoices({});
       baseline.current=JSON.stringify(source);
       setMessage("Standardtasche veröffentlicht. Andere sehen sie beim nächsten Laden.");
     }catch{setMessage("Veröffentlichen fehlgeschlagen. Die Bestückung bleibt hier geöffnet.");}
@@ -353,6 +369,14 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
           : !canPublish ? "Dieses Konto darf nur die eigene Tasche speichern."
           : !editingShared ? "Wähle zuerst „Standardtasche bearbeiten“." : "Änderungen werden erst mit „Standardtasche veröffentlichen“ für alle sichtbar.")}</p>
       </div>
+      {editingShared&&unmapped.length>0&&<div className="medication-bag-templates" aria-label="Fehlende öffentliche Bilder zuordnen">
+        {unmapped.map(({slot,name})=><label key={slot}>{name} · {slot}
+          <select value={imageChoices[slot]?.assetId??""} onChange={event=>setImageChoices(current=>({...current,[slot]:{name,assetId:event.target.value}}))}>
+            <option value="">Öffentliches Bild auswählen …</option>
+            {publicPaxAssets.map(file=><option key={file} value={file}>{file.replace(/\.png$/,"")}</option>)}
+          </select>
+        </label>)}
+      </div>}
       <div className="medication-bag-templates" id={templatesId} hidden={!templatesOpen}>
         <div className="medication-bag-template-choices" role="group" aria-label="Taschenvorlage auswählen">
           <button type="button" className="secondary-button" aria-pressed={selection === "standard"} disabled={!ready || saving || selection === "standard"} onClick={() => switchTemplate("standard")}>{standardName} · Standard</button>
