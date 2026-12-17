@@ -240,6 +240,11 @@
   document.addEventListener("fullscreenchange", () => updateFullscreen(!!document.fullscreenElement));
   const overview=document.getElementById("bag-overview");
   const templatesButton=document.getElementById("bag-open-templates");
+  const personalToolbar=document.getElementById("bag-personal-actions");
+  const editPersonal=document.getElementById("bag-edit-personal");
+  const savePersonal=document.getElementById("bag-save-personal");
+  editPersonal?.addEventListener("click",()=>window.parent.postMessage({type:"notsan-pax-xl-edit-personal"},location.origin));
+  savePersonal?.addEventListener("click",()=>window.parent.postMessage({type:"notsan-pax-xl-save-personal"},location.origin));
   templatesButton?.addEventListener("click",()=>window.parent.postMessage({type:"notsan-pax-xl-templates"},location.origin));
   window.addEventListener("message", event => {
     if(event.source!==window.parent||event.origin!==location.origin)return;
@@ -254,6 +259,14 @@
     }
     if(event.data?.type==="notsan-pax-xl-save-state"){
       announce(event.data.ok===true?"Bestückung lokal gespeichert.":"Lokales Speichern fehlgeschlagen.");
+    }
+    if(event.data?.type==="notsan-pax-xl-account-controls"&&personalToolbar&&editPersonal&&savePersonal){
+      personalToolbar.hidden=event.data.visible!==true;
+      editPersonal.disabled=event.data.edit!==true;
+      savePersonal.disabled=event.data.save!==true;
+      savePersonal.textContent=event.data.saving===true?"Speichert …":"Speichern";
+      const notice=document.getElementById("bag-account-status");
+      if(notice)notice.textContent=typeof event.data.message==="string"?event.data.message:"";
     }
     if(event.data?.type==="notsan-pax-xl-package-card"){
       const id=bag.getSelected(), record=id&&bag.getMedication(id);

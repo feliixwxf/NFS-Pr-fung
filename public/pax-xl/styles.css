@@ -22,7 +22,7 @@
 .bag-modes button,.drawer-actions button,.stock-actions button,#ampoule-form button{min-height:44px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-weight:600}
 .bag-modes button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
 #pax-app[data-mode=learn] .workspace{grid-template-columns:minmax(0,3fr) minmax(185px,1fr)}
-.scene canvas{touch-action:pan-y;cursor:pointer}
+.scene canvas{touch-action:none;cursor:pointer}
 @media(pointer:fine){.scene canvas{cursor:grab}.scene canvas:active{cursor:grabbing}}
 #bag-camera-help{margin:0;color:var(--sub);font-size:.77rem}
 #pax-app[data-mode=edit] .scene canvas,.stock-drag-grip{touch-action:none;cursor:grab}
@@ -70,12 +70,17 @@ html:fullscreen .pax-app,html.standalone-max .pax-app{max-width:none;min-height:
 .pax-original-photo{display:block;width:100%;max-height:300px;object-fit:contain;image-rendering:auto}
 .pax-drag-photo{width:52px;height:70px;object-fit:contain;flex:none}
 #stock-search{width:100%;font-size:16px;min-height:44px}
-#stock-items{display:grid;gap:6px;max-height:min(480px,52vh);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-gutter:stable;margin-top:8px;padding:2px 4px 2px 2px}
+#stock-items{display:grid;gap:6px;max-height:min(480px,52vh);overflow:auto;overscroll-behavior:contain;touch-action:auto;scrollbar-gutter:stable;margin-top:8px;padding:2px 4px 2px 2px}
 #stock-items:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-#stock-items .stock-ampoule{justify-content:space-between;margin:0;padding:4px 4px 4px 8px;touch-action:pan-y}
-.stock-article-info{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere;font-size:.81rem}
+#stock-items .stock-ampoule{justify-content:space-between;margin:0;padding:4px 4px 4px 8px;touch-action:auto}
+.stock-article-info{display:grid;gap:2px;min-width:0;flex:1;align-self:stretch;align-content:center;touch-action:pan-y;overflow-wrap:anywhere;font-size:.81rem}
 .stock-article-info small{color:var(--sub);font-size:.73rem}
-.stock-drag-grip{display:grid;place-items:center;flex:0 0 34px;min-height:44px;color:var(--sub);font-size:1.15rem;border-radius:6px;background:color-mix(in srgb,var(--line) 45%,transparent)}
+.stock-drag-grip{display:grid;place-items:center;flex:0 0 44px;min-height:44px;user-select:none;color:var(--sub);font-size:1.15rem;border-radius:6px;background:color-mix(in srgb,var(--line) 45%,transparent)}
+.pax-pan-controls{display:flex;flex-wrap:wrap;gap:5px}
+.pax-pan-controls button{font-size:1.15rem}
+.pax-account-controls{align-items:center}
+.pax-account-controls small:empty{display:none}
+.stock-touch-hint{margin-top:5px!important}
 #stock-items .stock-actions{justify-content:flex-end;gap:4px;margin-top:2px}
 #stock-items .stock-actions button{padding:3px 6px;min-height:30px}
 @media(pointer:coarse){#stock-items .stock-actions button{min-height:40px}}

@@ -200,6 +200,45 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
     }
   }
 
+  function editPersonal() {
+    if (!userId || !ready || saving) return;
+    const bag = viewer();
+    if (!bag?.getTemplate) return;
+    if (selection === "standard") {
+      if (!personal) {
+        setDraftName("");
+        setCreating(true);
+        setTemplatesOpen(true);
+        return;
+      }
+      if (!canDiscard(bag) || !bag.loadTemplate(personal.placements)) return;
+      baseline.current = JSON.stringify(bag.getTemplate());
+      setName(personal.name);
+      setSelection("personal");
+      setMessage("");
+    }
+    bag.setTemplateEditing(true, true);
+  }
+
+  function sendAccountControls() {
+    frame.current?.contentWindow?.postMessage({
+      type: "notsan-pax-xl-account-controls",
+      visible: !!userId, edit: ready && !saving, save: ready && selection !== "standard" && !!name.trim() && loadState === "ready" && !saving,
+      saving, message,
+    }, window.location.origin);
+  }
+
+  useEffect(() => {
+    function accountAction(event: MessageEvent) {
+      if (event.origin !== window.location.origin || event.source !== frame.current?.contentWindow) return;
+      if (event.data?.type === "notsan-pax-xl-edit-personal") editPersonal();
+      if (event.data?.type === "notsan-pax-xl-save-personal") void savePersonal();
+    }
+    window.addEventListener("message", accountAction);
+    sendAccountControls();
+    return () => window.removeEventListener("message", accountAction);
+  });
+
   useEffect(() => {
     function resize(event: MessageEvent) {
       if (event.origin !== window.location.origin || event.source !== frame.current?.contentWindow) return;
@@ -261,6 +300,7 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
     <iframe ref={frame} src="/pax-xl/index.html?templates=account" title="Interaktive Medikamententasche PAX XL"
       onLoad={() => {
         const bag = viewer();
+        sendAccountControls();
         frame.current?.contentWindow?.postMessage({ type: "notsan-pax-xl-fullscreen-state", active: maximized }, window.location.origin);
         frame.current?.contentWindow?.postMessage({ type: "notsan-pax-xl-active", label: activeTemplate }, window.location.origin);
         if (!bag?.getTemplate) return;

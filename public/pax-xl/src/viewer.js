@@ -199,7 +199,7 @@ canvas.addEventListener('pointermove',e=>{
   }
   else setPan(drag.pan[0]+dx,drag.pan[1]+dy);
 });
-function setPan(x,y){const maxX=Math.max(120,(frameData?.w||0)*zoom/2),maxY=Math.max(100,(frameData?.h||0)*zoom/2);pan=[Math.max(-maxX,Math.min(maxX,x)),Math.max(-maxY,Math.min(maxY,y))];if(detailedGeometry!==(zoom>=1.8))rebuild();else render();}
+function setPan(x,y){const maxX=Math.max(160,(frameData?.w||0)*Math.max(.45,(zoom-1)/2+.35)),maxY=Math.max(130,(frameData?.h||0)*Math.max(.45,(zoom-1)/2+.35));pan=[Math.max(-maxX,Math.min(maxX,x)),Math.max(-maxY,Math.min(maxY,y))];if(detailedGeometry!==(zoom>=1.8))rebuild();else render();}
 function changeZoom(factor,x=0,y=0,dx=0,dy=0){
   if(moving||!Number.isFinite(factor))return;
   const previous=zoom;
@@ -210,6 +210,10 @@ function changeZoom(factor,x=0,y=0,dx=0,dy=0){
 for(const name of ['touchstart','touchmove','gesturestart','gesturechange'])canvas.addEventListener(name,e=>{if(e.cancelable)e.preventDefault();},{passive:false});
 $('bag-zoom-in')?.addEventListener('click',()=>changeZoom(1.25));
 $('bag-zoom-out')?.addEventListener('click',()=>changeZoom(.8));
+for(const [id,x,y] of [['left',-1,0],['right',1,0],['up',0,-1],['down',0,1]]){
+  $('bag-pan-'+id)?.addEventListener('click',()=>setPan(pan[0]+x*Math.max(44,(frameData?.w||0)*.13),pan[1]+y*Math.max(44,(frameData?.h||0)*.13)));
+}
+$('bag-pan-reset')?.addEventListener('click',()=>{zoom=1;setPan(0,0);});
 canvas.addEventListener('wheel',e=>{
   if(moving||!e.deltaY||e.ctrlKey||e.metaKey)return;
   e.preventDefault();
@@ -224,8 +228,16 @@ canvas.addEventListener('keydown',e=>{
   else if(e.key==='0'){zoom=1;setPan(0,0);}
   else setPan(pan[0]+(e.key==='ArrowRight'?20:e.key==='ArrowLeft'?-20:0),pan[1]+(e.key==='ArrowDown'?20:e.key==='ArrowUp'?-20:0));
 });
-function releaseTouch(e){touches.delete(e.pointerId);if(!touches.size)pinch=null;}
-canvas.addEventListener('pointerup',e=>{releaseTouch(e);if(!drag||drag.id!==e.pointerId)return;const initial=drag;drag=null;if(moving)return;const id=window.PaxXL.getDropTarget(e.clientX,e.clientY);if(initial.used){syncLayers();if(initial.action==='item')window.dispatchEvent(new CustomEvent('pax:move-finish',{detail:{from:initial.slot,to:id,x:e.clientX+initial.offset[0],y:e.clientY+initial.offset[1]}}));return;}if(initial.slot||id)select(initial.slot||id);else if(stage<4){pan=[0,0];go(stage+1);}});
+function releaseTouch(e,resume=false){
+  if(!touches.delete(e.pointerId)||!pinch)return;
+  if(touches.size>=2){pinch=pinchMetrics();return;}
+  pinch=null;
+  if(resume&&touches.size===1){
+    const [[id,point]]=touches;
+    drag={...point,id,used:true,pan:[...pan],action:'pan',offset:[0,0]};
+  }
+}
+canvas.addEventListener('pointerup',e=>{releaseTouch(e,true);if(!drag||drag.id!==e.pointerId)return;const initial=drag;drag=null;if(moving)return;const id=window.PaxXL.getDropTarget(e.clientX,e.clientY);if(initial.used){syncLayers();if(initial.action==='item')window.dispatchEvent(new CustomEvent('pax:move-finish',{detail:{from:initial.slot,to:id,x:e.clientX+initial.offset[0],y:e.clientY+initial.offset[1]}}));return;}if(initial.slot||id)select(initial.slot||id);else if(stage<4){pan=[0,0];go(stage+1);}});
 function cancelDrag(e){releaseTouch(e);if(drag?.id!==e.pointerId)return;drag=null;syncLayers();window.dispatchEvent(new CustomEvent('pax:move-cancel'));}
 canvas.addEventListener('pointercancel',cancelDrag);canvas.addEventListener('lostpointercapture',cancelDrag);if(window.ResizeObserver)new ResizeObserver(render).observe(canvas);else window.addEventListener('resize',render);
 // Public API for later integration. No example drugs or invented clinical content.

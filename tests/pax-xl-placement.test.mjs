@@ -9,6 +9,9 @@ test("PAX shelf starts empty and can drop a synthetic item on a free slot", () =
     dataset = {};
     handlers = {};
     classList = { toggle() {} };
+    style = {};
+    setPointerCapture() {}
+    remove() {}
     setAttribute() {}
     append(...children) { this.children.push(...children); }
     replaceChildren() { this.children = []; }
@@ -20,7 +23,7 @@ test("PAX shelf starts empty and can drop a synthetic item on a free slot", () =
     addEventListener(name, fn) { this.handlers[name] = fn; }
     fire(name, event = {}) { this.handlers[name]?.(event); }
   }
-  const elements = Object.fromEntries(["scene", "stock-items", "stock-empty", "placement-status", "place-stock", "mode-learn", "mode-edit", "bag-fullscreen", "bag-editor", "ampoule-form", "drug-drawer", "drug-content", "drawer-edit", "pax-app", "cancel-ampoule", "close-drawer", "edit-drug", "move-drug", "delete-drug"].map(id => [id, new Element()]));
+  const elements = Object.fromEntries(["scene", "stock-items", "stock-empty", "placement-status", "place-stock", "mode-learn", "mode-edit", "bag-fullscreen", "bag-editor", "ampoule-form", "drug-drawer", "drug-content", "drawer-edit", "pax-app", "cancel-ampoule", "close-drawer", "edit-drug", "move-drug", "delete-drug", "bag-personal-actions", "bag-edit-personal", "bag-save-personal", "bag-account-status"].map(id => [id, new Element()]));
   const bag = new Map();
   const window = new Element();
   const origin = "http://localhost:3001";
@@ -42,7 +45,7 @@ test("PAX shelf starts empty and can drop a synthetic item on a free slot", () =
   };
   const script = readFileSync(new URL("../public/pax-xl/src/placement.js", import.meta.url), "utf8");
   window.PaxXL.setTemplateWritable = () => {};
-  runInNewContext(script, { window, URLSearchParams, location: { origin, search: "?templates=account" }, document: { getElementById: id => elements[id], querySelectorAll: () => [], createElement: () => new Element(), addEventListener() {} } });
+  runInNewContext(script, { window, URLSearchParams, setTimeout, location: { origin, search: "?templates=account" }, document: { body:new Element(), getElementById: id => elements[id], querySelectorAll: () => [], createElement: () => new Element(), addEventListener() {} } });
   elements["bag-fullscreen"].fire("click");
   assert.deepEqual(messages, [["notsan-pax-xl-fullscreen", origin]]);
   const fullscreenState = { origin, source: window.parent, data: { type: "notsan-pax-xl-fullscreen-state", active: true } };
@@ -50,6 +53,13 @@ test("PAX shelf starts empty and can drop a synthetic item on a free slot", () =
   assert.equal(elements["bag-fullscreen"].textContent, undefined);
   window.fire("message", fullscreenState);
   assert.equal(elements["bag-fullscreen"].textContent, "Vollbild beenden");
+  window.fire("message",{origin,source:window.parent,data:{type:"notsan-pax-xl-account-controls",visible:true,edit:true,save:true}});
+  assert.equal(elements["bag-personal-actions"].hidden,false);
+  assert.equal(elements["bag-save-personal"].disabled,false);
+  elements["bag-edit-personal"].fire("click");
+  assert.deepEqual(messages.at(-1),["notsan-pax-xl-edit-personal",origin]);
+  elements["bag-save-personal"].fire("click");
+  assert.deepEqual(messages.at(-1),["notsan-pax-xl-save-personal",origin]);
   assert.equal(elements["stock-items"].children.length, 0);
   assert.equal(bag.size, 0);
   function add(name, carrier = "") {
@@ -65,6 +75,16 @@ test("PAX shelf starts empty and can drop a synthetic item on a free slot", () =
   window.PaxXL.setTemplateEditing(true, true);
   add("Synthetic test item", "Testlösung");
   add("Second test item");
+  const touchButton=elements["stock-items"].children[1].children[0];
+  const touch={pointerType:"touch",pointerId:6,clientX:-50,clientY:20};
+  touchButton.fire("pointerdown",{...touch,target:touchButton.children[0]});
+  touchButton.fire("pointerup",{...touch,clientX:50});
+  assert.equal(bag.size,0);
+  touchButton.fire("pointerdown",{...touch,target:touchButton.children[1]});
+  touchButton.fire("pointermove",{...touch,clientX:50});
+  touchButton.fire("pointerup",{...touch,clientX:50});
+  assert.equal(bag.get("lid-1-01").name,"Second test item");
+  bag.clear();
   function drag(item) {
     const data = new Map();
     const dataTransfer = { get types() { return [...data.keys()]; }, setData: (key, value) => data.set(key, value), getData: key => data.get(key) };

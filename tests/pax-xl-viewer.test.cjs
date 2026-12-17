@@ -135,7 +135,10 @@ async function verifyPocketTouch(){
   c.fire('pointermove',touch(2,200));
   assert(observed.scale[0]>initial*1.9);
   c.fire('pointerup',touch(1,100));
-  c.fire('pointerup',touch(2,200));
+  const afterPinch=[...observed.center];
+  c.fire('pointermove',touch(2,235));
+  assert.notDeepEqual(observed.center,afterPinch);
+  c.fire('pointerup',touch(2,235));
   assert.equal(PaxXL.getStage(),0);
   let prevented=false;
   c.fire('gesturechange',{cancelable:true,preventDefault(){prevented=true;}});
