@@ -339,6 +339,7 @@
   });
   window.addEventListener("pax:move-cancel", clearGhost);
   function renderShelf() {
+      const scrollTop=shelf.scrollTop;
       shelf.replaceChildren();
       const query=(search?.value||"").trim().toLocaleLowerCase("de");
       let matches=0;
@@ -350,19 +351,21 @@
         button.className = "stock-ampoule";
         button.draggable = true;
         button.dataset.stockId = id;
-        const illustration = bottle(record.ampoule?.color === "amber" ? "amber" : "clear", record.volumeMl, record.volumeMl ? record.volumeMl + " ml" : "");
-        const photo=window.PAX_ASSETS?.photo(record,"pax-stock-photo");
-        if(photo){
-          const imageFrame=document.createElement("span");
-          imageFrame.className="pax-stock-image";
-          imageFrame.append(illustration,photo);
-          photo.addEventListener("load",()=>{imageFrame.dataset.loaded="true";});
-          button.append(imageFrame);
-        }
         const label = document.createElement("span");
-        label.textContent = [record.name, record.strength, record.packageVolume || (record.volumeMl && record.volumeMl + " ml"), record.carrier && "Trägerlösung: " + record.carrier].filter(Boolean).join(" · ");
-        if(!photo)button.append(illustration);
-        button.append(label);
+        label.className = "stock-article-info";
+        const title=document.createElement("strong");
+        title.textContent=record.name;
+        const meta=document.createElement("small");
+        const volume=record.packageVolume || (record.volumeMl && new Intl.NumberFormat("de-DE").format(record.volumeMl) + " ml");
+        const name=record.name.toLocaleLowerCase("de");
+        meta.textContent = [record.kind==="accessory"?"Zubehör":record.kind==="carrier"?"Trägerlösung":"",record.strength,volume,record.carrier && "Trägerlösung: " + record.carrier].filter(value=>value&&!name.includes(String(value).toLocaleLowerCase("de"))).join(" · ");
+        label.append(title);
+        if(meta.textContent)label.append(meta);
+        const grip=document.createElement("span");
+        grip.className="stock-drag-grip";
+        grip.textContent="⠿";
+        grip.setAttribute("aria-hidden","true");
+        button.append(label,grip);
         button.addEventListener("click", () => {
           if (!editing || pointer?.moved) return;
           selected = selected === id ? null : id;
@@ -377,7 +380,7 @@
           event.dataTransfer.setData(mime, id);
         });
         button.addEventListener("pointerdown", event => {
-          if (!editing || event.pointerType === "mouse" || pointer) return;
+          if (!editing || event.pointerType === "mouse" || pointer || event.target !== grip) return;
           pointer = { id, key: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
           button.setPointerCapture(event.pointerId);
         });
@@ -418,10 +421,11 @@
       }
       empty.hidden=matches>0;
       empty.textContent=query?"Keine passenden Artikel.":"Noch keine Artikel verfügbar.";
+      shelf.scrollTop=scrollTop;
       updateButton();
   }
   renderShelf();
-  search?.addEventListener("input",renderShelf);
+  search?.addEventListener("input",()=>{shelf.scrollTop=0;renderShelf();});
   setMode("learn");
   if (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
     window.PAX_ASSETS?.ready.then(files=>{
