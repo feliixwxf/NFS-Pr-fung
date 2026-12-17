@@ -10,7 +10,9 @@ let templateEditable = !accountTemplates;
 function storageWarning(message){const hint=$('bag-storage-warning');if(hint){hint.textContent=message;hint.hidden=!message;}}
 function copyMedication(record){
   const {x,y}=record.position||{};
-  return {...record,position:Number.isFinite(x)&&Math.abs(x)<=14&&Number.isFinite(y)&&Math.abs(y)<=9?{x,y}:undefined,ampoule:record.ampoule?{...record.ampoule}:undefined};
+  const isPublic=record.publicCatalog===true&&window.PAX_ASSETS?.publicFiles().includes(record.assetId);
+  const fields=isPublic?window.PAX_CATALOG.fromImages([record.assetId])[0]:record;
+  return {...fields,...(isPublic?{publicCatalog:true}:{}),position:Number.isFinite(x)&&Math.abs(x)<=14&&Number.isFinite(y)&&Math.abs(y)<=9?{x,y}:undefined,ampoule:fields.ampoule?{...fields.ampoule}:undefined};
 }
 function restorePlacements(){
   if(accountTemplates)return;

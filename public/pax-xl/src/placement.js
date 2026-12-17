@@ -243,6 +243,11 @@
   const personalToolbar=document.getElementById("bag-personal-actions");
   const editPersonal=document.getElementById("bag-edit-personal");
   const savePersonal=document.getElementById("bag-save-personal");
+  const sharedToolbar=document.getElementById("bag-shared-actions");
+  const editShared=document.getElementById("bag-edit-shared");
+  const publishShared=document.getElementById("bag-publish-shared");
+  editShared?.addEventListener("click",()=>window.parent.postMessage({type:"notsan-pax-xl-edit-shared"},location.origin));
+  publishShared?.addEventListener("click",()=>window.parent.postMessage({type:"notsan-pax-xl-publish-shared"},location.origin));
   editPersonal?.addEventListener("click",()=>window.parent.postMessage({type:"notsan-pax-xl-edit-personal"},location.origin));
   savePersonal?.addEventListener("click",()=>window.parent.postMessage({type:"notsan-pax-xl-save-personal"},location.origin));
   templatesButton?.addEventListener("click",()=>window.parent.postMessage({type:"notsan-pax-xl-templates"},location.origin));
@@ -267,6 +272,12 @@
       editPersonal.disabled=event.data.edit!==true;
       savePersonal.disabled=event.data.save!==true;
       savePersonal.textContent=event.data.saving===true?"Speichert …":"Speichern";
+      if(sharedToolbar&&editShared&&publishShared){
+        sharedToolbar.hidden=event.data.canPublish!==true;
+        editShared.disabled=event.data.edit!==true||event.data.editingShared===true;
+        publishShared.hidden=event.data.editingShared!==true;
+        publishShared.disabled=event.data.saving===true;
+      }
       const notice=document.getElementById("bag-account-status");
       if(notice)notice.textContent=typeof event.data.message==="string"?event.data.message:"";
       const hint=document.getElementById("bag-save-hint");
@@ -444,6 +455,10 @@
   renderShelf();
   search?.addEventListener("input",()=>{shelf.scrollTop=0;renderShelf();});
   setMode("learn");
+  if(window.PAX_ASSETS?.publicFiles&&window.PAX_CATALOG){
+    for(const record of window.PAX_CATALOG.fromImages(window.PAX_ASSETS.publicFiles()))stock.set(record.id,record);
+    renderShelf();
+  }
   if (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
     window.PAX_ASSETS?.ready.then(files=>{
       for(const record of window.PAX_CATALOG.fromImages(files))stock.set(record.id,record);

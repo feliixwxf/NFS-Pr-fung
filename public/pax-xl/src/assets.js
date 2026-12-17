@@ -19,7 +19,8 @@
     const original=local.has(record?.assetId)?record.assetId:
       local.size&&record?window.PAX_CATALOG?.matchImage(record,[...local]):undefined;
     if (original) return "/api/local-pax-assets?file=" + encodeURIComponent(original);
-    const file = entries.get(record?.assetId) ?? entries.get(record?.name);
+    const file = entries.get(record?.assetId) ?? entries.get(record?.name) ??
+      (record&&window.PAX_CATALOG?.matchImage(record,[...entries.values()]));
     return file ? "./assets/" + encodeURIComponent(file) : "";
   }
   function photo(record, className = "") {
@@ -58,5 +59,5 @@
     } catch { /* Missing pixel access: use the common original orientation. */ }
     return horizontal?-Math.PI/2:0;
   }
-  window.PAX_ASSETS = { register, photo, url, ready, uprightRotation };
+  window.PAX_ASSETS = { register, photo, url, ready, uprightRotation, publicFiles:()=>[...new Set(entries.values())] };
 })();

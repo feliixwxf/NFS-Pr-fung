@@ -4,8 +4,10 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { PaxCardReference } from "./lib/pax-learning-card";
 import { getSupabaseClient } from "./lib/supabaseClient";
 import standardPlacements from "./medication-bag-standard.json";
+import publicPaxAssets from "./pax-public-assets.json";
 
 const standardName = "RTW- DRK Saalfeld";
+const publicPaxAsset = (value:string) => publicPaxAssets.includes(value);
 const localStandardKey = "notsan:pax-xl:local-standard-active:v1";
 const isLoopback = () => ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
 type Placements = Record<string, unknown>;
@@ -23,6 +25,9 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const [personal, setPersonal] = useState<Template | null>(null);
+  const [shared, setShared] = useState<Placements | null>(null);
+  const [canPublish, setCanPublish] = useState(false);
+  const [editingShared, setEditingShared] = useState(false);
   const standard: Placements = standardPlacements;
   const [localStandard, setLocalStandard] = useState<Placements | null>(null);
   const [localEditing, setLocalEditing] = useState(false);
@@ -34,14 +39,27 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
   const [retry, setRetry] = useState(0);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
-  const displayedStandard = localStandard ?? standard;
+  const displayedStandard = editingShared ? shared ?? standard : localStandard ?? shared ?? standard;
   const activeTemplate = selection === "standard"
-    ? standardName + (!userId ? " · Gastkopie, wird nicht gespeichert" : localEditing ? " · Lokal" : " · Nur ansehen")
+    ? standardName + (editingShared ? " · Öffentliche Vorlage bearbeiten" : !userId ? " · Gastkopie, wird nicht gespeichert" : localEditing ? " · Lokal" : " · Nur ansehen")
     : name + (selection === "draft" ? " · Entwurf" : "");
 
   function viewer() {
     return (frame.current?.contentWindow as (Window & { PaxXL?: BagViewer }) | null)?.PaxXL;
   }
+
+  useEffect(() => {
+    let active = true;
+    const client = getSupabaseClient();
+    if (!client) return;
+    void client.from("medication_bag_standard").select("placements").eq("singleton",true).maybeSingle().then(({data,error})=>{
+      if(active && !error && data?.placements) setShared(data.placements);
+    });
+    if(userId) void client.from("medication_bag_owner").select("user_id").eq("user_id",userId).maybeSingle().then(({data,error})=>{
+      if(active) setCanPublish(!error && data?.user_id===userId);
+    });
+    return ()=>{active=false;};
+  }, [userId]);
 
   useEffect(() => {
     function showLearningCard(event: MessageEvent) {
@@ -107,11 +125,11 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
     if (current === baseline.current && current !== JSON.stringify(displayedStandard) && bag.loadTemplate(displayedStandard)) {
       baseline.current = JSON.stringify(bag.getTemplate());
     }
-    bag.setTemplateEditing(localEditing || !userId);
-  }, [ready, selection, displayedStandard, localEditing, userId]);
+    bag.setTemplateEditing(editingShared || localEditing || !userId);
+  }, [ready, selection, displayedStandard, localEditing, userId, editingShared]);
 
   useEffect(() => {
-    if (!userId || !localEditing || selection !== "standard") return;
+    if (editingShared || !userId || !localEditing || selection !== "standard") return;
     const activeFrame = frame.current;
     function saveLocal(event: MessageEvent) {
       if (event.origin !== window.location.origin || event.source !== activeFrame?.contentWindow ||
@@ -131,7 +149,7 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
     }
     window.addEventListener("message", saveLocal);
     return () => window.removeEventListener("message", saveLocal);
-  }, [localEditing, selection, userId]);
+  }, [localEditing, selection, userId, editingShared]);
 
   function canDiscard(bag: BagViewer) {
     return JSON.stringify(bag.getTemplate()) === baseline.current || window.confirm("Vorlage wechseln und ungespeicherte Änderungen verwerfen?");
@@ -145,6 +163,7 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
     bag.setTemplateEditing(next === "personal" || localEditing || !userId);
     baseline.current = JSON.stringify(bag.getTemplate());
     setSelection(next);
+    setEditingShared(false);
     setName(personal?.name ?? "");
     setCreating(false);
     setMessage("");
@@ -169,6 +188,7 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
     if (!bag.loadTemplate({})) return;
     baseline.current = JSON.stringify(bag.getTemplate());
     setSelection("draft");
+    setEditingShared(false);
     setName(title);
     setCreating(false);
     setMessage("");
@@ -200,6 +220,46 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
     }
   }
 
+  function editShared() {
+    const bag=viewer();
+    if(!canPublish||!userId||!ready||saving||!bag?.getTemplate||!canDiscard(bag))return;
+    if(!bag.loadTemplate(shared??standard))return;
+    baseline.current=JSON.stringify(bag.getTemplate());
+    setSelection("standard");
+    setEditingShared(true);
+    setTemplatesOpen(false);
+    setMessage("");
+    bag.setTemplateEditing(true,true);
+  }
+
+  async function publishShared() {
+    const bag=viewer();
+    if(!canPublish||!userId||!editingShared||saving||!bag?.getTemplate)return;
+    const source=bag.getTemplate();
+    const placements:Placements={};
+    for(const [slot,item] of Object.entries(source)){
+      const {assetId,position}=item as {assetId?:string;position?:{x:number;y:number}};
+      if(typeof assetId!=="string"||!publicPaxAsset(assetId)){
+        setMessage("Veröffentlichen geht nur mit Artikeln aus dem öffentlichen Bildkatalog. Private und selbst angelegte Artikel bitte vorher entfernen.");
+        return;
+      }
+      const cleanPosition=Number.isFinite(position?.x)&&Number.isFinite(position?.y)?{x:position?.x,y:position?.y}:undefined;
+      placements[slot]={name:assetId.replace(/\.png$/,"").replace(/-/g," "),assetId,publicCatalog:true,position:cleanPosition};
+    }
+    if(!window.confirm("Diese Bestückung wird zur gemeinsamen Standardtasche für alle. Jetzt veröffentlichen?"))return;
+    setSaving(true);
+    try{
+      const client=getSupabaseClient();
+      if(!client)throw Error();
+      const {data,error}=await client.from("medication_bag_standard").update({placements}).eq("singleton",true).select("placements").single();
+      if(error||!data)throw Error();
+      setShared(data.placements);
+      baseline.current=JSON.stringify(source);
+      setMessage("Standardtasche veröffentlicht. Andere sehen sie beim nächsten Laden.");
+    }catch{setMessage("Veröffentlichen fehlgeschlagen. Die Bestückung bleibt hier geöffnet.");}
+    finally{setSaving(false);}
+  }
+
   function editPersonal() {
     if (!ready || saving) return;
     const bag = viewer();
@@ -225,6 +285,7 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
     frame.current?.contentWindow?.postMessage({
       type: "notsan-pax-xl-account-controls",
       visible: true, guest: !userId, edit: ready && !saving, save: !!userId && ready && selection !== "standard" && !!name.trim() && loadState === "ready" && !saving,
+      canPublish, editingShared,
       saving, message,
     }, window.location.origin);
   }
@@ -234,6 +295,8 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
       if (event.origin !== window.location.origin || event.source !== frame.current?.contentWindow) return;
       if (event.data?.type === "notsan-pax-xl-edit-personal") editPersonal();
       if (event.data?.type === "notsan-pax-xl-save-personal") void savePersonal();
+      if (event.data?.type === "notsan-pax-xl-edit-shared") editShared();
+      if (event.data?.type === "notsan-pax-xl-publish-shared") void publishShared();
     }
     window.addEventListener("message", accountAction);
     sendAccountControls();

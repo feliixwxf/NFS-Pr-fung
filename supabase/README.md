@@ -19,4 +19,4 @@ Hinweis: Die öffentliche Anfrage ist eine Insert-only-Tabelle und hat bewusst k
 
 ## Medikamententasche
 
-Supabase speichert nur noch persönliche Kontovorlagen. Die gemeinsame Standardtasche liegt in `app/medication-bag-standard.json` und wird ausschließlich im lokalen Entwicklungseditor gepflegt. Die dritte PAX-Migration entzieht das frühere Cloud-Schreibrecht. Die private Auswahlliste bleibt außerhalb von Git; nur ausdrücklich in die Projektdatei gespeicherte Schlaufen würden bei einem späteren Deployment mit ausgeliefert.
+Supabase speichert persönliche Kontovorlagen und eine öffentliche Standardtasche. Die vierte PAX-Migration ermöglicht anonymes Lesen und reaktiviert das Schreiben nur für das in `medication_bag_owner` eingetragene Konto. Beim Veröffentlichen übernimmt die App ausschließlich bekannte öffentliche Bild-IDs und Fachpositionen, nicht die private Auswahlliste oder ihre Metadaten.
