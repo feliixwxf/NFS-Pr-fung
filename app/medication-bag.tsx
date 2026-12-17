@@ -27,6 +27,7 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
   const [personal, setPersonal] = useState<Template | null>(null);
   const [shared, setShared] = useState<Placements | null>(null);
   const [canPublish, setCanPublish] = useState(false);
+  const [ownerCheck, setOwnerCheck] = useState<"loading" | "ready" | "error">("loading");
   const [editingShared, setEditingShared] = useState(false);
   const standard: Placements = standardPlacements;
   const [localStandard, setLocalStandard] = useState<Placements | null>(null);
@@ -56,7 +57,10 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
       if(active && !error && data?.placements) setShared(data.placements);
     });
     if(userId) void client.from("medication_bag_owner").select("user_id").eq("user_id",userId).maybeSingle().then(({data,error})=>{
-      if(active) setCanPublish(!error && data?.user_id===userId);
+      if(active) {
+        setCanPublish(!error && data?.user_id===userId);
+        setOwnerCheck(error?"error":"ready");
+      }
     });
     return ()=>{active=false;};
   }, [userId]);
@@ -336,6 +340,18 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
       <div className="medication-bag-toolbar">
         <button type="button" className="secondary-button" aria-expanded={templatesOpen} aria-controls={templatesId} onClick={() => setTemplatesOpen(open => !open)}>Vorlage wechseln</button>
         {maximized && <button type="button" className="secondary-button" onClick={() => setMaximized(false)}>Vollbild beenden</button>}
+      </div>
+      <div className="medication-bag-publish" aria-label="Gemeinsame Standardtasche">
+        <button type="button" className="secondary-button" disabled={!canPublish||!ready||saving||editingShared} onClick={editShared}>Standardtasche bearbeiten</button>
+        <button type="button" className="secondary-button" disabled={!canPublish||!editingShared||saving} onClick={()=>void publishShared()}>
+          {saving&&editingShared?"Veröffentlicht …":"Standardtasche veröffentlichen"}
+        </button>
+        <p role="status">{message || (!userId
+          ? "Zum Veröffentlichen mit dem Besitzer-Konto anmelden. Im Gastmodus wird nichts veröffentlicht."
+          : ownerCheck==="loading" ? "Veröffentlichungsrecht wird geprüft …"
+          : ownerCheck==="error" ? "Veröffentlichungsrecht konnte nicht geprüft werden. Lade die Seite neu."
+          : !canPublish ? "Dieses Konto darf nur die eigene Tasche speichern."
+          : !editingShared ? "Wähle zuerst „Standardtasche bearbeiten“." : "Änderungen werden erst mit „Standardtasche veröffentlichen“ für alle sichtbar.")}</p>
       </div>
       <div className="medication-bag-templates" id={templatesId} hidden={!templatesOpen}>
         <div className="medication-bag-template-choices" role="group" aria-label="Taschenvorlage auswählen">
