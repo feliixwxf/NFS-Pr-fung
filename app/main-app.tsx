@@ -700,7 +700,7 @@ export default function Home() {
         {view === "quiz" && <QuizTraining onProgressChange={handleQuestionProgress} progress={questionProgress} selectedTopic={trainingTopic} reviewMode={reviewMode} reviewQuestionId={reviewQuestionId} dailyQuestionRound={dailyQuestionRound} setSelectedTopic={(topic) => { setTrainingTopic(topic); setReviewMode(null); setReviewQuestionId(null); window.history.pushState({}, "", topic ? `/mc/${topic}` : "/mc"); }} onReviewBack={() => { const returnToPlan = reviewMode === "due"; setTrainingTopic(null); setReviewMode(null); setReviewQuestionId(null); setView(returnToPlan ? "plan" : "progress"); window.history.pushState({}, "", returnToPlan ? "/lernplan" : "/fortschritt"); }} />}
         {view === "progress" && <ProgressView progress={questionProgress} onTrain={openTraining} onStart={() => changeView("quiz")} />}
         {view === "medication" && <MedicationTrainer key={accountUserId || "guest"} accountUserId={accountUserId} onSyncError={() => setSyncStatus("error")} />}
-        {view === "medication-effects" && <MedicationEffectsLibrary />}
+        {view === "medication-effects" && <MedicationEffectsLibrary userId={accountUserId} />}
         {view === "anatomy" && <AnatomyLibrary />}
         </Suspense>
         <footer><span>NotSan Prüfung · Dein Lernbegleiter</span><span>Themenliste nach DRK-Bildungswerk Thüringen · Inhalte folgen aus deinen Materialien.</span></footer>
@@ -731,6 +731,7 @@ function Dashboard({ setView, questionProgress, lastLearningLocation, onResume }
 function OralLibrary({ selectedTopic, setSelectedTopic, onOpenTraining, onProgressChange, completedTopics, onToggleComplete }: { selectedTopic: number | null; setSelectedTopic: (topic: number | null) => void; onOpenTraining: (topic: TrainingTopic) => void; onProgressChange: (progress: QuestionProgress) => void; completedTopics: number[]; onToggleComplete: (topicNumber: number) => void }) {
   const savedFilters = () => { try { return JSON.parse(sessionStorage.getItem("notsan-oral-filters") || "{}"); } catch { return {}; } };
   const [search, setSearch] = useState<string>(() => savedFilters().search || "");
+  const searchInput = useRef<HTMLInputElement>(null);
   const [learning, setLearning] = useState<"all" | "new" | "started" | "completed">(() => savedFilters().learning || "all");
   const [groupFilter, setGroupFilter] = useState<string>(() => savedFilters().group || "all");
   const [topicSort, setTopicSort] = useState<"order" | "alpha" | "recent">(() => savedFilters().sort || "order");
@@ -754,7 +755,7 @@ function OralLibrary({ selectedTopic, setSelectedTopic, onOpenTraining, onProgre
 return <section className="page-section topic-library-page">
   <div className="section-heading"><div><span className="eyebrow">Mündliche Prüfung</span><h1>Deine Prüfungsthemen</h1><p>Finde Lesekapitel in ihrer fachlichen Reihenfolge.</p></div></div>
   <div className="library-tools">
-    <div className="topic-search"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Thema suchen …" aria-label="Prüfungsthemen durchsuchen" /><small>{resultCount} Ergebnisse</small></div>
+    <div className="topic-search"><span aria-hidden="true">⌕</span><input ref={searchInput} value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Escape" && search) { event.preventDefault(); setSearch(""); } }} placeholder="Thema suchen …" aria-label="Prüfungsthemen durchsuchen" />{search && <button className="oral-search-clear" type="button" onClick={() => { setSearch(""); searchInput.current?.focus(); }} aria-label="Themensuche leeren">×</button>}<small>{resultCount} Ergebnisse</small></div>
     <button className={`oral-filter-toggle ${filtersActive ? "active" : ""}`} type="button" aria-expanded={filtersOpen} aria-controls="oral-advanced-filters" onClick={() => setFiltersOpen(value => !value)}><span aria-hidden="true">⌄</span>{filtersOpen ? "Filter schließen" : filtersActive ? "Filter · aktiv" : "Filter"}</button>
     <div id="oral-advanced-filters" className={`oral-advanced-filters ${filtersOpen ? "open" : ""}`}><label>Lernstand<select value={learning} onChange={event => setLearning(event.target.value as typeof learning)}><option value="all">Alle</option><option value="new">Nicht begonnen</option><option value="started">Begonnen</option><option value="completed">Absolviert</option></select></label><label>Fachgruppe<select value={groupFilter} onChange={event => setGroupFilter(event.target.value)}><option value="all">Alle Fachgruppen</option>{topicGroups.map(group => <option key={group.name}>{group.name}</option>)}</select></label><label>Sortierung<select value={topicSort} onChange={event => setTopicSort(event.target.value as typeof topicSort)}><option value="order">Fachliche Reihenfolge</option><option value="alpha">Alphabetisch</option><option value="recent">Zuletzt geöffnet</option></select></label><button type="button" onClick={resetFilters}>Filter zurücksetzen</button></div>
   </div>

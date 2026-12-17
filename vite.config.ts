@@ -1,5 +1,7 @@
 import vinext from "vinext";
 import { defineConfig } from "vite";
+import { readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import hostingConfig from "./.openai/hosting.json";
 import { sites } from "./build/sites-vite-plugin";
 
@@ -44,10 +46,72 @@ export default defineConfig(async () => {
   const { cloudflare } = await import("@cloudflare/vite-plugin");
 
   return {
-    server: isCodexSeatbeltSandbox
-      ? { watch: { useFsEvents: false, usePolling: true } }
-      : undefined,
+    server: {
+      fs: { deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "**/.private-medication-data/**"] },
+      ...(isCodexSeatbeltSandbox ? { watch: { useFsEvents: false, usePolling: true } } : {}),
+    },
     plugins: [
+      {
+        name: "local-medication-packages",
+        apply: "serve",
+        configureServer(server) {
+          server.middlewares.use("/api/local-medication-standard", async (req, res) => {
+            res.setHeader("Cache-Control", "no-store");
+            const host = req.headers.host ?? "";
+            const isLoopback = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(host)
+              && ["127.0.0.1", "::1", "::ffff:127.0.0.1"].some(address => address === req.socket.remoteAddress);
+            if (!isLoopback || req.method !== "PUT" || req.headers.origin !== `http://${host}`
+              || !req.headers["content-type"]?.startsWith("application/json")) {
+              res.statusCode = 404;
+              res.end();
+              return;
+            }
+            try {
+              let raw = "";
+              for await (const chunk of req) {
+                raw += chunk.toString();
+                if (Buffer.byteLength(raw) > 524288) { res.statusCode = 413; res.end(); return; }
+              }
+              const layout = JSON.parse(raw);
+              if (!layout || typeof layout !== "object" || Array.isArray(layout) || Object.entries(layout).some(([slot, record]) =>
+                !/^(?:(?:lid|base|middle)-[1-4]-\d\d|pocket-[1-4])$/.test(slot) ||
+                !record || typeof record !== "object" || typeof (record as {name?: unknown}).name !== "string")) {
+                res.statusCode = 400;
+                res.end();
+                return;
+              }
+              await writeFile(join(server.config.root, "app", "medication-bag-standard.json"), JSON.stringify(layout, null, 2) + "\n");
+              res.statusCode = 204;
+              res.end();
+            } catch {
+              res.statusCode = 400;
+              res.end();
+            }
+          });
+          server.middlewares.use("/api/local-medication-packages", async (req, res) => {
+            res.setHeader("Cache-Control", "private, no-store, max-age=0");
+            res.setHeader("X-Content-Type-Options", "nosniff");
+            const loopback = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i;
+            const peer = req.socket.remoteAddress;
+            const site = req.headers["sec-fetch-site"];
+            if (req.method !== "GET" || !loopback.test(req.headers.host ?? "") ||
+              !["127.0.0.1", "::1", "::ffff:127.0.0.1"].some(address => address === peer) ||
+              (site && site !== "same-origin" && site !== "none")) {
+              res.statusCode = 404;
+              res.end();
+              return;
+            }
+            try {
+              const raw = await readFile(join(server.config.root, ".private-medication-data", "packages.json"), "utf8");
+              res.setHeader("Content-Type", "application/json; charset=utf-8");
+              res.end(raw);
+            } catch {
+              res.statusCode = 404;
+              res.end();
+            }
+          });
+        },
+      },
       vinext(),
       sites(),
       cloudflare({

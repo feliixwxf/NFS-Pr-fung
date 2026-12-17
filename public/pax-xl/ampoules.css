@@ -1,0 +1,60 @@
+.ampoule {
+  position: relative;
+  background: linear-gradient(90deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.8) 50%, rgba(200,230,255,0.3) 100%);
+  border: 1px solid rgba(255,255,255,0.8);
+  border-radius: 4px 4px 12px 12px;
+  box-shadow: inset 0 0 6px rgba(255,255,255,0.6), 0 4px 6px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  cursor: grab;
+  touch-action: none;
+  transition: transform 0.2s ease;
+  flex: none;
+  width: 18px;
+  height: 75px;
+}
+.ampoule:active { cursor: grabbing; }
+.ampoule-neck {
+  width: 30%;
+  height: 15px;
+  background: rgba(255,255,255,0.5);
+  border-left: 1px solid rgba(255,255,255,0.8);
+  border-right: 1px solid rgba(255,255,255,0.8);
+  border-radius: 2px 2px 0 0;
+  margin-bottom: auto;
+  flex-shrink: 0;
+}
+.ampoule-ring {
+  width: 100%;
+  height: 4px;
+  background-color: var(--ring-color, #ff3b30);
+  margin-top: 10px;
+  flex-shrink: 0;
+}
+.ampoule-label {
+  font-size: 9px;
+  text-align: center;
+  padding: 2px;
+  color: #333;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  max-height: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.ampoule[data-volume="1ml"] { width: 14px; height: 50px; }
+.ampoule[data-volume="2ml"] { width: 16px; height: 65px; }
+.ampoule[data-volume="3ml"] { width: 18px; height: 75px; }
+.ampoule[data-volume="5ml"] { width: 22px; height: 90px; }
+.ampoule[data-volume="10ml"] { width: 26px; height: 110px; }
+.ampoule[data-volume="20ml"] { width: 32px; height: 135px; }
+.ampoule[data-glass="amber"] { background: linear-gradient(90deg,#95653c,#f1c47b,#95653c); }
+.ampoule[data-glass="carrier"] { --ring-color: #467fa8; }
+.ampoule[data-glass="carrier"], .stock-ampoule .ampoule { border-color: #8da7af; }
+.detail-bottle-row { display: flex; justify-content: center; align-items: end; gap: 20px; padding: 14px; background: #e5eeef; border-radius: 10px; }
+.detail-bottle-row .ampoule { cursor: default; touch-action: auto; }
+.stock-ampoule > span:not(.ampoule) { min-width: 0; overflow-wrap: anywhere; }
+.ampoule-ghost { display: flex; align-items: center; gap: 6px; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .ampoule { transition: none; } }

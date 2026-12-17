@@ -9,3 +9,4 @@ build
 worker
 db
 *.log
+.private-medication-data

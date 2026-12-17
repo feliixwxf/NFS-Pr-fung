@@ -16,3 +16,7 @@ Anfragen stehen im Table Editor unter `public.access_requests` (`status = pendin
 Bei erster Kontoanmeldung wird ein vorhandener lokaler Lernstand einmalig übernommen, aber nicht aus dem Browser gelöscht. Danach werden Fragen, abgeschlossene Kapitel und Medikamentenrechnen nutzergetrennt gespeichert und synchronisiert. Ein Synchronisierungsfehler wird im Profil angezeigt; der lokale Kontostand bleibt erhalten.
 
 Hinweis: Die öffentliche Anfrage ist eine Insert-only-Tabelle und hat bewusst keine Leserechte für Besucher. Für stärkeren Spam-Schutz vor öffentlichem Betrieb sollte Supabase-CAPTCHA oder ein serverseitiges Rate-Limit ergänzt werden.
+
+## Medikamententasche
+
+Supabase speichert nur noch persönliche Kontovorlagen. Die gemeinsame Standardtasche liegt in `app/medication-bag-standard.json` und wird ausschließlich im lokalen Entwicklungseditor gepflegt. Die dritte PAX-Migration entzieht das frühere Cloud-Schreibrecht. Die private Auswahlliste bleibt außerhalb von Git; nur ausdrücklich in die Projektdatei gespeicherte Schlaufen würden bei einem späteren Deployment mit ausgeliefert.

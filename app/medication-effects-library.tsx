@@ -2,6 +2,8 @@
 
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { supplementalMedications } from "./supplemental-medications";
+import { LocalMedicationPackageLabel, LocalMedicationPackages } from "./local-medication-packages";
+import MedicationBag from "./medication-bag";
 import { AdrenalinEffectVisual, AmiodaronEffectVisual, AtropinEffectVisual, BronchodilatorEffectVisual, DrugComparisonVisual, DrugSignalVisual, FibrinEffectVisual, FurosemidEffectVisual, NaloxonEffectVisual, NeuralEffectVisual, NifedipinEffectVisual, UrapidilEffectVisual, type Bronchodilator, type ComparisonDrug, type NeuralDrug, type SignalDrug } from "./medication-effect-visuals";
 
 export type MedicationEffect = {
@@ -234,7 +236,7 @@ function MedicationDosePreparation({ name, preparation }: { name: string; prepar
 
 export function MedicationEffectCard({ item, headingLevel = 2, onExpand }: { item: MedicationEffect; headingLevel?: 2 | 3; onExpand?: (item: MedicationEffect) => void }) {
   const Heading = `h${headingLevel}` as "h2" | "h3";
-  return <article className="medication-effect-card"><header><span className="medication-effect-icon">✦</span><div><small>{item.group}</small><Heading>{item.name}</Heading></div>{onExpand && <button type="button" className="medication-card-expand" onClick={() => onExpand(item)} aria-label={`${item.name} groß anzeigen`}><span aria-hidden="true">⤢</span><b>Großansicht</b></button>}</header><div>{item.indications && <><b>Indikationen</b><p>{item.indications}</p></>}<b>Wirkung</b><p>{item.effect}</p><b className="medication-side-effect-label">Nebenwirkungen</b><p>{item.sideEffects}</p></div><div><b>Wechselwirkungen</b><p>{item.interactions}</p>{item.monitoring && <><b className="medication-side-effect-label">Besonderheiten / Überwachung</b><p>{item.monitoring}</p></>}</div><aside><b>Kontraindikationen</b><p>{item.contraindications}</p>{item.precautions && <><b>Warnhinweise / Vorsicht</b><p>{item.precautions}</p></>}</aside>{item.visual === "atropin" && <AtropinEffectVisual />}{item.visual === "fibrin" && <FibrinEffectVisual />}{item.visual === "urapidil" && <UrapidilEffectVisual />}{(item.visual === "salbutamol" || item.visual === "ipratropium") && <BronchodilatorEffectVisual initial={item.visual} />}{item.visual === "naloxon" && <NaloxonEffectVisual />}{item.visual === "nifedipin" && <NifedipinEffectVisual />}{(item.visual === "midazolam" || item.visual === "morphin") && <NeuralEffectVisual drug={item.visual} />}{item.visual === "furosemid" && <FurosemidEffectVisual />}{item.visual === "amiodaron" && <AmiodaronEffectVisual />}{item.visual === "adrenalin" && <AdrenalinEffectVisual />}{(item.visual === "esketamin" || item.visual === "dimenhydrinat") && <DrugSignalVisual drug={item.visual} />}{(item.visual === "ass" || item.visual === "buscopan" || item.visual === "histakut" || item.visual === "nitro" || item.visual === "metamizol" || item.visual === "prednisolon" || item.visual === "partusisten" || item.visual === "heparin") && <DrugComparisonVisual drug={item.visual} />}{item.preparation && <MedicationDosePreparation name={item.name} preparation={item.preparation} />}</article>;
+  return <article className="medication-effect-card"><header><span className="medication-effect-icon">✦</span><div><small>{item.group}</small><div className="medication-card-title"><Heading>{item.name}</Heading><LocalMedicationPackageLabel medication={item.name} /></div></div>{onExpand && <button type="button" className="medication-card-expand" onClick={() => onExpand(item)} aria-label={`${item.name} groß anzeigen`}><span aria-hidden="true">⤢</span><b>Großansicht</b></button>}</header><div>{item.indications && <><b>Indikationen</b><p>{item.indications}</p></>}<b>Wirkung</b><p>{item.effect}</p><b className="medication-side-effect-label">Nebenwirkungen</b><p>{item.sideEffects}</p></div><div><b>Wechselwirkungen</b><p>{item.interactions}</p>{item.monitoring && <><b className="medication-side-effect-label">Besonderheiten / Überwachung</b><p>{item.monitoring}</p></>}</div><aside><b>Kontraindikationen</b><p>{item.contraindications}</p>{item.precautions && <><b>Warnhinweise / Vorsicht</b><p>{item.precautions}</p></>}</aside>{item.visual === "atropin" && <AtropinEffectVisual />}{item.visual === "fibrin" && <FibrinEffectVisual />}{item.visual === "urapidil" && <UrapidilEffectVisual />}{(item.visual === "salbutamol" || item.visual === "ipratropium") && <BronchodilatorEffectVisual initial={item.visual} />}{item.visual === "naloxon" && <NaloxonEffectVisual />}{item.visual === "nifedipin" && <NifedipinEffectVisual />}{(item.visual === "midazolam" || item.visual === "morphin") && <NeuralEffectVisual drug={item.visual} />}{item.visual === "furosemid" && <FurosemidEffectVisual />}{item.visual === "amiodaron" && <AmiodaronEffectVisual />}{item.visual === "adrenalin" && <AdrenalinEffectVisual />}{(item.visual === "esketamin" || item.visual === "dimenhydrinat") && <DrugSignalVisual drug={item.visual} />}{(item.visual === "ass" || item.visual === "buscopan" || item.visual === "histakut" || item.visual === "nitro" || item.visual === "metamizol" || item.visual === "prednisolon" || item.visual === "partusisten" || item.visual === "heparin") && <DrugComparisonVisual drug={item.visual} />}{item.preparation && <MedicationDosePreparation name={item.name} preparation={item.preparation} />}</article>;
 }
 
 const SupplementalMedicationModel = lazy(() => import("./supplemental-medication-model"));
@@ -252,7 +254,7 @@ function SupplementalCard({ item }: { item: (typeof supplementalMedications)[num
   </div>;
 }
 
-export default function MedicationEffectsLibrary() {
+export default function MedicationEffectsLibrary({ userId = null }: { userId?: string | null } = {}) {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<MedicationSort>("alphabetical");
   const [mechanism, setMechanism] = useState<MedicationMechanism | "all">("all");
@@ -292,8 +294,9 @@ export default function MedicationEffectsLibrary() {
     .filter(item => (mechanism === "all" || item.mechanism === mechanism) && `${item.name} ${item.aliases.join(" ")} ${item.group} ${item.mechanism} ${item.effect}`.toLocaleLowerCase("de-DE").includes(query))
     .sort((a, b) => (sort === "mechanism" ? mechanismOrder.indexOf(a.mechanism) - mechanismOrder.indexOf(b.mechanism) : 0) || a.name.localeCompare(b.name, "de-DE"));
   const totalMatches = filtered.length + supplemental.length;
-  return <section className="page-section medication-effects-page">
+  return <LocalMedicationPackages><section className="page-section medication-effects-page">
     <div className="section-heading"><div><span className="eyebrow">Pharmakologie · Lernübersicht</span><h1>Wirkung der Medikamente</h1><p>Rettungsdienstliche Wirkprofile zum Wiederholen. Handelsnamen stehen als Präparatebeispiele in Klammern; Dosierungen bleiben an die gültige Thüringer VFA gebunden.</p></div><div className="source-badge"><b>{totalMatches}</b><span>Treffer</span></div></div>
+    <MedicationBag key={userId ?? "guest"} userId={userId} />
     <div className="medication-library-controls">
       <label className="medication-search"><span aria-hidden="true">⌕</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Medikament suchen …" aria-label="Medikament suchen" />{search && <button type="button" onClick={() => setSearch("")} aria-label="Suche löschen">×</button>}</label>
       <div className="medication-filter-list">
@@ -330,5 +333,5 @@ export default function MedicationEffectsLibrary() {
       <aside><b>Merksatz</b><p><strong>Kinetik = Weg durch den Körper.</strong> <strong>Dynamik = Wirkung am Körper.</strong></p></aside>
     </section>
     {expanded && <div className="medication-card-modal" role="dialog" aria-modal="true" aria-label={`${expanded.name} Großansicht`}><button type="button" className="medication-card-modal-backdrop" onClick={() => setExpanded(null)} aria-label="Großansicht schließen"/><button type="button" className="medication-card-modal-close" onClick={() => setExpanded(null)} aria-label="Großansicht schließen">×</button><div className="medication-card-modal-panel"><MedicationEffectCard item={expanded} /></div></div>}
-  </section>;
+  </section></LocalMedicationPackages>;
 }
