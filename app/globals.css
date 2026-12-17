@@ -1711,6 +1711,33 @@ h1,h2,h3,h4,h5,h6{font-family:var(--font-display)!important;font-weight:700}
 /* Gemeinsame Felix/Dustin-Ergänzungen */
 .legal-reading-flow{margin-bottom:28px}
 .medication-effects-page{max-width:1180px}
+.supplemental-medications summary:focus-visible,.supplemental-model-steps button:focus-visible{outline:2px solid #21696b;outline-offset:3px}
+.supplemental-medications{margin:0 0 24px;border:1px solid #c8dcd7;border-radius:16px;background:#f4faf8;color:#173c42}
+.supplemental-medications>summary{display:flex;align-items:center;gap:12px;padding:14px 18px;min-height:56px;cursor:pointer;list-style:none}
+.supplemental-medications summary::-webkit-details-marker{display:none}
+.supplemental-medications>summary>span:first-child{flex:1;min-width:0}
+.supplemental-medications>summary small,.supplemental-medications>summary strong{display:block}
+.supplemental-medications>summary small{font-size:.77rem;letter-spacing:.04em}
+.supplemental-medications>summary strong{margin-top:3px;font-size:clamp(1rem,2vw,1.25rem)}
+.supplemental-count{color:#375d62;font-size:.82rem;white-space:nowrap}
+.supplemental-caret{font-size:1.35rem}
+.supplemental-medications[open] .supplemental-caret{transform:rotate(180deg)}
+.supplemental-content{padding:0 16px 16px}
+.supplemental-content>p{margin:0 0 14px;line-height:1.5;font-size:.9rem}
+.supplemental-card{display:grid;min-width:0;gap:10px}
+.supplemental-card .medication-effect-card p{font-size:.9rem}
+.supplemental-model-disclosure{min-width:0;border:1px solid #c8dcd7;border-radius:12px;background:white}
+.supplemental-model-disclosure>summary{display:flex;align-items:center;min-height:48px;padding:8px 12px;font-weight:700;cursor:pointer;list-style:none}
+.supplemental-model-disclosure>summary::after{content:"＋";margin-left:auto;padding-left:8px}
+.supplemental-model-disclosure[open]>summary::after{content:"−"}
+.supplemental-model{padding:0 10px 12px}
+.supplemental-model-stage{height:clamp(180px,29vw,250px);overflow:hidden;border-radius:10px;background:radial-gradient(ellipse at 50% 35%,#326272,#122936)}
+.supplemental-model-stage canvas{display:block}
+.supplemental-model-steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.supplemental-model-steps button{min-height:44px;padding:6px 10px;border:1px solid #c8dcd7;border-radius:8px;background:#f5faf8;color:#173c42;cursor:pointer}
+.supplemental-model-steps button[aria-pressed=true]{background:#215d61;color:white}
+.supplemental-model p,.supplemental-model small,.supplemental-source{font-size:.84rem;line-height:1.5}
+.supplemental-source{justify-self:start;padding:4px;color:#215d61;text-decoration:underline}
 .medication-effects-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px}
 .medication-effect-card{display:grid;min-width:0;gap:14px;padding:22px;overflow:hidden;border:1px solid #dce6e3;border-radius:18px;background:linear-gradient(145deg,#fff 70%,#f0f7f4);box-shadow:0 8px 24px #102b3508}
 .medication-effect-card header{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid #e6edeb}.medication-effect-card header>div{min-width:0;flex:1}

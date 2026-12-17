@@ -1,0 +1,82 @@
+import { moreProfiles } from "./supplemental-medication-profiles-more";
+
+export const additionalProfiles = {
+  ...moreProfiles,
+  dexamethason: {
+    name: "Dexamethason (acis)", aliases: ["Kortison"], group: "Glukokortikoid", mechanism: "Atemwege & Allergie",
+    effect: "Aktiviert den intrazellulären Glukokortikoidrezeptor. Verändert die Genexpression und dämpft Entzündung und Ödembildung; kein Soforteffekt.",
+    sideEffects: "Blutzuckeranstieg, Schlaf- oder Stimmungsschwankungen. Bei längerer Anwendung höheres Infektionsrisiko.",
+    interactions: "Starke CYP3A4-Hemmer können die Wirkung verstärken; Rifampicin kann sie abschwächen. NSAR erhöhen das Risiko für Magen-Darm-Blutungen.",
+    contraindications: "Systemisch: Überempfindlichkeit gegen Wirkstoff oder Bestandteile. Für lokale Injektionen gelten zusätzliche Gegenanzeigen.",
+    source: "https://www.fachinfo.de/fi/pdf/013609/dexamethason-acis-r-injektionsloesung",
+  },
+  clonidin: {
+    name: "Clonidin (Catapresan)", aliases: ["Clonidinhydrochlorid"], group: "Zentraler α₂-Agonist", mechanism: "Kreislauf & Rhythmus",
+    effect: "Aktiviert zentrale α₂-Rezeptoren. Der Sympathikustonus sinkt, Blutdruck und Herzfrequenz können abnehmen.",
+    sideEffects: "Müdigkeit, Mundtrockenheit, Schwindel, Hypotonie und Bradykardie.",
+    interactions: "Andere Blutdrucksenker können die Hypotonie verstärken. Betablocker können Bradykardie oder Überleitungsstörungen verstärken; Sedativa verstärken die Dämpfung.",
+    contraindications: "Überempfindlichkeit; bestimmte bradykarde Rhythmusstörungen, z. B. Sick-Sinus-Syndrom oder AV-Block II/III (laut Fachinformation).",
+    precautions: "Nach längerer Einnahme nicht abrupt absetzen: Blutdruck kann stark ansteigen.",
+    source: "https://www.fachinfo.de/fi/pdf/000355",
+  },
+  propofol: {
+    name: "Propofol (MCT Fresenius)", aliases: ["Hypnotikum"], group: "Narkosemittel · GABA-A", mechanism: "Analgesie, Sedierung & Antidote",
+    effect: "Verstärkt die GABA-A-vermittelte Hemmung. Führt rasch zur Hypnose, wirkt aber nicht schmerzlindernd.",
+    sideEffects: "Blutdruckabfall, Bradykardie, Atemdepression bis Apnoe und Schmerz bei der Injektion.",
+    interactions: "Opioide, Benzodiazepine und andere ZNS-dämpfende Mittel verstärken die Sedierung sowie die Atem- und Kreislaufdämpfung.",
+    contraindications: "Überempfindlichkeit gegen Propofol oder Bestandteile; beim verlinkten Präparat auch Soja- oder Erdnussüberempfindlichkeit. Keine Intensivsedierung bei Personen bis einschließlich 16 Jahren.",
+    source: "https://www.fachinfo.de/fi/pdf/009859",
+  },
+  succinylcholin: {
+    name: "Succinylcholin (Suxamethonium Aguettant)", aliases: ["Suxamethonium", "Lysthenon"], group: "Depolarisierendes Muskelrelaxans", mechanism: "Analgesie, Sedierung & Antidote",
+    effect: "Aktiviert nikotinische Acetylcholinrezeptoren an der motorischen Endplatte. Erst Faszikulationen, dann schlaffe Lähmung durch anhaltende Depolarisation. Keine Sedierung oder Analgesie.",
+    sideEffects: "Faszikulationen, Muskelschmerzen, Bradykardie, Hyperkaliämie; möglich sind maligne Hyperthermie und verlängerte Atemlähmung.",
+    interactions: "Cholinesterasehemmer können die Blockade verlängern. Halogenierte Inhalationsanästhetika erhöhen das Risiko für maligne Hyperthermie.",
+    contraindications: "U. a. Überempfindlichkeit, Hyperkaliämie oder erhöhtes Hyperkaliämierisiko (z. B. nach schweren Verbrennungen), Disposition für maligne Hyperthermie oder bekannte atypische Plasmacholinesterase.",
+    source: "https://www.aguettant.de/fileadmin/Aguettant-Allemagne/Products/German_products/Fachinfo_Suxamethonium_Fertigspritze_Stand2020_08.pdf",
+  },
+  alteplase: {
+    name: "Alteplase (Actilyse)", aliases: ["rt-PA", "Thrombolyse"], group: "Fibrinolytikum", mechanism: "Gerinnung & Blutung",
+    effect: "Aktiviert am Thrombus Plasminogen zu Plasmin. Plasmin spaltet Fibrin und kann dadurch das Gerinnsel auflösen.",
+    sideEffects: "Blutungen bis zur intrakraniellen Blutung, Angioödem; beim Herzinfarkt sind Reperfusionsarrhythmien möglich.",
+    interactions: "Antikoagulanzien und Thrombozytenhemmer erhöhen das Blutungsrisiko. Mit ACE-Hemmern kann das Angioödemrisiko steigen.",
+    contraindications: "U. a. Überempfindlichkeit, aktive schwere Blutung oder hohes Blutungsrisiko. Beim Schlaganfall muss eine Hirnblutung vor der Lyse per Bildgebung ausgeschlossen sein. Weitere Gegenanzeigen sind indikationsabhängig.",
+    source: "https://www.fachinfo.de/fi/detail/000011/actilyse-r",
+  },
+  flumazenil: {
+    name: "Flumazenil (Anexate)", aliases: ["Benzodiazepin-Antagonist"], group: "Antidot · Benzodiazepin-Bindungsstelle", mechanism: "Analgesie, Sedierung & Antidote",
+    effect: "Blockiert kompetitiv die Benzodiazepin-Bindungsstelle am GABA-A-Rezeptor. Hebt Benzodiazepinwirkung auf, nicht die Wirkung von Opioiden oder Propofol.",
+    sideEffects: "Übelkeit, Unruhe, Entzugssymptome und Krampfanfälle. Erneute Sedierung ist möglich, wenn das Benzodiazepin länger wirkt.",
+    interactions: "Bei Mischintoxikation mit zyklischen Antidepressiva können Krämpfe und Rhythmusstörungen nach Aufhebung der Benzodiazepinwirkung sichtbar werden.",
+    contraindications: "Überempfindlichkeit; wenn Benzodiazepine zur Kontrolle eines lebensbedrohlichen Zustands gegeben wurden, etwa beim Status epilepticus.",
+    precautions: "Bei Benzodiazepin-Abhängigkeit, Krampfneigung oder unklarer Mischintoxikation besonders kritisch abwägen.",
+    source: "https://www.fachinfo.de/fi/pdf/003058/anexate-r",
+  },
+  adenosin: {
+    name: "Adenosin (Adrekar)", aliases: ["Adenocor", "AV-Knoten"], group: "Antiarrhythmikum · A₁-Rezeptor", mechanism: "Kreislauf & Rhythmus",
+    effect: "Bremst die Erregungsleitung am AV-Knoten sehr kurz. Kann AV-knotenabhängige Reentry-Tachykardien unterbrechen.",
+    sideEffects: "Flush, Brustdruck, Luftnot, kurzer AV-Block; Bronchospasmus und schwere Rhythmusstörungen sind möglich.",
+    interactions: "Dipyridamol verstärkt die Wirkung. Theophyllin und Koffein schwächen die Wirkung ab.",
+    contraindications: "U. a. Überempfindlichkeit, Sick-Sinus-Syndrom oder AV-Block II/III ohne funktionierenden Schrittmacher, Bronchospasmus, schwere Hypotonie und Vorhofflimmern/-flattern. Laut Adrekar-Fachinformation nicht mit Dipyridamol anwenden.",
+    source: "https://www.fachinfo.de/fi/pdf/006341",
+  },
+  magnesium: {
+    name: "Magnesiumsulfat (Cormagnesin)", aliases: ["Magnesium", "MgSO4"], group: "Elektrolyt · Magnesiumionen", mechanism: "Kreislauf & Rhythmus",
+    effect: "Beeinflusst Ionenströme und senkt die neuromuskuläre Erregungsübertragung. Bei Eklampsie antikonvulsiv, bei Torsade de pointes antiarrhythmisch.",
+    sideEffects: "Wärmegefühl und Blutdruckabfall. Bei zu hoher Konzentration Reflexverlust, Bradykardie und Atemdepression.",
+    interactions: "Verstärkt zusammen mit nichtdepolarisierenden Muskelrelaxanzien die neuromuskuläre Blockade.",
+    contraindications: "U. a. Überempfindlichkeit, AV-Block und schwere Nierenfunktionsstörung (laut verlinktem Präparat).",
+    source: "https://www.fachinfo.de/fi/pdf/002684/cormagnesin-r-200-injektionsloesung-cormagnesin-r-400-injektionsloesung",
+  },
+  theophyllin: {
+    name: "Theophyllin (Bronchoretard)", aliases: ["Methylxanthin"], group: "Bronchodilatator · Methylxanthin", mechanism: "Atemwege & Allergie",
+    effect: "Entspannt die glatte Bronchialmuskulatur. Zur Wirkung tragen unter anderem Phosphodiesterase-Hemmung und Adenosinrezeptor-Antagonismus bei.",
+    sideEffects: "Übelkeit, Zittern, Unruhe und Tachykardie. Bei zu hohem Spiegel drohen schwere Arrhythmien und Krampfanfälle.",
+    interactions: "Ciprofloxacin kann den Theophyllinspiegel erhöhen. Theophyllin schwächt die Wirkung von Adenosin ab.",
+    contraindications: "Beim verlinkten Präparat u. a. Überempfindlichkeit, frischer Herzinfarkt und akute tachykarde Arrhythmien.",
+    precautions: "Enge therapeutische Breite. Die verlinkte Retardform eignet sich nicht zur Akutbehandlung.",
+    source: "https://www.fachinfo.de/fi/pdf/020444",
+  },
+} as const;
+
+export type AdditionalDrug = keyof typeof additionalProfiles;
