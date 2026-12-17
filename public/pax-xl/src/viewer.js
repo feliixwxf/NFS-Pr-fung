@@ -149,6 +149,16 @@ function hit(x,y,placing=false){if(!stage||!frameData)return null;let hits=[];fo
 ui.next.addEventListener('click',()=>go(stage===4?0:stage+1));ui.back.addEventListener('click',()=>go(stage-1));ui.nav.forEach((b,i)=>b.addEventListener('click',()=>go(i)));ui.select.addEventListener('change',()=>select(ui.select.value||null));ui.close.addEventListener('click',()=>select(null));
 const touches=new Map();
 let pinch=null;
+let viewGesture='pan';
+function setGesture(next){
+  viewGesture=next;
+  $('bag-gesture-pan')?.setAttribute('aria-pressed',String(next==='pan'));
+  $('bag-gesture-tilt')?.setAttribute('aria-pressed',String(next==='tilt'));
+  const help=$('bag-gesture-help');
+  if(help)help.textContent=next==='tilt'?'Mit einem Finger kippen, mit zwei Fingern zoomen oder verschieben.':'Mit einem Finger verschieben, mit zwei Fingern zoomen.';
+}
+$('bag-gesture-pan')?.addEventListener('click',()=>setGesture('pan'));
+$('bag-gesture-tilt')?.addEventListener('click',()=>setGesture('tilt'));
 function pinchMetrics(){
   const [a,b]=touches.values();
   return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)};
@@ -167,10 +177,10 @@ function startDrag(e){
   if(moving||drag||e.button>0)return;
   const pictureSlot=e.target?.closest?.('.pax-pocket-item')?.dataset.slot;
   const slot=pictureSlot||window.PaxXL.getDropTarget(e.clientX,e.clientY);
-  const record=edit&&slot&&!e.shiftKey?medications[slot]:null;
+  const record=edit&&slot&&!e.shiftKey&&viewGesture!=='tilt'?medications[slot]:null;
   const center=record&&model.slotMap[slot]?.section==='pocket'?screenSlot(model.slotMap[slot])?.center:null;
   const rect=canvas.getBoundingClientRect();
-  drag={x:e.clientX,y:e.clientY,id:e.pointerId,slot,used:false,pan:[...pan],record,action:record?'item':'pan',
+  drag={x:e.clientX,y:e.clientY,id:e.pointerId,slot,used:false,pan:[...pan],yaw:state.yaw,pitch:state.pitch,record,action:record?'item':viewGesture,
     offset:center?[center[0]+rect.left-e.clientX,center[1]+rect.top-e.clientY]:[0,0]};
   canvas.setPointerCapture(e.pointerId);
 }
@@ -197,8 +207,14 @@ canvas.addEventListener('pointermove',e=>{
       if(position){drag.preview=position;syncLayers();}
     }else window.dispatchEvent(new CustomEvent('pax:move-preview',{detail:{x,y,from:drag.slot,record:drag.record}}));
   }
-  else setPan(drag.pan[0]+dx,drag.pan[1]+dy);
+  else if(drag.action==='tilt'){
+    const target=model.targets[stage];
+    state.yaw=target.yaw+Math.max(-1.1,Math.min(1.1,drag.yaw-target.yaw+dx*.009));
+    state.pitch=Math.max(.2,Math.min(1.55,drag.pitch+dy*.008));
+    render();
+  }else setPan(drag.pan[0]+dx,drag.pan[1]+dy);
 });
+function resetView(){zoom=1;state.yaw=model.targets[stage].yaw;state.pitch=model.targets[stage].pitch;setPan(0,0);}
 function setPan(x,y){const maxX=Math.max(160,(frameData?.w||0)*Math.max(.45,(zoom-1)/2+.35)),maxY=Math.max(130,(frameData?.h||0)*Math.max(.45,(zoom-1)/2+.35));pan=[Math.max(-maxX,Math.min(maxX,x)),Math.max(-maxY,Math.min(maxY,y))];if(detailedGeometry!==(zoom>=1.8))rebuild();else render();}
 function changeZoom(factor,x=0,y=0,dx=0,dy=0){
   if(moving||!Number.isFinite(factor))return;
@@ -213,7 +229,7 @@ $('bag-zoom-out')?.addEventListener('click',()=>changeZoom(.8));
 for(const [id,x,y] of [['left',-1,0],['right',1,0],['up',0,-1],['down',0,1]]){
   $('bag-pan-'+id)?.addEventListener('click',()=>setPan(pan[0]+x*Math.max(44,(frameData?.w||0)*.13),pan[1]+y*Math.max(44,(frameData?.h||0)*.13)));
 }
-$('bag-pan-reset')?.addEventListener('click',()=>{zoom=1;setPan(0,0);});
+$('bag-pan-reset')?.addEventListener('click',resetView);
 canvas.addEventListener('wheel',e=>{
   if(moving||!e.deltaY||e.ctrlKey||e.metaKey)return;
   e.preventDefault();
@@ -225,7 +241,7 @@ canvas.addEventListener('keydown',e=>{
   e.preventDefault();
   if(e.key==='+'||e.key==='=')changeZoom(1.15);
   else if(e.key==='-')changeZoom(1/1.15);
-  else if(e.key==='0'){zoom=1;setPan(0,0);}
+  else if(e.key==='0')resetView();
   else setPan(pan[0]+(e.key==='ArrowRight'?20:e.key==='ArrowLeft'?-20:0),pan[1]+(e.key==='ArrowDown'?20:e.key==='ArrowUp'?-20:0));
 });
 function releaseTouch(e,resume=false){

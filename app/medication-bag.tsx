@@ -36,7 +36,7 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
   const [message, setMessage] = useState("");
   const displayedStandard = localStandard ?? standard;
   const activeTemplate = selection === "standard"
-    ? standardName + (localEditing ? " · Lokal" : " · Nur ansehen")
+    ? standardName + (!userId ? " · Gastkopie, wird nicht gespeichert" : localEditing ? " · Lokal" : " · Nur ansehen")
     : name + (selection === "draft" ? " · Entwurf" : "");
 
   function viewer() {
@@ -107,11 +107,11 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
     if (current === baseline.current && current !== JSON.stringify(displayedStandard) && bag.loadTemplate(displayedStandard)) {
       baseline.current = JSON.stringify(bag.getTemplate());
     }
-    bag.setTemplateEditing(localEditing);
-  }, [ready, selection, displayedStandard, localEditing]);
+    bag.setTemplateEditing(localEditing || !userId);
+  }, [ready, selection, displayedStandard, localEditing, userId]);
 
   useEffect(() => {
-    if (!localEditing || selection !== "standard") return;
+    if (!userId || !localEditing || selection !== "standard") return;
     const activeFrame = frame.current;
     function saveLocal(event: MessageEvent) {
       if (event.origin !== window.location.origin || event.source !== activeFrame?.contentWindow ||
@@ -131,7 +131,7 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
     }
     window.addEventListener("message", saveLocal);
     return () => window.removeEventListener("message", saveLocal);
-  }, [localEditing, selection]);
+  }, [localEditing, selection, userId]);
 
   function canDiscard(bag: BagViewer) {
     return JSON.stringify(bag.getTemplate()) === baseline.current || window.confirm("Vorlage wechseln und ungespeicherte Änderungen verwerfen?");
@@ -142,7 +142,7 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
     if (!bag?.getTemplate || next === selection || (next === "personal" && !personal)) return;
     if (!canDiscard(bag)) return;
     if (!bag.loadTemplate(next === "personal" && personal ? personal.placements : displayedStandard)) return;
-    bag.setTemplateEditing(next === "personal" || localEditing);
+    bag.setTemplateEditing(next === "personal" || localEditing || !userId);
     baseline.current = JSON.stringify(bag.getTemplate());
     setSelection(next);
     setName(personal?.name ?? "");
@@ -201,9 +201,10 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
   }
 
   function editPersonal() {
-    if (!userId || !ready || saving) return;
+    if (!ready || saving) return;
     const bag = viewer();
     if (!bag?.getTemplate) return;
+    if (!userId) { bag.setTemplateEditing(true, true); return; }
     if (selection === "standard") {
       if (!personal) {
         setDraftName("");
@@ -223,7 +224,7 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
   function sendAccountControls() {
     frame.current?.contentWindow?.postMessage({
       type: "notsan-pax-xl-account-controls",
-      visible: !!userId, edit: ready && !saving, save: ready && selection !== "standard" && !!name.trim() && loadState === "ready" && !saving,
+      visible: true, guest: !userId, edit: ready && !saving, save: !!userId && ready && selection !== "standard" && !!name.trim() && loadState === "ready" && !saving,
       saving, message,
     }, window.location.origin);
   }
@@ -292,7 +293,7 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
           </button>
         </form>}
         {localStandard && <button type="button" className="secondary-button" disabled={!ready || saving} onClick={clearLocalStandard}>Lokale Überschreibung deaktivieren</button>}
-        {!userId && <p>Melde dich an, um eine eigene Vorlage im Konto zu speichern.</p>}
+        {!userId && <p>Du kannst die Gastkopie bearbeiten. Nach dem Neuladen gehen Änderungen verloren. Melde dich an, um eine eigene Vorlage zu speichern.</p>}
         {userId && loadState === "error" && <p role="status">Die Kontovorlage konnte nicht geladen werden. <button className="secondary-button" type="button" onClick={() => { setLoadState("loading"); setRetry(value => value + 1); }}>Erneut versuchen</button></p>}
         {message && <p role="status">{message}</p>}
       </div>
@@ -305,7 +306,7 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
         frame.current?.contentWindow?.postMessage({ type: "notsan-pax-xl-active", label: activeTemplate }, window.location.origin);
         if (!bag?.getTemplate) return;
         bag.loadTemplate(displayedStandard);
-        bag.setTemplateEditing(localEditing);
+        bag.setTemplateEditing(localEditing || !userId);
         baseline.current = JSON.stringify(bag.getTemplate());
         setSelection("standard");
         setReady(true);

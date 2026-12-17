@@ -262,11 +262,15 @@
     }
     if(event.data?.type==="notsan-pax-xl-account-controls"&&personalToolbar&&editPersonal&&savePersonal){
       personalToolbar.hidden=event.data.visible!==true;
+      editPersonal.textContent=event.data.guest===true?"Ohne Konto bearbeiten":"Eigene Tasche bearbeiten";
+      savePersonal.hidden=event.data.guest===true;
       editPersonal.disabled=event.data.edit!==true;
       savePersonal.disabled=event.data.save!==true;
       savePersonal.textContent=event.data.saving===true?"Speichert …":"Speichern";
       const notice=document.getElementById("bag-account-status");
       if(notice)notice.textContent=typeof event.data.message==="string"?event.data.message:"";
+      const hint=document.getElementById("bag-save-hint");
+      if(hint&&event.data.guest===true)hint.textContent="Gastmodus: Änderungen bleiben nur bis zum Neuladen in diesem Tab.";
     }
     if(event.data?.type==="notsan-pax-xl-package-card"){
       const id=bag.getSelected(), record=id&&bag.getMedication(id);

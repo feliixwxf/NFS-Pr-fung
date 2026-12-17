@@ -80,6 +80,8 @@ html:fullscreen .pax-app,html.standalone-max .pax-app{max-width:none;min-height:
 .pax-pan-controls button{font-size:1.15rem}
 .pax-account-controls{align-items:center}
 .pax-account-controls small:empty{display:none}
+.pax-gesture-controls{align-items:center}
+.pax-gesture-controls small{color:var(--sub)}
 .stock-touch-hint{margin-top:5px!important}
 #stock-items .stock-actions{justify-content:flex-end;gap:4px;margin-top:2px}
 #stock-items .stock-actions button{padding:3px 6px;min-height:30px}

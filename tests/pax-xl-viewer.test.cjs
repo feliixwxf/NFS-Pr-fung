@@ -85,6 +85,9 @@ delete global.location.hostname;
 storage.clear();
 elements['bag-photos']=new El();
 elements['bag-slot-labels']=new El();
+elements['bag-gesture-pan']=new El();
+elements['bag-gesture-tilt']=new El();
+elements['bag-pan-reset']=new El();
 reload();
 function projectedSlot(id,position){let s={...PAX_MODEL.slotMap[id],...position},st=PAX_MODEL.targets[PaxXL.getStage()],cam=PAX_MODEL.camera(st),parts=PAX_MODEL.geometry(),matrices=Object.fromEntries(parts.map(p=>[p.name,PAX_MODEL.matrix(p.name,st)]));const q=p=>{let z=PAX_MODEL.dot(p,cam.z),d=1+z/100;return [PAX_MODEL.dot(p,cam.x)/d,PAX_MODEL.dot(p,cam.y)/d];};let xs=[],ys=[];for(const p of parts)for(let i=0;i<8;i++){const c=q(PAX_MODEL.transform(p.min.map((v,k)=>(i&(1<<k))?p.max[k]:v),matrices[p.name]));xs.push(c[0]);ys.push(c[1]);}const l=Math.min(...xs),r=Math.max(...xs),t=Math.max(...ys),b=Math.min(...ys),f=Math.min((650-34)/(r-l),(500-48)/(t-b)),v=q(PAX_MODEL.transform([s.x,s.y,s.z],matrices[s.part]));return [325+(v[0]-(l+r)/2)*f,241-(v[1]-(t+b)/2)*f];}
 async function verifyPocketTouch(){
@@ -144,5 +147,16 @@ async function verifyPocketTouch(){
   c.fire('gesturechange',{cancelable:true,preventDefault(){prevented=true;}});
   assert.equal(prevented,true);
   c.fire('keydown',{key:'0',preventDefault(){}});
+  const axis=[...observed.axisX],vertical=[...observed.axisY];
+  elements['bag-gesture-tilt'].fire('click');
+  c.fire('pointerdown',touch(3,120));
+  c.fire('pointermove',{...touch(3,175),clientY:130});
+  c.fire('pointerup',{...touch(3,175),clientY:130});
+  assert.notDeepEqual(observed.axisX,axis);
+  assert.notDeepEqual(observed.axisY,vertical);
+  elements['bag-pan-reset'].fire('click');
+  assert.deepEqual(observed.axisX,axis);
+  assert.deepEqual(observed.axisY,vertical);
+  elements['bag-gesture-pan'].fire('click');
 }
 (async()=>{assert.equal(PaxXL.getStage(),0);assert.equal(Object.keys(PAX_MEDICATIONS).length,0);for(const mode of ['learn','edit']){PaxXL.setMode(mode);const c=elements['bag-canvas'];const axis=[...observed.axisX],center=[...observed.center],scale=[...observed.scale];c.fire('pointerdown',{clientX:200,clientY:120,pointerId:1,pointerType:'mouse'});c.fire('pointermove',{clientX:240,clientY:125,pointerId:1});c.fire('pointerup',{clientX:240,clientY:125,pointerId:1});assert.deepEqual(observed.axisX,axis);assert.notDeepEqual(observed.center,center);assert.equal(PaxXL.getStage(),0);c.fire('wheel',{deltaY:-90,preventDefault(){}});assert(observed.scale[0]>scale[0]);c.fire('keydown',{key:'0',preventDefault(){}});}PaxXL.setMode('learn');await PaxXL.openStage(1);assert.equal(elements['slot-select'].children.length,45);const [x,y]=projectedSlot('lid-1-08');const e={clientX:x,clientY:y,pointerId:1};elements['bag-canvas'].fire('pointerdown',e);elements['bag-canvas'].fire('pointerup',e);assert.equal(PaxXL.getSelected(),'lid-1-08');assert.match(strings(elements['detail-card']),/Freier Steckplatz/);assert.equal(PaxXL.setMedication('lid-1-08',{name:'Read-only attempt'}),false);PaxXL.setMode('edit');PaxXL.setMedication('lid-1-08',{name:'TEST RECORD (test only)',ampoule:{type:'glass',lengthCm:4,diameterCm:.6}});assert.match(strings(elements['detail-card']),/TEST RECORD/);PaxXL.removeMedication('lid-1-08');assert.match(strings(elements['detail-card']),/Freier Steckplatz/);await PaxXL.selectSlot('pocket-2');assert.equal(PaxXL.getStage(),2);assert.equal(PaxXL.getSelected(),'pocket-2');await verifyPocketTouch();await PaxXL.selectSlot('middle-2-04');assert.equal(PaxXL.getStage(),3);assert.equal(PaxXL.getSelected(),'middle-2-04');await PaxXL.selectSlot('base-3-10');assert.equal(PaxXL.getStage(),4);assert.equal(PaxXL.getSelected(),'base-3-10');await PaxXL.openStage(0);assert.equal(PaxXL.getStage(),0);assert.equal(PaxXL.getSelected(),null);assert.equal(Object.keys(PAX_MEDICATIONS).length,0);console.log('PASS: pointer hit, selection card, medication API (synthetic test only), all sequential stages, return to closed, empty final data.');})().catch(err=>{console.error(err);process.exitCode=1;});

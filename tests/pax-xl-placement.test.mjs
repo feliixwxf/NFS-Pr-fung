@@ -60,6 +60,9 @@ test("PAX shelf starts empty and can drop a synthetic item on a free slot", () =
   assert.deepEqual(messages.at(-1),["notsan-pax-xl-edit-personal",origin]);
   elements["bag-save-personal"].fire("click");
   assert.deepEqual(messages.at(-1),["notsan-pax-xl-save-personal",origin]);
+  window.fire("message",{origin,source:window.parent,data:{type:"notsan-pax-xl-account-controls",visible:true,guest:true,edit:true,save:false}});
+  assert.equal(elements["bag-edit-personal"].textContent,"Ohne Konto bearbeiten");
+  assert.equal(elements["bag-save-personal"].hidden,true);
   assert.equal(elements["stock-items"].children.length, 0);
   assert.equal(bag.size, 0);
   function add(name, carrier = "") {
