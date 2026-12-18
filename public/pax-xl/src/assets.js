@@ -1,6 +1,8 @@
 /* Asset IDs map to original PNG filenames; no external image requests. */
 (() => {
   const entries = new Map();
+  const previews = new Set();
+  const rotations = new Map();
   const local = new Set();
   const ready = ["localhost","127.0.0.1","[::1]"].includes(window.location?.hostname)
     ? fetch("/api/local-pax-assets",{cache:"no-store"}).then(response=>response.ok?response.json():[])
@@ -24,18 +26,28 @@
     const file = record&&window.PAX_CATALOG?.matchImage(record,[...entries.values()]);
     return file ? "./assets/" + encodeURIComponent(file) : "";
   }
-  function photo(record, className = "") {
-    const src = url(record);
+  function registerPreviews(files) {
+    for (const file of files) if (/^[\w-]+\.png$/.test(file)) previews.add("./assets/" + encodeURIComponent(file));
+  }
+  function photo(record, className = "", src = url(record)) {
     if (!src) return null;
     const img = document.createElement("img");
     img.className = className;
     img.alt = record.name || "";
     img.decoding = "async";
     if(className==="pax-stock-photo")img.loading="lazy";
-    img.src = src;
+    if (previews.has(src) && ["pax-scene-photo","pax-drag-photo","pax-stock-photo"].includes(className)) {
+      img.addEventListener("error", () => { img.src = src; }, { once: true });
+      img.src = src.replace("./assets/", "./assets/preview/");
+    } else img.src = src;
     return img;
   }
-  function uprightRotation(image) {
+  function uprightRotation(image, source) {
+    if (!source) return measureRotation(image);
+    if (!rotations.has(source)) rotations.set(source, measureRotation(image));
+    return rotations.get(source);
+  }
+  function measureRotation(image) {
     const horizontal=image.naturalWidth>image.naturalHeight;
     try {
       const sample=document.createElement("canvas");
@@ -60,5 +72,5 @@
     } catch { /* Missing pixel access: use the common original orientation. */ }
     return horizontal?-Math.PI/2:0;
   }
-  window.PAX_ASSETS = { register, photo, url, ready, uprightRotation, publicFiles:()=>[...new Set(entries.values())] };
+  window.PAX_ASSETS = { register, registerPreviews, photo, url, ready, uprightRotation, publicFiles:()=>[...new Set(entries.values())] };
 })();

@@ -34,3 +34,25 @@ test("PNG neck goes up for left, right and upside-down originals",()=>{
   assert.equal(rotate({naturalWidth:100,naturalHeight:32,side:"end"}),-Math.PI/2);
   assert.equal(rotate({naturalWidth:32,naturalHeight:100,side:"end"}),Math.PI);
 });
+
+test("scene and drag use public previews; details and failed previews use originals", () => {
+  const window = {};
+  const document = { createElement: () => ({ addEventListener(name, fn) { this[name] = fn; } }) };
+  runInNewContext(readFileSync("public/pax-xl/src/assets.js", "utf8"), { window, document });
+  for (const manifest of ["manifest.js", "preview/manifest.js"])
+    runInNewContext(readFileSync("public/pax-xl/assets/" + manifest, "utf8"), { window });
+  const assets = window.PAX_ASSETS;
+  const preview = assets.photo({ assetId: "histakut-4mg-4ml.png" }, "pax-scene-photo");
+  assert.equal(preview.src, "./assets/preview/histakut-4mg-4ml.png");
+  preview.error();
+  assert.equal(preview.src, "./assets/histakut-4mg-4ml.png");
+  for (const file of assets.publicFiles()) {
+    const record = { assetId: file };
+    const original = readFileSync("public/pax-xl/assets/" + file);
+    const small = readFileSync("public/pax-xl/assets/preview/" + file);
+    assert(Math.max(small.readUInt32BE(16), small.readUInt32BE(20)) <= 640);
+    assert(small.length < original.length, file);
+    assert.equal(assets.photo(record, "pax-original-photo").src, "./assets/" + file);
+    assert.equal(assets.photo(record, "pax-drag-photo").src, "./assets/preview/" + file);
+  }
+});

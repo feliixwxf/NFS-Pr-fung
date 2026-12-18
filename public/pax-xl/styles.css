@@ -61,6 +61,7 @@ html:fullscreen .pax-app,html.standalone-max .pax-app{max-width:none;min-height:
 #bag-photos,#bag-slot-labels{position:absolute;inset:0;pointer-events:none}
 .pax-scene-item{position:absolute;transform:translate(-50%,-50%)}
 .pax-scene-photo{position:absolute;display:block;left:50%;top:50%;max-width:none;object-fit:contain;image-rendering:auto;filter:drop-shadow(1px 2px 2px #151b2266)}
+@media (any-pointer:coarse){.pax-scene-photo{filter:none}}
 .pax-pocket-item .pax-scene-photo{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-drag:none;cursor:pointer}
 #pax-app[data-mode=edit] .pax-pocket-item .pax-scene-photo{cursor:grab}
 #pax-app[data-mode=edit] .pax-pocket-item .pax-scene-photo:active{cursor:grabbing}

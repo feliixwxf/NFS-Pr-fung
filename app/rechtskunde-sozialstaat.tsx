@@ -47,7 +47,7 @@ export function Sozialstaat() {
     <h3>Drei Prinzipien der sozialen Sicherung</h3>
     <div className="legal-grid">
       <article><b>Versicherungsprinzip</b><p>Ein versichertes Risiko tritt ein und die gesetzlichen Voraussetzungen sind erfüllt. Finanzierung vor allem durch Beiträge. Beispiel: Arbeitslosengeld I.</p></article>
-      <article><b>Versorgungsprinzip</b><p>Leistung für einen gesetzlich geregelten Status oder besonderen Tatbestand, nicht aufgrund eigener Versicherungsbeiträge. Meist steuerfinanziert; Beispiel: Beamtenversorgung.</p></article>
+      <article><b>Versorgungsprinzip</b><p>Staatliche Leistung nach gesetzlichen Voraussetzungen, ohne vorherige Versicherungsbeiträge.</p><p><strong>Beispiele in dieser Lernübersicht:</strong> <mark>BAföG</mark> (Ausbildungsförderung), <mark>Wohngeld</mark> (Zuschuss zu Wohnkosten), <mark>Kindergeld</mark> (Familienleistung) und Beamtenversorgung.</p><p>Andere Lehrquellen ordnen BAföG und Wohngeld wegen der Bedarfsprüfung der Fürsorge zu.</p></article>
       <article><b>Sozialhilfeprinzip (Fürsorgeprinzip)</b><p>Steuerfinanzierte Hilfe bei ungedecktem Bedarf. Eigene Mittel und vorrangige Leistungen reichen nicht aus. Beispiel: Hilfe zur Pflege.</p></article>
     </div>
     <div className="legal-compare">
