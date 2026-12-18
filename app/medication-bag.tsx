@@ -22,6 +22,9 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
   const [pickedCard, setPickedCard] = useState<{ card: ReactNode; editing: boolean } | null>(null);
   const [packageCardOpen, setPackageCardOpen] = useState(false);
   const templatesId = useId();
+  const bagId = useId();
+  const [disclosure, setDisclosure] = useState<"initial" | "open" | "closed">("initial");
+  const bagOpen = disclosure === "open";
   const baseline = useRef("{}");
   const [height, setHeight] = useState<number>();
   const [maximized, setMaximized] = useState(false);
@@ -139,8 +142,8 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
 
   useEffect(() => {
     if (editingShared || !userId || !localEditing || selection !== "standard") return;
-    const activeFrame = frame.current;
     function saveLocal(event: MessageEvent) {
+      const activeFrame = frame.current;
       if (event.origin !== window.location.origin || event.source !== activeFrame?.contentWindow ||
           event.data?.type !== "notsan-pax-xl-placement-changed") return;
       const bag = (activeFrame?.contentWindow as (Window & { PaxXL?: BagViewer }) | null)?.PaxXL;
@@ -356,26 +359,34 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
     return () => document.removeEventListener("keydown", exit);
   }, [maximized]);
 
-  return <section className={`medication-bag${maximized ? " medication-bag-maximized" : ""}${templatesOpen ? " medication-bag-templates-open" : ""}`} aria-labelledby="medication-bag-title">
+  return <section className="medication-bag-section" aria-labelledby="medication-bag-title">
+    <h2 id="medication-bag-title" className="medication-bag-heading">
+      <button type="button" className="medication-bag-toggle" aria-expanded={bagOpen} aria-controls={bagId}
+        onClick={() => setDisclosure(bagOpen ? "closed" : "open")}>
+        <span className="medication-bag-toggle-icon" aria-hidden="true">✚</span>
+        <span className="medication-bag-toggle-label"><strong>Medikamententasche</strong><small>Interaktives Ampullarium · PAX XL</small></span>
+        <span className="medication-bag-toggle-action" aria-hidden="true">{bagOpen ? "Zuklappen" : "Aufklappen"}</span>
+        <span className="medication-bag-chevron" aria-hidden="true" />
+      </button>
+    </h2>
+    <div id={bagId} hidden={!bagOpen} className={`medication-bag${maximized ? " medication-bag-maximized" : ""}${templatesOpen ? " medication-bag-templates-open" : ""}`}>
     <header>
-      <div><span className="eyebrow">Interaktives Modell</span><h2 id="medication-bag-title">Medikamententasche</h2></div>
+      <div className="medication-bag-active-template"><span className="eyebrow">Aktive Vorlage</span><p><strong>{activeTemplate}</strong></p></div>
       <div className="medication-bag-toolbar">
         <button type="button" className="secondary-button" aria-expanded={templatesOpen} aria-controls={templatesId} onClick={() => setTemplatesOpen(open => !open)}>Vorlage wechseln</button>
         {maximized && <button type="button" className="secondary-button" onClick={() => setMaximized(false)}>Vollbild beenden</button>}
       </div>
-      <div className="medication-bag-publish" aria-label="Gemeinsame Standardtasche">
+      {!templatesOpen && message && <p className="medication-bag-notice" role="status">{message}</p>}
+      <div className="medication-bag-publish" hidden={!templatesOpen || (!canPublish && ownerCheck !== "error")} aria-label="Gemeinsame Standardtasche">
         <button type="button" className="secondary-button" disabled={!canPublish||!ready||saving||editingShared} onClick={editShared}>Standardtasche bearbeiten</button>
         <button type="button" className="secondary-button" disabled={!canPublish||!editingShared||saving} onClick={()=>void publishShared()}>
           {saving&&editingShared?"Veröffentlicht …":"Standardtasche veröffentlichen"}
         </button>
-        <p role="status">{message || (!userId
-          ? "Zum Veröffentlichen mit dem Besitzer-Konto anmelden. Im Gastmodus wird nichts veröffentlicht."
-          : ownerCheck==="loading" ? "Veröffentlichungsrecht wird geprüft …"
-          : ownerCheck==="error" ? "Veröffentlichungsrecht konnte nicht geprüft werden. Lade die Seite neu."
+        <p role="status">{ownerCheck==="error" ? "Veröffentlichungsrecht konnte nicht geprüft werden. Lade die Seite neu."
           : !canPublish ? "Dieses Konto darf nur die eigene Tasche speichern."
-          : !editingShared ? "Wähle zuerst „Standardtasche bearbeiten“." : "Änderungen werden erst mit „Standardtasche veröffentlichen“ für alle sichtbar.")}</p>
+          : !editingShared ? "Wähle zuerst „Standardtasche bearbeiten“." : "Änderungen werden erst mit „Standardtasche veröffentlichen“ für alle sichtbar."}</p>
       </div>
-      {editingShared&&unmapped.length>0&&<div className="medication-bag-templates" aria-label="Fehlende öffentliche Bilder zuordnen">
+      {templatesOpen&&editingShared&&unmapped.length>0&&<div className="medication-bag-templates" aria-label="Fehlende öffentliche Bilder zuordnen">
         {unmapped.map(({slot,name})=><label key={slot}>{name} · {slot}
           <select value={imageChoices[slot]?.assetId??""} onChange={event=>setImageChoices(current=>({...current,[slot]:{name,assetId:event.target.value}}))}>
             <option value="">Öffentliches Bild auswählen …</option>
@@ -407,7 +418,7 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
         {message && <p role="status">{message}</p>}
       </div>
     </header>
-    <iframe ref={frame} src="/pax-xl/index.html?templates=account" title="Interaktive Medikamententasche PAX XL"
+    {disclosure !== "initial" && <iframe ref={frame} src="/pax-xl/index.html?templates=account" title="Interaktive Medikamententasche PAX XL"
       onLoad={() => {
         setPackageCardOpen(false);
         const bag = viewer();
@@ -421,7 +432,7 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
         setSelection("standard");
         setReady(true);
       }}
-      style={height && !maximized ? { height } : undefined} allowFullScreen referrerPolicy="no-referrer" />
+      style={height && !maximized ? { height } : undefined} allowFullScreen referrerPolicy="no-referrer" />}
     <dialog ref={learningDialog} className="pax-learning-dialog" aria-label="Medikamentenlernkarte" onClose={() => setPickedCard(null)}>
       {pickedCard && <>
         <div className="pax-learning-toolbar">
@@ -434,5 +445,6 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
         {pickedCard.card}
       </>}
     </dialog>
+    </div>
   </section>;
 }

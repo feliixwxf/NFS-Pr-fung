@@ -90,7 +90,7 @@ export default function SozialstaatLerntest({ userId }: { userId: string | null 
           return <li key={question}>
           <label htmlFor={`${id}-${index}`}>{question}</label>
           <div className={userId ? "sozialstaat-answer-field has-save" : "sozialstaat-answer-field"}>
-          <textarea id={`${id}-${index}`} rows={3} maxLength={MAX_SOZIALSTAAT_ANSWER} disabled={loadState !== "ready"} value={value} placeholder="Antwort eingeben …"
+          <textarea id={`${id}-${index}`} rows={3} maxLength={MAX_SOZIALSTAAT_ANSWER} disabled={loadState !== "ready"} value={value} spellCheck={!saved} placeholder="Antwort eingeben …"
             onChange={(event) => {
               const answer = event.currentTarget.value;
               setStatus(previous => previous[index] === "error" ? { ...previous, [index]: undefined } : previous);

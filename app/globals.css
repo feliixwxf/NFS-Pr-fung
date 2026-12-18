@@ -1729,14 +1729,25 @@ h1,h2,h3,h4,h5,h6{font-family:var(--font-display)!important;font-weight:700}
 /* Gemeinsame Felix/Dustin-Ergänzungen */
 .legal-reading-flow{margin-bottom:28px}
 .medication-effects-page{max-width:1180px}
-.medication-bag{min-width:0;margin:0 0 24px;padding:clamp(10px,2.4vw,24px);border:1px solid #d5e0dc;border-radius:18px;background:#f6faf8}
-.medication-bag>header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 18px;margin:0 0 14px;padding:0 4px}
-.medication-bag>header h2{margin:4px 0 0;font-size:clamp(1.35rem,3vw,2rem)}
+.medication-bag-section{min-width:0;margin:0 0 24px;border:1px solid #d5e0dc;border-radius:18px;background:#f6faf8}
+.medication-bag-heading{margin:0}
+.medication-bag-toggle{display:flex;align-items:center;gap:clamp(8px,2vw,16px);width:100%;min-height:64px;padding:clamp(10px,2.4vw,18px);border:0;border-radius:17px;background:#edf6f2;color:#234843;text-align:left;font:inherit;cursor:pointer}
+.medication-bag-toggle:focus-visible{outline:2px solid #215d57;outline-offset:3px}
+.medication-bag-toggle-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:10px;background:#245d56;color:white;font-size:18px}
+.medication-bag-toggle-label{display:grid;gap:3px;flex:1;min-width:0;font-size:clamp(1rem,3vw,1.3rem);overflow-wrap:anywhere}
+.medication-bag-toggle-label small,.medication-bag-toggle-action{font-size:.77rem;color:#43605b}
+.medication-bag-chevron{flex:0 0 9px;height:9px;margin:0 4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.medication-bag-toggle[aria-expanded=true] .medication-bag-chevron{transform:rotate(225deg)}
+.medication-bag{min-width:0;padding:clamp(10px,2.4vw,18px)}
+.medication-bag[hidden],.medication-bag-publish[hidden]{display:none}
+.medication-bag>header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 12px;padding:0 4px}
 .medication-bag>header p{margin:0;color:#465c60;font-size:.92rem}
 .medication-bag-toolbar,.medication-bag-template-choices{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .medication-bag-publish{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;padding:8px 0}
 .medication-bag-publish p{flex:1 1 240px;min-width:0}
-.medication-bag-active-template{width:100%;overflow-wrap:anywhere}
+.medication-bag-active-template{flex:1 1 190px;min-width:0;overflow-wrap:anywhere}
+.medication-bag-notice{flex-basis:100%}
+@media(max-width:440px){.medication-bag-toggle-action{display:none}.medication-bag-toolbar .secondary-button{min-height:44px}}
 .medication-bag-template-choices button{max-width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere;text-align:left}
 .medication-bag-templates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-items:end;gap:12px;width:100%;margin-top:6px}
 .medication-bag-templates[hidden]{display:none}
@@ -1753,6 +1764,7 @@ h1,h2,h3,h4,h5,h6{font-family:var(--font-display)!important;font-weight:700}
 .medication-bag.medication-bag-maximized:not(.medication-bag-templates-open){grid-template-rows:minmax(0,1fr)}
 .medication-bag-maximized>header>div:first-child{display:none}
 .medication-bag.medication-bag-maximized iframe{height:100%}
+.medication-bag.medication-bag-maximized[hidden]{display:none}
 .pax-learning-dialog{position:fixed;inset:0 0 0 auto;margin:0;padding:0 clamp(12px,2vw,24px) max(16px,env(safe-area-inset-bottom));border:0;width:min(580px,100%);height:100%;max-width:100%;max-height:100%;overflow:auto;overscroll-behavior:contain;background:#f6faf8;color:#203431}
 .pax-learning-dialog[open]{animation:pax-learning-slide .22s ease-out}
 .pax-learning-dialog::backdrop{background:#12252c88}
