@@ -115,6 +115,13 @@
 .sozialstaat-test-tasks label { display:block; margin-bottom:8px; font-weight:700; color:var(--navy); }
 .sozialstaat-test-tasks textarea { display:block; width:100%; min-width:0; min-height:88px; padding:10px 12px; resize:vertical; border:1px solid #bccfca; border-radius:8px; background:#fff; color:var(--navy); font:inherit; font-size:16px; }
 .sozialstaat-test-tasks textarea:focus-visible { outline:2px solid #215d57; outline-offset:2px; }
+.sozialstaat-answer-field { position:relative; }
+.sozialstaat-answer-field.has-save textarea { padding-right:62px; }
+.sozialstaat-answer-save { position:absolute; top:7px; right:7px; display:grid; place-items:center; width:44px; height:44px; padding:0; border:1px solid #2a655d; border-radius:8px; background:#245d56; color:#fff; font:700 22px/1 system-ui; cursor:pointer; }
+.sozialstaat-answer-save:disabled { border-color:#c8d6d2; background:#eef4f2; color:#536b64; cursor:default; }
+.sozialstaat-answer-save[data-saved="true"] { border-color:#a9d2b7; background:#e2f4e8; color:#1e663f; }
+.sozialstaat-answer-save:focus-visible { outline:2px solid #215d57; outline-offset:2px; }
+.sozialstaat-answer-status:not(:empty) { display:block; margin-top:5px; }
 @media(max-width:580px) { .legal-copy > ol.legal-care-levels,.legal-flip-grid { grid-template-columns:1fr; } }
 @media(prefers-reduced-motion:reduce) { .legal-flip-faces > div { transition:none; } }
 

@@ -33,7 +33,7 @@ function ExamGroup({ title, start, entries }: { title: string; start: number; en
   </section>;
 }
 
-export function Sozialstaat() {
+export function Sozialstaat({ userId }: { userId: string | null }) {
   return <div className="legal-copy">
     <RecallCard title="Was bedeutet Sozialstaat?"><p>Der Staat soll <mark>soziale Sicherheit und Gerechtigkeit</mark> fördern, vor existenziellen Notlagen schützen und gesellschaftliche Teilhabe ermöglichen. Beispiele: Krankheit, Pflegebedürftigkeit, Arbeitslosigkeit, Arbeitsunfall, Erwerbsminderung und Alter.</p></RecallCard>
     <h3>Die fünf Staatsprinzipien</h3>
@@ -77,7 +77,7 @@ export function Sozialstaat() {
     ]} />
       </div>
     </details>
-    <SozialstaatLerntest />
+    <SozialstaatLerntest key={userId ?? "guest"} userId={userId} />
   </div>;
 }
 

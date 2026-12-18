@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { loadSozialstaatAnswers, MAX_SOZIALSTAAT_ANSWER, saveSozialstaatAnswers } from "./lib/sozialstaat-answers";
 
 // Nach der Leistungskontrolle „Sozialstaat und soziale Sicherung“ von Annett Weise.
 const tasks = [
@@ -30,10 +31,43 @@ const tasks = [
     "Gesetzliche Sozialversicherung bleibt notwendig: Viele tragen gemeinsam Risiken, die Einzelne kaum finanzieren können. Rein private Vorsorge hängt von Einkommen, Gesundheitszustand und Vertrag ab. Sie kann Versorgungslücken ergänzen, ersetzt aber nicht die gemeinsame Grundabsicherung."],
 ] as const;
 
-export default function SozialstaatLerntest() {
+export default function SozialstaatLerntest({ userId }: { userId: string | null }) {
   const id = useId();
   const [answers, setAnswers] = useState<Record<number, string>>({});
+  const [stored, setStored] = useState<Record<number, string>>({});
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">(userId ? "loading" : "ready");
+  const [retry, setRetry] = useState(0);
+  const [status, setStatus] = useState<Partial<Record<number, "saving" | "error">>>({});
+  const savingRef = useRef(new Set<number>());
   const answered = tasks.filter((_, index) => answers[index]?.trim()).length;
+
+  useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    void loadSozialstaatAnswers(userId).then(saved => {
+      if (!active) return;
+      setAnswers(saved);
+      setStored(saved);
+      setLoadState("ready");
+    }).catch(() => { if (active) setLoadState("error"); });
+    return () => { active = false; };
+  }, [userId, retry]);
+
+  async function save(index: number) {
+    const answer = answers[index] ?? "";
+    if (!userId || loadState !== "ready" || answer === (stored[index] ?? "") || savingRef.current.has(index)) return;
+    savingRef.current.add(index);
+    setStatus(previous => ({ ...previous, [index]: "saving" }));
+    try {
+      await saveSozialstaatAnswers(userId, { [index]: answer });
+      setStored(previous => ({ ...previous, [index]: answer }));
+      setStatus(previous => ({ ...previous, [index]: undefined }));
+    } catch {
+      setStatus(previous => ({ ...previous, [index]: "error" }));
+    } finally {
+      savingRef.current.delete(index);
+    }
+  }
 
   return <details className="legal-exam-panel sozialstaat-test">
     <summary>Leistungskontrolle · Sozialstaat und soziale Sicherung</summary>
@@ -44,20 +78,38 @@ export default function SozialstaatLerntest() {
         <p>Herr Schneider ist 59 Jahre alt und arbeitet im Lager. Er stürzt während der Arbeit, bricht sich kompliziert das Bein und wird voraussichtlich längere Zeit arbeitsunfähig sein.</p>
         <p>Er hat eine private Berufsunfähigkeitsversicherung. Seine Mutter braucht im Alltag Hilfe und möchte einen Pflegegrad beantragen. Nach über 40 Berufsjahren plant Herr Schneider seinen Ruhestand.</p>
       </aside>
-      <p>Schreibe erst deine eigene Antwort und klappe dann die Musterlösung zum Vergleichen auf. Deine Eingaben bleiben beim Zuklappen erhalten, solange du auf dieser Seite bleibst. Es wird nichts abgeschickt.</p>
+      <p>Schreibe erst deine eigene Antwort und klappe dann die Musterlösung zum Vergleichen auf. {userId ? "Tippe im jeweiligen Antwortfeld auf den Haken, um diese Antwort im Lernkonto zu speichern." : "Ohne Lernkonto bleiben deine Antworten nur offen, solange du auf dieser Seite bleibst."}</p>
+      {loadState === "loading" && <p role="status">Gespeicherte Antworten werden geladen …</p>}
+      {loadState === "error" && <p role="status">Gespeicherte Antworten konnten nicht geladen werden. <button className="secondary-button" type="button" onClick={() => { setLoadState("loading"); setRetry(count => count + 1); }}>Erneut versuchen</button></p>}
       <ol className="legal-exam-group sozialstaat-test-tasks">
-        {tasks.map(([question, solution], index) => <li key={question}>
+        {tasks.map(([question, solution], index) => {
+          const value = answers[index] ?? "";
+          const changed = value !== (stored[index] ?? "");
+          const saved = !changed && Boolean(stored[index]);
+          const currentStatus = status[index];
+          return <li key={question}>
           <label htmlFor={`${id}-${index}`}>{question}</label>
-          <textarea id={`${id}-${index}`} rows={3} value={answers[index] ?? ""} placeholder="Antwort eingeben …"
+          <div className={userId ? "sozialstaat-answer-field has-save" : "sozialstaat-answer-field"}>
+          <textarea id={`${id}-${index}`} rows={3} maxLength={MAX_SOZIALSTAAT_ANSWER} disabled={loadState !== "ready"} value={value} placeholder="Antwort eingeben …"
             onChange={(event) => {
               const answer = event.currentTarget.value;
+              setStatus(previous => previous[index] === "error" ? { ...previous, [index]: undefined } : previous);
               setAnswers(current => ({ ...current, [index]: answer }));
             }} />
+          {userId && <button className="sozialstaat-answer-save" type="button" data-saved={saved}
+            aria-label={saved ? `Antwort ${index + 1} gespeichert` : `Antwort ${index + 1} speichern`}
+            title={saved ? "Gespeichert" : "Antwort speichern"}
+            disabled={loadState !== "ready" || !changed || currentStatus === "saving"} onClick={() => void save(index)}>
+            <span aria-hidden="true">{currentStatus === "saving" ? "…" : "✓"}</span>
+          </button>}
+          </div>
+          {userId && <small className="sozialstaat-answer-status" role="status">{currentStatus === "saving" ? "Wird gespeichert …" : currentStatus === "error" ? "Speichern fehlgeschlagen. Tippe erneut auf den Haken." : saved ? "Im Lernkonto gespeichert." : changed ? "Noch nicht gespeichert." : ""}</small>}
           <details className="legal-case-solution">
             <summary>Musterlösung anzeigen</summary>
             <div><p>{solution}</p></div>
           </details>
-        </li>)}
+        </li>;
+        })}
       </ol>
       <p role="status">{answered} von {tasks.length} Aufgaben ausgefüllt</p>
       <p><small>Vorlage: Annett Weise, DRK Bildungswerk, Dezember 2026.</small></p>
