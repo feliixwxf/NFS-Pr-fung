@@ -168,7 +168,7 @@ export default function TextHighlighter({ userId, contextKey }: { userId: string
         const ancestor = range.commonAncestorContainer.nodeType === Node.TEXT_NODE
           ? range.commonAncestorContainer.parentElement
           : range.commonAncestorContainer as Element;
-        if (!ancestor || !root.contains(ancestor) || ancestor.closest("button,a,input,textarea,select,option,.topbar,footer,.profile-popover,.text-highlight-ui,[data-no-text-highlight]")) {
+        if (!ancestor || !root.contains(ancestor) || ancestor.closest("button,input,textarea,select,option,.topbar,footer,.profile-popover,.text-highlight-ui,[data-no-text-highlight]")) {
           setCandidate(null);
           return;
         }
@@ -198,12 +198,16 @@ export default function TextHighlighter({ userId, contextKey }: { userId: string
         const edge = Math.min(110, window.innerWidth / 2);
         const left = Math.min(window.innerWidth - edge, Math.max(edge, rect.left + rect.width / 2));
         const top = Math.max(12, rect.top - 52);
+        const prefix = fullText.slice(Math.max(0, start - CONTEXT_LENGTH), start);
+        const suffix = fullText.slice(start + quote.length, start + quote.length + CONTEXT_LENGTH);
+        const pagePath = window.location.pathname;
         setCandidate({
           quote,
-          prefix: fullText.slice(Math.max(0, start - CONTEXT_LENGTH), start),
-          suffix: fullText.slice(start + quote.length, start + quote.length + CONTEXT_LENGTH),
-          pagePath: window.location.pathname,
-          highlightId: highlights.find((highlight) => highlight.pagePath === window.location.pathname && highlight.quote === quote)?.id,
+          prefix,
+          suffix,
+          pagePath,
+          highlightId: highlights.find((highlight) => highlight.pagePath === pagePath && highlight.quote === quote
+            && highlight.prefix === prefix && highlight.suffix === suffix)?.id,
           left,
           top,
         });

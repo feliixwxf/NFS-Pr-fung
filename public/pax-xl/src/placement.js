@@ -121,7 +121,10 @@
       fields.append(dt, dd);
     }
     content.append(containers, fields);
-    if (!drawer.open) drawer.showModal();
+    if (!drawer.open) {
+      drawer.showModal();
+      if (embeddedTemplates) window.parent.postMessage({ type: "notsan-pax-xl-package-card-state", open: true }, location.origin);
+    }
   }
 
   function clearDraft() {
@@ -169,6 +172,9 @@
   });
   document.getElementById("cancel-ampoule").addEventListener("click", clearDraft);
   document.getElementById("close-drawer").addEventListener("click", () => drawer.close());
+  drawer.addEventListener("close", () => {
+    if (embeddedTemplates) window.parent.postMessage({ type: "notsan-pax-xl-package-card-state", open: false }, location.origin);
+  });
   document.getElementById("edit-drug").addEventListener("click", () => {
     if (!editing) return;
     drawer.close();

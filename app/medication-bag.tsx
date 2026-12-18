@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { PaxCardReference } from "./lib/pax-learning-card";
 import { getSupabaseClient } from "./lib/supabaseClient";
 import standardPlacements from "./medication-bag-standard.json";
 import publicPaxAssets from "./pax-public-assets.json";
 import { resolvePublicPaxImage } from "./lib/pax-public-image";
+import { lockViewportScroll } from "./lib/viewport-scroll-lock";
 
 const standardName = "RTW- DRK Saalfeld";
 const publicPaxAsset = (value:string) => publicPaxAssets.includes(value);
@@ -19,6 +20,7 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
   const frame = useRef<HTMLIFrameElement>(null);
   const learningDialog = useRef<HTMLDialogElement>(null);
   const [pickedCard, setPickedCard] = useState<{ card: ReactNode; editing: boolean } | null>(null);
+  const [packageCardOpen, setPackageCardOpen] = useState(false);
   const templatesId = useId();
   const baseline = useRef("{}");
   const [height, setHeight] = useState<number>();
@@ -327,6 +329,7 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
     function resize(event: MessageEvent) {
       if (event.origin !== window.location.origin || event.source !== frame.current?.contentWindow) return;
       if (event.data?.type === "notsan-pax-xl-fullscreen") { setMaximized(value => !value); return; }
+      if (event.data?.type === "notsan-pax-xl-package-card-state") { setPackageCardOpen(event.data.open === true); return; }
       if (event.data?.type === "notsan-pax-xl-templates") { setTemplatesOpen(value => !value); return; }
       if (event.data?.type !== "notsan-pax-xl-height") return;
       const next = event.data.height;
@@ -336,6 +339,11 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
     return () => window.removeEventListener("message", resize);
   }, []);
 
+  const lockBackground = maximized || Boolean(pickedCard) || packageCardOpen;
+  useLayoutEffect(() => {
+    if (lockBackground) return lockViewportScroll(window);
+  }, [lockBackground]);
+
   useEffect(() => {
     frame.current?.contentWindow?.postMessage({ type: "notsan-pax-xl-active", label: activeTemplate }, window.location.origin);
   }, [activeTemplate]);
@@ -343,11 +351,9 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
   useEffect(() => {
     frame.current?.contentWindow?.postMessage({ type: "notsan-pax-xl-fullscreen-state", active: maximized }, window.location.origin);
     if (!maximized) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const exit = (event: KeyboardEvent) => { if (event.key === "Escape") setMaximized(false); };
+    const exit = (event: KeyboardEvent) => { if (event.key === "Escape" && !learningDialog.current?.open) setMaximized(false); };
     document.addEventListener("keydown", exit);
-    return () => { document.body.style.overflow = previous; document.removeEventListener("keydown", exit); };
+    return () => document.removeEventListener("keydown", exit);
   }, [maximized]);
 
   return <section className={`medication-bag${maximized ? " medication-bag-maximized" : ""}${templatesOpen ? " medication-bag-templates-open" : ""}`} aria-labelledby="medication-bag-title">
@@ -403,6 +409,7 @@ export default function MedicationBag({ userId, renderLearningCard }: { userId: 
     </header>
     <iframe ref={frame} src="/pax-xl/index.html?templates=account" title="Interaktive Medikamententasche PAX XL"
       onLoad={() => {
+        setPackageCardOpen(false);
         const bag = viewer();
         sendAccountControls();
         frame.current?.contentWindow?.postMessage({ type: "notsan-pax-xl-fullscreen-state", active: maximized }, window.location.origin);

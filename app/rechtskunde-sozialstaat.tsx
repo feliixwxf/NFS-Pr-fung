@@ -3,6 +3,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { SozialversicherungPruefungsfrage, StaatskundePruefungsfragen } from "./rechtskunde-pruefungsfragen";
 import Versicherungspraxis from "./rechtskunde-versicherungspraxis";
+import SozialstaatLerntest from "./sozialstaat-lerntest";
 
 function Practice({ children }: { children: ReactNode }) {
   return <details className="legal-case-solution"><summary>Musterlösung anzeigen</summary><div>{children}</div></details>;
@@ -76,6 +77,7 @@ export function Sozialstaat() {
     ]} />
       </div>
     </details>
+    <SozialstaatLerntest />
   </div>;
 }
 
@@ -87,16 +89,36 @@ const insurances = [
   { letter: "A", title: "Arbeitslosenversicherung", law: "SGB III", link: "sgb_3", who: "Vor allem versicherungspflichtig Beschäftigte und Auszubildende; ein Minijob allein begründet in der Regel keine Versicherungspflicht.", benefit: "Arbeitslosengeld I; im Rahmen der Arbeitsförderung auch Beratung, Vermittlung und Förderung.", condition: "Für Arbeitslosengeld I: arbeitslos, arbeitslos gemeldet und Anwartschaft erfüllt. In der Regel mindestens zwölf Monate Versicherungspflicht innerhalb der letzten 30 Monate." },
 ];
 
+const notsanSgb = [
+  ["III", "Arbeitsförderung", "Arbeitslosengeld I, Berufsberatung und Vermittlung."],
+  ["V", "Gesetzliche Krankenversicherung", "Krankenbehandlung und Fahrkosten, etwa für Rettungsfahrten (§ 60)."],
+  ["VI", "Gesetzliche Rentenversicherung", "Medizinische Reha und Rente bei Erwerbsminderung."],
+  ["VII", "Gesetzliche Unfallversicherung", "Arbeits- und Wegeunfälle, Berufskrankheiten."],
+  ["VIII", "Kinder- und Jugendhilfe", "Kinderschutz: Schutzauftrag des Jugendamts bei Kindeswohlgefährdung (§ 8a)."],
+  ["IX", "Rehabilitation und Teilhabe von Menschen mit Behinderungen", "Reha, Leistungen zur Teilhabe und Schwerbehindertenrecht."],
+  ["XI", "Soziale Pflegeversicherung", "Pflegegrad und Leistungen der Pflegekasse."],
+  ["XII", "Sozialhilfe", "Zum Beispiel Hilfe zur Pflege bei ungedecktem Bedarf."],
+];
+
 export function Sozialversicherung() {
   return <div className="legal-copy">
     <aside className="legal-key"><small>Merkhilfe</small><h3>KRUPA: die fünf Säulen</h3><p><b>K</b>rankenversicherung · <b>R</b>entenversicherung · <b>U</b>nfallversicherung · <b>P</b>flegeversicherung · <b>A</b>rbeitslosenversicherung</p></aside>
     <p>Wer versichert ist und welche Leistungen zustehen, richtet sich nach dem jeweiligen Zweig. Hier stehen die typischen Prüfungsfälle.</p>
     <div className="legal-flip-grid">{insurances.map(item => <Versicherungskarte key={item.letter} letter={item.letter} title={item.title}>
-      <p><a href={`https://www.gesetze-im-internet.de/${item.link}/`}>{item.law}</a></p>
+      <p><strong>{item.law}</strong> · <a href={`https://www.gesetze-im-internet.de/${item.link}/`} aria-label={`Gesetzestext zu ${item.law} öffnen`}>Gesetzestext</a></p>
       <p><strong>Wer ist versichert?</strong> {item.who}</p>
       <p><strong>Leistungen:</strong> {item.benefit}</p>
       <p><strong>Voraussetzungen:</strong> {item.letter === "U" ? <>Ein versicherter <mark><strong>Arbeitsunfall</strong></mark>, <mark><strong>Wegeunfall</strong></mark> oder eine anerkannte <mark><strong>Berufskrankheit</strong></mark>. Beschäftigte zahlen üblicherweise keine eigenen Beiträge.</> : item.condition}</p>
     </Versicherungskarte>)}</div>
+    <h3 id="notsan-sgb-title">Wichtige Sozialgesetzbücher für NotSan</h3>
+    <div className="table-scroll legal-sgb-table">
+      <table aria-labelledby="notsan-sgb-title">
+        <thead><tr><th scope="col">SGB</th><th scope="col">Thema und Prüfungsbezug</th></tr></thead>
+        <tbody>{notsanSgb.map(([number, title, example]) => <tr key={number}>
+          <th scope="row">SGB {number}</th><td><strong>{title}</strong><br />{example}</td>
+        </tr>)}</tbody>
+      </table>
+    </div>
     <SozialversicherungPruefungsfrage />
     <figure className="legal-care-path">
       <figcaption><h3>Pflegegrad beantragen</h3><p>Vom ersten Anruf bis zum schriftlichen Bescheid</p></figcaption>

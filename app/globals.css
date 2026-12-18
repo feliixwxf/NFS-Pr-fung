@@ -99,11 +99,22 @@
 .legal-flip-card[data-flipped="true"] .legal-flip-front { transform:rotateY(180deg); visibility:hidden; }
 .legal-flip-card[data-flipped="true"] .legal-flip-back { transform:rotateY(0); visibility:visible; }
 .legal-flip-back p { margin:0 0 7px; }
+.legal-flip-card[data-flipped="true"] .legal-flip-back { -webkit-user-select:text; user-select:text; }
+.legal-copy .legal-sgb-table table { min-width:0; font-size:inherit; }
+.legal-sgb-table th[scope="row"] { white-space:nowrap; font-size:inherit; width:1%; }
+.legal-sgb-table thead th { font-size:inherit; }
+.legal-sgb-table :is(th,td) { padding:8px clamp(8px,2vw,13px); }
+.legal-sgb-table tbody tr:last-child th { border-bottom:0; }
 .legal-flip-card > button { border:0; border-top:1px solid #d6e1de; background:#e8f2ef; min-height:44px; padding:8px; color:var(--navy); font-weight:750; cursor:pointer; }
 .legal-exam-panel { margin:24px 0; border:1px solid #d6e1de; border-radius:12px; overflow:hidden; }
 .legal-section .legal-exam-panel > summary { display:list-item; list-style:revert; min-height:44px; padding:12px 15px; color:var(--navy); font-weight:800; }
 .legal-section .legal-exam-panel > summary::-webkit-details-marker { display:inline; }
 .legal-exam-panel > div { padding:0 clamp(10px,3vw,18px) 2px; }
+.legal-copy .sozialstaat-test-tasks { display:block; padding:8px clamp(14px,3vw,24px) 8px clamp(32px,5vw,46px); }
+.sozialstaat-test-tasks > li + li { margin-top:14px; padding-top:14px; border-top:1px solid #d6e1de; }
+.sozialstaat-test-tasks label { display:block; margin-bottom:8px; font-weight:700; color:var(--navy); }
+.sozialstaat-test-tasks textarea { display:block; width:100%; min-width:0; min-height:88px; padding:10px 12px; resize:vertical; border:1px solid #bccfca; border-radius:8px; background:#fff; color:var(--navy); font:inherit; font-size:16px; }
+.sozialstaat-test-tasks textarea:focus-visible { outline:2px solid #215d57; outline-offset:2px; }
 @media(max-width:580px) { .legal-copy > ol.legal-care-levels,.legal-flip-grid { grid-template-columns:1fr; } }
 @media(prefers-reduced-motion:reduce) { .legal-flip-faces > div { transition:none; } }
 
