@@ -16,11 +16,12 @@
     }
   }
   function url(record) {
+    const publicFile = entries.get(record?.assetId) ?? entries.get(record?.name);
+    if(publicFile)return "./assets/" + encodeURIComponent(publicFile);
     const original=local.has(record?.assetId)?record.assetId:
       local.size&&record?window.PAX_CATALOG?.matchImage(record,[...local]):undefined;
     if (original) return "/api/local-pax-assets?file=" + encodeURIComponent(original);
-    const file = entries.get(record?.assetId) ?? entries.get(record?.name) ??
-      (record&&window.PAX_CATALOG?.matchImage(record,[...entries.values()]));
+    const file = record&&window.PAX_CATALOG?.matchImage(record,[...entries.values()]);
     return file ? "./assets/" + encodeURIComponent(file) : "";
   }
   function photo(record, className = "") {

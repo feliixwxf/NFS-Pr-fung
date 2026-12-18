@@ -3190,7 +3190,12 @@ html.standalone-app :is(button,[role="button"],summary){touch-action:manipulatio
 
 @media (hover:none) and (pointer:coarse) {
   .app-shell, .login-page { padding-inline:var(--screen-safe-left) var(--screen-safe-right); }
-  .topbar { padding-inline:14px; }
+  .topbar {
+    padding-inline:max(14px, var(--screen-safe-left)) max(14px, var(--screen-safe-right));
+    background:#fff;
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
   .mobile-menu { padding-top:calc(12px + var(--screen-safe-top)); padding-left:max(12px, var(--screen-safe-left)); }
   .image-lightbox {
     padding:calc(64px + var(--screen-safe-top)) max(10px, var(--screen-safe-right)) max(10px, var(--screen-safe-bottom)) max(10px, var(--screen-safe-left));
@@ -3202,4 +3207,12 @@ html.standalone-app :is(button,[role="button"],summary){touch-action:manipulatio
     -webkit-backdrop-filter:none;
     backdrop-filter:none;
   }
+}
+
+@media (hover:none) and (pointer:coarse) and (max-width:1400px) {
+  .topbar { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:8px; }
+  .topbar .mobile-brand { min-width:0; justify-self:start; }
+  .topbar .header-clock { position:static; transform:none; justify-self:center; width:auto; }
+  .topbar .status-pill { display:none; }
+  .topbar .topbar-actions { justify-self:end; gap:8px; }
 }
