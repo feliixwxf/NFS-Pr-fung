@@ -768,6 +768,76 @@ function ExamPreparationLink({ area }: { area: string }) {
   return <a className="exam-preparation-chapter-link" href={`/schriftlich/fragenkatalog?bereich=${encodeURIComponent(area)}`}>Offene Prüfungsfragen mit Lösungen →</a>;
 }
 
+async function printLearningChapter(root: HTMLElement | null) {
+  if (!root || typeof window === "undefined" || document.body.classList.contains("printing-topic")) return;
+  const sections = [...root.querySelectorAll<HTMLElement>("details, .qol-collapsed")];
+  const sectionState = sections.map(section => ({
+    section,
+    open: section instanceof HTMLDetailsElement ? section.open : undefined,
+    collapsed: section.classList.contains("qol-collapsed"),
+  }));
+  const previousTitle = document.title;
+  const images = [...root.querySelectorAll<HTMLImageElement>("img")];
+  const imageState = images.map(image => ({ image, loading: image.getAttribute("loading") }));
+  let restored = false;
+  let fallbackTimer = 0;
+  const restore = () => {
+    if (restored) return;
+    restored = true;
+    window.clearTimeout(fallbackTimer);
+    window.removeEventListener("afterprint", restore);
+    document.body.classList.remove("printing-topic");
+    root.classList.remove("topic-print-root");
+    document.title = previousTitle;
+    imageState.forEach(({ image, loading }) => loading === null ? image.removeAttribute("loading") : image.setAttribute("loading", loading));
+    sectionState.forEach(({ section, open, collapsed }) => {
+      if (section instanceof HTMLDetailsElement && typeof open === "boolean") section.open = open;
+      section.classList.toggle("qol-collapsed", collapsed);
+    });
+  };
+
+  sectionState.forEach(({ section }) => {
+    if (section instanceof HTMLDetailsElement) section.open = true;
+    section.classList.remove("qol-collapsed");
+  });
+  // Der sichtbare Titel steht bereits im Kapitelkopf. Ein leerer Dokumenttitel
+  // verhindert, dass Browser ihn zusätzlich auf jeder PDF-Seite wiederholen.
+  document.title = "";
+  document.body.classList.add("printing-topic");
+  root.classList.add("topic-print-root");
+  images.forEach(image => image.setAttribute("loading", "eager"));
+
+  // Lazy geladene Kapitelbilder müssen vor dem Öffnen der Druckvorschau fertig
+  // sein. Sonst fehlen sie in Safari/Chrome gelegentlich oder werden erst nach
+  // der Seitenaufteilung nachgeladen und verschieben anschließend den Text.
+  const imageReady = Promise.all(images.map(async image => {
+    if (!image.complete) await new Promise<void>(resolve => {
+      image.addEventListener("load", () => resolve(), { once: true });
+      image.addEventListener("error", () => resolve(), { once: true });
+    });
+    try { await image.decode?.(); } catch { /* Ein defektes Bild blockiert den übrigen PDF-Export nicht. */ }
+  }));
+  const timeout = new Promise<void>(resolve => window.setTimeout(resolve, 4_000));
+  await Promise.race([imageReady, timeout]);
+  try { await document.fonts?.ready; } catch { /* Systemschrift bleibt als sichere Druckalternative erhalten. */ }
+
+  window.addEventListener("afterprint", restore, { once: true });
+  window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+    // afterprint ist der reguläre Rückweg. Der lange Fallback verhindert, dass
+    // ein Browser ohne dieses Ereignis dauerhaft im Drucklayout verbleibt.
+    fallbackTimer = window.setTimeout(restore, 120_000);
+    try { window.print(); } catch { restore(); }
+  }));
+}
+
+function WrittenChapterPrint({ children }: { children: ReactNode }) {
+  const printRoot = useRef<HTMLDivElement>(null);
+  return <>
+    <div className="written-print-actions"><button className="secondary-button" type="button" onClick={() => void printLearningChapter(printRoot.current)}>Als PDF speichern · A4</button></div>
+    <div className="written-print-content" ref={printRoot}>{children}</div>
+  </>;
+}
+
 function WrittenLibrary({ onProgressChange, userId }: { onProgressChange: (progress: QuestionProgress) => void; userId: string | null }) {
   const chapterFromPath = () => typeof window === "undefined" ? null : ["/schriftlich/fragenkatalog", "/schriftlich/verdauung"].includes(window.location.pathname) ? "Fragenkatalog" : window.location.pathname.startsWith("/schriftlich/probeexamen") ? "Probeexamen" : window.location.pathname === "/schriftlich/kommunikation" ? "Kommunikation" : window.location.pathname === "/schriftlich/rechtskunde" ? "Rechtskunde" : window.location.pathname === "/schriftlich/organisation" ? "Organisation & Einsatztaktik" : window.location.pathname === "/schriftlich/qualitaetsmanagement" ? "Qualitätsmanagement" : window.location.pathname === "/schriftlich/terminologie" ? "Terminologie" : window.location.pathname === "/schriftlich/wissenschaftliches-arbeiten" ? "Wissenschaftliches Arbeiten" : window.location.pathname === "/schriftlich/medical-english" ? "Medical English" : window.location.pathname === "/schriftlich/diagnostik" ? "Medizinische Diagnostik" : window.location.pathname === "/schriftlich/hygiene" ? "Hygiene & Infektionsschutz" : window.location.pathname === "/schriftlich/pharmakologie" ? "Pharmakologie" : null;
   const [selectedChapter, setSelectedChapter] = useState<string | null>(null);
@@ -801,17 +871,17 @@ function WrittenLibrary({ onProgressChange, userId }: { onProgressChange: (progr
     window.history.pushState({}, "", path);
   };
   const closeChapter = () => { setSelectedChapter(null); window.history.pushState({}, "", "/schriftlich"); };
-  if (selectedChapter === "Rechtskunde") return <RechtskundeLesson onBack={closeChapter} onProgressChange={onProgressChange} userId={userId} />;
-  if (selectedChapter === "Kommunikation") return <KommunikationLesson onBack={closeChapter} finale={<KommunikationStudyFinale onProgressChange={onProgressChange} />} />;
-  if (selectedChapter === "Organisation & Einsatztaktik") return <OrganisationLesson onBack={closeChapter} finale={<><OrganisationStudyFinale onProgressChange={onProgressChange} /><ExamPreparationLink area="Organisation" /></>} />;
-  if (selectedChapter === "Qualitätsmanagement") return <QmLesson onBack={closeChapter} finale={<><QmStudyFinale onProgressChange={onProgressChange} /><ExamPreparationLink area="Qualitätsmanagement" /></>} />;
-  if (selectedChapter === "Terminologie") return <TerminologyLesson onBack={closeChapter} finale={<><TerminologyStudyFinale onProgressChange={onProgressChange} /><ExamPreparationLink area="Terminologie" /></>} />;
-  if (selectedChapter === "Medical English") return <MedicalEnglishLesson onBack={closeChapter} finale={<MedicalEnglishStudyFinale onProgressChange={onProgressChange} />} />;
-  if (selectedChapter === "Wissenschaftliches Arbeiten") return <WissenschaftlichesArbeitenLesson onBack={closeChapter} finale={<WissenschaftStudyFinale onProgressChange={onProgressChange} />} />;
-  if (selectedChapter === "Fragenkatalog") return <ExamPreparation2026 onBack={closeChapter} initialArea={window.location.pathname === "/schriftlich/verdauung" ? "Abdomen" : new URLSearchParams(window.location.search).get("bereich") ?? ""} />;
-  if (selectedChapter === "Medizinische Diagnostik") return <DiagnostikLesson onBack={closeChapter} finale={<><DiagnostikStudyFinale onProgressChange={onProgressChange} /><ExamPreparationLink area="Diagnostik" /></>} />;
-  if (selectedChapter === "Hygiene & Infektionsschutz") return <HygieneLesson onBack={closeChapter} finale={<><HygieneStudyFinale onProgressChange={onProgressChange} /><ExamPreparationLink area="Hygiene & Immunabwehr" /></>} />;
-  if (selectedChapter === "Pharmakologie") return <PharmakologieLesson onBack={closeChapter} finale={<><PharmakologieStudyFinale onProgressChange={onProgressChange} /><ExamPreparationLink area="Pharmakologie" /></>} />;
+  if (selectedChapter === "Rechtskunde") return <WrittenChapterPrint><RechtskundeLesson onBack={closeChapter} onProgressChange={onProgressChange} userId={userId} /></WrittenChapterPrint>;
+  if (selectedChapter === "Kommunikation") return <WrittenChapterPrint><KommunikationLesson onBack={closeChapter} finale={<KommunikationStudyFinale onProgressChange={onProgressChange} />} /></WrittenChapterPrint>;
+  if (selectedChapter === "Organisation & Einsatztaktik") return <WrittenChapterPrint><OrganisationLesson onBack={closeChapter} finale={<><OrganisationStudyFinale onProgressChange={onProgressChange} /><ExamPreparationLink area="Organisation" /></>} /></WrittenChapterPrint>;
+  if (selectedChapter === "Qualitätsmanagement") return <WrittenChapterPrint><QmLesson onBack={closeChapter} finale={<><QmStudyFinale onProgressChange={onProgressChange} /><ExamPreparationLink area="Qualitätsmanagement" /></>} /></WrittenChapterPrint>;
+  if (selectedChapter === "Terminologie") return <WrittenChapterPrint><TerminologyLesson onBack={closeChapter} finale={<><TerminologyStudyFinale onProgressChange={onProgressChange} /><ExamPreparationLink area="Terminologie" /></>} /></WrittenChapterPrint>;
+  if (selectedChapter === "Medical English") return <WrittenChapterPrint><MedicalEnglishLesson onBack={closeChapter} finale={<MedicalEnglishStudyFinale onProgressChange={onProgressChange} />} /></WrittenChapterPrint>;
+  if (selectedChapter === "Wissenschaftliches Arbeiten") return <WrittenChapterPrint><WissenschaftlichesArbeitenLesson onBack={closeChapter} finale={<WissenschaftStudyFinale onProgressChange={onProgressChange} />} /></WrittenChapterPrint>;
+  if (selectedChapter === "Fragenkatalog") return <WrittenChapterPrint><ExamPreparation2026 onBack={closeChapter} initialArea={window.location.pathname === "/schriftlich/verdauung" ? "Abdomen" : new URLSearchParams(window.location.search).get("bereich") ?? ""} /></WrittenChapterPrint>;
+  if (selectedChapter === "Medizinische Diagnostik") return <WrittenChapterPrint><DiagnostikLesson onBack={closeChapter} finale={<><DiagnostikStudyFinale onProgressChange={onProgressChange} /><ExamPreparationLink area="Diagnostik" /></>} /></WrittenChapterPrint>;
+  if (selectedChapter === "Hygiene & Infektionsschutz") return <WrittenChapterPrint><HygieneLesson onBack={closeChapter} finale={<><HygieneStudyFinale onProgressChange={onProgressChange} /><ExamPreparationLink area="Hygiene & Immunabwehr" /></>} /></WrittenChapterPrint>;
+  if (selectedChapter === "Pharmakologie") return <WrittenChapterPrint><PharmakologieLesson onBack={closeChapter} finale={<><PharmakologieStudyFinale onProgressChange={onProgressChange} /><ExamPreparationLink area="Pharmakologie" /></>} /></WrittenChapterPrint>;
   if (selectedChapter === "Probeexamen") return <WrittenStateExam onBack={closeChapter} />;
   return <section className="page-section written-library-page"><div className="section-heading"><div><span className="eyebrow">Schriftliche Prüfung · Lesekapitel</span><h1>Fachbereiche und Prüfungstraining</h1><p>Lerne die Inhalte kapitelweise und prüfe sie anschließend unter realistischen Zeitbedingungen in drei getrennten Klausuren.</p></div><div className="source-badge"><b>{chapters.length}</b><span>Fachbereiche</span></div></div><button className="written-exam-feature" type="button" onClick={() => openChapter("Probeexamen")}><span>Examen</span><div><small>Neu · 3 × 120 Minuten</small><h2>Schriftliches Probeexamen</h2><p>Drei Klausuren nach den Themenfeldern des § 15 NotSan-APrV – mit Timer, gespeichertem Zwischenstand, Sofortlösung pro Aufgabe und Gesamtauswertung.</p></div><b>Generalprobe starten →</b></button><button className="written-exam-feature" type="button" onClick={() => openChapter("Fragenkatalog")}><span>SP 01–08</span><div><small>Fragenkatalog 2026</small><h2>Prüfungsfragen mit Lösungen</h2><p>Offene Aufgaben, nach Themen sortiert und mit den Lernkapiteln verknüpft.</p></div><b>Fragen öffnen →</b></button><div className="written-reading-grid">{chapters.map((chapter) => <button type="button" className={chapter.ready ? "ready" : "pending"} key={chapter.title} onClick={() => chapter.ready && openChapter(chapter.title)} disabled={!chapter.ready}><header><span>{chapter.icon}</span><small>{chapter.number}</small></header><div className="written-card-copy"><h2>{chapter.title}</h2><p>{chapter.text}</p></div><footer><b>{chapter.ready ? chapter.meta : "Noch kein Material hinterlegt"}</b><span>{chapter.ready ? "Kapitel öffnen →" : "Wird später ausgebaut"}</span></footer></button>)}</div><p className="orientation-note">Lernunterlagen werden mit den jeweils einschlägigen fachlichen Grundlagen abgeglichen. Maßgeblich bleiben aktuelle Vorschriften, lokale SOP/VFA und dienstliche Weisungen.</p></section>;
 }
@@ -1328,67 +1398,7 @@ function TopicReader(props: TopicReaderProps) {
     localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(sections.map((section) => [section.id, open]))));
     notifyPersonalFeatureChanged();
   };
-  const printChapter = async () => {
-    const root = rootRef.current;
-    if (!root || typeof window === "undefined") return;
-    const sections = [...root.querySelectorAll<HTMLElement>(".rib-section, .lesson-section, .reader-accordion, .legal-section")];
-    const sectionState = sections.map(section => ({
-      section,
-      open: section instanceof HTMLDetailsElement ? section.open : undefined,
-      collapsed: section.classList.contains("qol-collapsed"),
-    }));
-    const previousTitle = document.title;
-    const images = [...root.querySelectorAll<HTMLImageElement>("img")];
-    const imageState = images.map(image => ({ image, loading: image.getAttribute("loading") }));
-    let restored = false;
-    let fallbackTimer = 0;
-    const restore = () => {
-      if (restored) return;
-      restored = true;
-      window.clearTimeout(fallbackTimer);
-      document.body.classList.remove("printing-topic");
-      root.classList.remove("topic-print-root");
-      document.title = previousTitle;
-      imageState.forEach(({ image, loading }) => loading === null ? image.removeAttribute("loading") : image.setAttribute("loading", loading));
-      sectionState.forEach(({ section, open, collapsed }) => {
-        if (section instanceof HTMLDetailsElement && typeof open === "boolean") section.open = open;
-        section.classList.toggle("qol-collapsed", collapsed);
-      });
-    };
-
-    sectionState.forEach(({ section }) => {
-      if (section instanceof HTMLDetailsElement) section.open = true;
-      section.classList.remove("qol-collapsed");
-    });
-    // Der sichtbare Titel steht bereits im Kapitelkopf. Ein leerer Dokumenttitel
-    // verhindert, dass Browser ihn zusätzlich auf jeder PDF-Seite wiederholen.
-    document.title = "";
-    document.body.classList.add("printing-topic");
-    root.classList.add("topic-print-root");
-    images.forEach(image => image.setAttribute("loading", "eager"));
-
-    // Lazy geladene Kapitelbilder müssen vor dem Öffnen der Druckvorschau fertig
-    // sein. Sonst fehlen sie in Safari/Chrome gelegentlich oder werden erst nach
-    // der Seitenaufteilung nachgeladen und verschieben anschließend den Text.
-    const imageReady = Promise.all(images.map(async image => {
-      if (!image.complete) await new Promise<void>(resolve => {
-        image.addEventListener("load", () => resolve(), { once: true });
-        image.addEventListener("error", () => resolve(), { once: true });
-      });
-      try { await image.decode?.(); } catch { /* Ein defektes Bild blockiert den übrigen PDF-Export nicht. */ }
-    }));
-    const timeout = new Promise<void>(resolve => window.setTimeout(resolve, 4_000));
-    await Promise.race([imageReady, timeout]);
-    try { await document.fonts?.ready; } catch { /* Systemschrift bleibt als sichere Druckalternative erhalten. */ }
-
-    window.addEventListener("afterprint", restore, { once: true });
-    window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
-      window.print();
-      // afterprint ist der reguläre Rückweg. Der lange Fallback verhindert, dass
-      // ein Browser ohne dieses Ereignis dauerhaft im Drucklayout verbleibt.
-      fallbackTimer = window.setTimeout(restore, 120_000);
-    }));
-  };
+  const printChapter = () => printLearningChapter(rootRef.current);
   const jumpTo = (id: string) => {
     const target = document.getElementById(id);
     if (!target) return;

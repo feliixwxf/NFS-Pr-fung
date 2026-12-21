@@ -290,3 +290,12 @@ test("topic PDF export waits for images and uses break-safe A4 rules", () => {
   assert.match(styles, /\.vfa-collapsible\{break-before:page!important/);
   assert.match(styles, /\.universal-prep-print-list\{display:block!important/);
 });
+
+test("all written reading chapters share the A4 export without printing personal answers", () => {
+  const library = page.slice(page.indexOf("function WrittenLibrary("), page.indexOf("const legalSectionOrder"));
+  const chapters = [...library.matchAll(/number: "\d+", icon: .*?, title: "([^"]+)"/g)].map(([, title]) => title);
+  assert.equal(chapters.length, 10);
+  for (const chapter of chapters) assert.ok(library.includes(`if (selectedChapter === "${chapter}") return <WrittenChapterPrint>`), chapter);
+  assert.match(page, /printLearningChapter\(printRoot\.current\)/);
+  assert.match(styles, /\.written-print-content :is\([^}]*\.sozialstaat-answer-field[^}]*\)\{display:none!important\}/);
+});

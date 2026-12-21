@@ -29,6 +29,16 @@ function OrganisationStudyCard({ title, children }: { title: string; children: R
   </button>;
 }
 
+function FourSCard({ title, explanation }: { title: string; explanation: string }) {
+  const [flipped, setFlipped] = useState(false);
+  return <button type="button" className={`organisation-room-card four-s-card${flipped ? "" : " is-flipped"}`} aria-expanded={flipped} onClick={() => setFlipped(value => !value)}>
+    <span className="organisation-room-card-inner">
+      <span className="organisation-room-card-back" aria-hidden={flipped}><b>{title}</b><small>Antippen · Erklärung anzeigen</small></span>
+      <span className="organisation-room-card-front" aria-hidden={!flipped}><b>{title}</b><span>{explanation}</span></span>
+    </span>
+  </button>;
+}
+
 export default function OrganisationLesson({ onBack, finale }: { onBack: () => void; finale: ReactNode }) {
   const flowRef = useRef<HTMLDivElement>(null);
   const toggleAll = (open: boolean) => flowRef.current?.querySelectorAll<HTMLDetailsElement>("details").forEach(section => { section.open = open; });
@@ -48,7 +58,12 @@ export default function OrganisationLesson({ onBack, finale }: { onBack: () => v
       </div></OrganisationSection>
 
       <OrganisationSection number="02" kicker="Erste Lageübersicht" title="Die 4-S-Matrix"><div className="communication-copy">
-        <div className="organisation-four-s"><article><b>Scene</b><p>Wo genau? Welche Ausdehnung, Zugänge und räumlichen Besonderheiten?</p></article><article><b>Safety</b><p>Welche Gefahren? Wo ist ein sicherer Standort und welche PSA ist erforderlich?</p></article><article><b>Situation</b><p>Was ist geschehen, wie viele Betroffene, welche Dynamik ist erkennbar?</p></article><article><b>Support</b><p>Welche Kräfte, Führung, Spezialmittel und Transportressourcen werden benötigt?</p></article></div>
+        <p>Tippe auf eine Karte, um die Erklärung zu sehen.</p>
+        <div className="organisation-four-s organisation-room-cards">
+          {[["Scene", "Wo genau? Welche Ausdehnung, Zugänge und räumlichen Besonderheiten?"], ["Safety", "Welche Gefahren? Wo ist ein sicherer Standort und welche PSA ist erforderlich?"], ["Situation", "Was ist geschehen, wie viele Betroffene, welche Dynamik ist erkennbar?"], ["Support", "Welche Kräfte, Führung, Spezialmittel und Transportressourcen werden benötigt?"]].map(([title, explanation]) =>
+            <FourSCard key={title} title={title} explanation={explanation} />
+          )}
+        </div>
         <p>Die Matrix erzeugt eine <b>frühe, handlungsfähige Lageübersicht</b>. Sie ersetzt weder cABCDE am Patienten noch die laufende Erkundung.</p>
       </div></OrganisationSection>
 

@@ -2138,7 +2138,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .organisation-three-grid,.organisation-four-s,.organisation-acronym-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0}
 .organisation-three-grid article,.organisation-four-s article,.organisation-acronym-grid article{min-width:0;padding:20px;border:1px solid #d4e3e1;border-radius:18px;background:linear-gradient(145deg,#fff,#f4f9f8)}
 .organisation-three-grid span{color:#a45e24;font-size:.74rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase}.organisation-three-grid h3{margin:7px 0}.organisation-three-grid p,.organisation-four-s p,.organisation-acronym-grid p{margin:0}
-.organisation-four-s{grid-template-columns:repeat(2,minmax(0,1fr))}.organisation-four-s article{border-top:4px solid var(--orga)}.organisation-four-s b{display:block;margin-bottom:7px;color:var(--orga);font-size:1.2rem}
+.organisation-four-s{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0 18px}.organisation-four-s .four-s-card,.four-s-card :is(.organisation-room-card-inner,.organisation-room-card-front,.organisation-room-card-back){min-height:120px}
 .timeline-equation{display:flex;gap:9px;align-items:stretch;margin:18px 0;flex-wrap:wrap}.timeline-equation span{display:flex;min-width:135px;flex:1 1 150px;flex-direction:column;justify-content:center;padding:15px;border:1px solid #cde0dd;border-radius:15px;background:#f5faf9}.timeline-equation b{color:var(--orga);font-size:1.1rem}.timeline-equation i{align-self:center;color:#8a6c42;font-style:normal;font-weight:900}.timeline-equation .result{border-color:#1d6970;background:#1d5f66;color:#fff}.timeline-equation .result b{color:#fff}
 .hazard-chain,.organisation-room-flow,.organisation-command-cycle{display:flex;gap:10px;align-items:stretch;margin:22px 0}.hazard-chain>span,.organisation-room-flow>article,.organisation-command-cycle>span{display:flex;min-width:0;flex:1;flex-direction:column;justify-content:center;padding:18px;border:1px solid #cee0dd;border-radius:17px;background:#f7fbfa}.hazard-chain small,.organisation-command-cycle b{display:grid;width:28px;height:28px;margin-bottom:8px;place-items:center;border-radius:9px;background:var(--orga);color:#fff}.hazard-chain b,.organisation-room-flow b{color:var(--orga-dark)}.hazard-chain em,.organisation-room-flow p{margin:4px 0 0;color:#607276;font-style:normal}.hazard-chain>i,.organisation-room-flow>i,.organisation-command-cycle>i{align-self:center;color:var(--orga);font-style:normal;font-weight:900}
 .organisation-acronym-grid article:first-child,.organisation-acronym-grid article:last-child{border-top:4px solid #b2672a}.organisation-acronym-grid article:nth-child(2){border-top:4px solid var(--orga)}.organisation-acronym-grid b{display:block;color:var(--orga);font-size:1.3rem}
@@ -2889,6 +2889,7 @@ html.standalone-app :is(button,[role="button"],summary){touch-action:manipulatio
 /* Kein Browser-Kopf/-Fußbereich: So erscheinen weder Datum noch URL im PDF. */
 @page{size:A4 portrait;margin:0}
 @media print{
+  @page written-chapter{size:A4 portrait;margin:9mm 0}
   html,body{width:auto!important;min-width:0!important;height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important;color:#182b31!important;font-family:Arial,"Helvetica Neue",sans-serif!important;font-size:10pt!important;line-height:1.45!important}
   body.printing-topic{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
   body.printing-topic .app-shell{display:block!important;min-height:0!important;background:#fff!important}
@@ -2954,6 +2955,25 @@ html.standalone-app :is(button,[role="button"],summary){touch-action:manipulatio
   body.printing-topic .topic-print-root a{color:#173845!important;text-decoration:none!important}
   body.printing-topic .topic-print-root button{box-shadow:none!important}
   body.printing-topic .topic-print-root :is(.section-picker-menu,.change-study-mode,.quiz-open-actions,.image-modal,.lightbox,.lesson-source){display:none!important}
+}
+
+.written-print-actions{display:flex;justify-content:flex-end;margin:0 0 10px}
+.written-print-actions button{min-height:44px}
+@media print{
+  body.printing-topic .written-print-actions,
+  body.printing-topic .written-print-content :is(.communication-toolbar,.legal-reader-tools,.exam-preparation-filters,.sozialstaat-answer-field,.sozialstaat-answer-status,.sozialstaat-test [role="status"],input,textarea,select){display:none!important}
+  body.printing-topic .written-print-content{page:written-chapter;padding:0 11mm!important}
+  body.printing-topic .written-print-content :is(.communication-reading-flow,.communication-section,.communication-section-content,.legal-copy){display:block!important;overflow:visible!important;max-height:none!important}
+  body.printing-topic .written-print-content :is(.communication-section,.legal-section){break-inside:auto!important;page-break-inside:auto!important}
+  body.printing-topic .written-print-content :is(.communication-section,.legal-section)>summary{break-inside:avoid-page!important;page-break-inside:avoid!important;break-after:avoid-page!important}
+  body.printing-topic .written-print-content :is(.organisation-four-s,.organisation-three-grid,.hazard-chain,.organisation-gams,.legal-exam-group li){break-inside:avoid-page}
+  body.printing-topic .written-print-content :is(.communication-hero,.exam-preparation-hero){display:block!important;min-height:0!important;padding:5mm!important;margin-bottom:5mm!important;background:#f1f6f5!important;color:#173845!important;break-inside:avoid-page}
+  body.printing-topic .written-print-content :is(.communication-hero,.exam-preparation-hero) :is(span,small,p){color:#173845!important}
+  body.printing-topic .written-print-content :is(table,.table-scroll){min-width:0!important;overflow:visible!important}
+  body.printing-topic .written-print-content :is(th,td){overflow-wrap:anywhere}
+  body.printing-topic .written-print-content :is(.organisation-room-card,.organisation-room-card-inner,.organisation-room-card-front,.legal-flip-faces,.legal-flip-back){height:auto!important;min-height:0!important;transform:none!important;visibility:visible!important;box-shadow:none!important}
+  body.printing-topic .written-print-content :is(.organisation-room-card-back,.organisation-room-card-front > small,.legal-flip-front,.legal-flip-card > button){display:none!important}
+  body.printing-topic .written-print-content :is(.organisation-room-card,.legal-flip-card){break-inside:avoid-page}
 }
 
 /* Keep native controls and long German labels inside the available space. */
