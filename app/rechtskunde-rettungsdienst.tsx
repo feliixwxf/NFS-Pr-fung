@@ -37,6 +37,34 @@ export function RettungsdienstEntwicklung() {
   </div>;
 }
 
+export function ThueringerBrandKatastrophenschutz() {
+  return <div className="legal-copy">
+    <p>Das <strong>Thüringer Brand- und Katastrophenschutzgesetz (ThürBKG)</strong> regelt, wer Gefahren vorbeugt, wer sie abwehrt und wie die Einsatzkräfte zusammenarbeiten.</p>
+    <h3>§ 1 · Drei Aufgabenbereiche</h3>
+    <ul className="legal-liability-points">
+      <li><mark>Brandschutz:</mark> Brände verhüten und bekämpfen, etwa bei einem Wohnungsbrand.</li>
+      <li><mark>Allgemeine Hilfe:</mark> Andere Gefahren abwehren, etwa durch technische Rettung nach einem Verkehrsunfall.</li>
+      <li><mark>Katastrophenschutz:</mark> Vorsorge und Abwehr bei außergewöhnlichen Gefahrenlagen, etwa großflächigem Hochwasser.</li>
+    </ul>
+    <h3>§§ 2, 33 und 34 · Wer ist zuständig?</h3>
+    <ul className="legal-liability-points">
+      <li><strong>Gemeinde:</strong> örtlicher Brandschutz und örtliche Allgemeine Hilfe, z. B. eine Feuerwehr vorhalten.</li>
+      <li><strong>Landkreis:</strong> überörtlicher Brandschutz und überörtliche Allgemeine Hilfe.</li>
+      <li><strong>Landkreise und kreisfreie Städte:</strong> untere Katastrophenschutzbehörden. Sie sind vor Ort für den Katastrophenschutz zuständig.</li>
+      <li><strong>Land:</strong> zentrale Aufgaben. Das Landesverwaltungsamt ist die <mark>obere</mark>, das zuständige Ministerium die <mark>oberste Katastrophenschutzbehörde</mark>.</li>
+    </ul>
+    <h3>§§ 29–32 und 41–42 · Einsatzleitung und Katastrophenfall</h3>
+    <ul className="legal-liability-points">
+      <li><strong>Brandschutz und Allgemeine Hilfe:</strong> Gesamteinsatzleitung (§ 29) und Einsatzleitung am Schadensort (§ 30) unterscheiden. § 31 regelt Befugnisse wie Absperren und Räumen, soweit dies nicht Polizei oder andere zuständige Stellen übernehmen.</li>
+      <li><strong>Katastrophe (§ 32):</strong> Eine außergewöhnlich große Gefahr oder Schädigung, die nur durch das Zusammenwirken mehrerer Stellen und Kräfte <mark>unter einheitlicher Leitung</mark> bewältigt werden kann.</li>
+      <li><strong>Feststellung (§ 41):</strong> Grundsätzlich stellt die untere Katastrophenschutzbehörde Beginn und Ende fest. Die zuständige Katastrophenschutzbehörde leitet den Einsatz (§ 42).</li>
+      <li><strong>Vorbereitung (§§ 35, 38–39, 43):</strong> Zum Katastrophenschutz gehören u. a. Sanitäts- und Betreuungseinheiten, Alarm- und Einsatzpläne sowie Übungen. Auch stationäre Gesundheitseinrichtungen müssen eigene Pläne erstellen und regelmäßig üben.</li>
+    </ul>
+    <aside className="legal-key"><b>Prüfungsfalle: MANV ist nicht automatisch Katastrophenfall</b><p>Beim Verkehrsunfall organisiert das <strong>ThürRettG</strong> die medizinische Notfallrettung; das <strong>ThürBKG</strong> regelt u. a. die technische Gefahrenabwehr und den Katastrophenschutz. Ein MANV beschreibt eine Lage mit vielen Betroffenen. Für den Katastrophenfall zählen die gesetzlichen Kriterien und die behördliche Feststellung, nicht allein eine Patientenzahl.</p></aside>
+    <p><a href="https://innen.thueringen.de/fileadmin/Innenministerium/Brandschutz_Feuerwehr_Rettung/240702_ThuerBKG_GVBl.pdf">ThürBKG im Thüringer Gesetz- und Verordnungsblatt</a></p>
+  </div>;
+}
+
 export function ThueringerRettungsdienst() {
   return <div className="legal-copy">
     <h3>§ 3 · Vier Begriffe sicher unterscheiden</h3>

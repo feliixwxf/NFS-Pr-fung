@@ -20,7 +20,7 @@ import LiabilityDetective from "./liability-detective";
 import TransportRefusalCase from "./transport-refusal-case";
 import RechtskundeStvo from "./rechtskunde-stvo";
 import { ArbeitsendePruefungsfrage, HaftungPruefungsfragen, UnterlassenLernteil } from "./rechtskunde-pruefungsfragen";
-import { BundesUndLandesrecht, RettungsdienstEntwicklung, ThueringerRettungsdienst } from "./rechtskunde-rettungsdienst";
+import { BundesUndLandesrecht, RettungsdienstEntwicklung, ThueringerBrandKatastrophenschutz, ThueringerRettungsdienst } from "./rechtskunde-rettungsdienst";
 import { Krankenhausrecht, Sozialstaat, Sozialversicherung } from "./rechtskunde-sozialstaat";
 import { kommunikationFlashcards, kommunikationQuestions } from "./kommunikation-data";
 import { organisationFlashcards, organisationQuestions } from "./organisation-data";
@@ -893,6 +893,7 @@ const legalSectionOrder: Record<string, { order: number; displayNumber: string }
   "14": { order: 4, displayNumber: "04" },
   "18": { order: 5, displayNumber: "05" },
   "03": { order: 6, displayNumber: "06" },
+  "20": { order: 6.5, displayNumber: "06a" },
   "05": { order: 7, displayNumber: "07" },
   "08": { order: 8, displayNumber: "08" },
   "15": { order: 9, displayNumber: "09" },
@@ -1190,6 +1191,7 @@ function RechtskundeLesson({ onBack, onProgressChange, userId }: { onBack: () =>
       </div></LegalSection>
 
       <LegalSection number="03" kicker="Landesrecht Thüringen" title="ThürRettG: Begriffe, Träger und Durchführung"><ThueringerRettungsdienst /></LegalSection>
+      <LegalSection number="20" kicker="Landesrecht Thüringen" title="ThürBKG: Brandschutz, Allgemeine Hilfe und Katastrophenschutz"><ThueringerBrandKatastrophenschutz /></LegalSection>
 
       <LegalSection number="04" kicker="Strafrecht" title="Tat, Unterlassen und Rechtfertigung"><div className="legal-copy"><div className="legal-formula"><b>Tatbestand</b><span>→</span><b>Rechtswidrigkeit</b><span>→</span><b>Schuld</b></div><h3>Die drei Bestandteile einer Straftat</h3><div className="legal-grid"><article><b>1 · Tatbestand</b><p>Objektiv: <mark>Handlung oder Unterlassen</mark>, <mark>Erfolg</mark>, <mark>Kausalität</mark> und weitere Merkmale der Norm. Subjektiv: vor allem <mark>Vorsatz</mark>; <mark>Fahrlässigkeit</mark> nur, wenn das Gesetz sie ausdrücklich bestraft.</p></article><article><b>2 · Rechtswidrigkeit</b><p>Ist der Tatbestand erfüllt, wird nach einer <mark>Rechtfertigung</mark> gefragt, etwa <mark>Einwilligung</mark>, <mark>Notwehr</mark> nach § 32 StGB oder rechtfertigendem <mark>Notstand</mark> nach § 34 StGB.</p></article><article><b>3 · Schuld</b><p>Die Tat muss <mark>persönlich vorwerfbar</mark> sein. Zu prüfen sind insbesondere <mark>Schuldfähigkeit</mark>, <mark>Unrechtsbewusstsein</mark> und mögliche <mark>Entschuldigungsgründe</mark>.</p></article><article><b>Ergebnis</b><p>Nur wenn <mark>Tatbestand</mark>, <mark>Rechtswidrigkeit</mark> und <mark>Schuld</mark> vorliegen, ist die Tat <mark>strafbar</mark>; außerdem dürfen keine persönlichen Strafausschließungsgründe entgegenstehen.</p></article></div><h3>Wann wurde keine Straftat begangen?</h3><div className="legal-compare"><article><span>Schon kein Tatbestand</span><p>Ein notwendiges Merkmal fehlt, etwa kein sorgfaltswidriges Verhalten, keine Kausalität oder bei einem Vorsatzdelikt kein Vorsatz.</p></article><article><span>Handlung gerechtfertigt</span><p>Der Tatbestand kann erfüllt sein, die Handlung ist aber wegen Einwilligung, Notwehr oder Notstand rechtmäßig. Dann fehlt die Rechtswidrigkeit.</p></article></div><p>Fehlt die Schuld, bleibt die Handlung zwar rechtswidrig, wird der Handelnde aber nicht wegen einer schuldhaften Straftat bestraft. Im Fallbeispiel deshalb nie nur das Ergebnis nennen, sondern jede Stufe mit dem Sachverhalt begründen.</p><div className="legal-grid"><article><b>§ 32 StGB · Notwehr</b><p>Erforderliche und gebotene Verteidigung gegen einen gegenwärtigen rechtswidrigen Angriff.</p></article><article><b>§ 34 StGB · Notstand</b><p>Gegenwärtige, nicht anders abwendbare Gefahr; das geschützte Interesse muss wesentlich überwiegen und die Handlung angemessen sein.</p></article></div><UnterlassenLernteil /><p><b>Prüfungsfalle:</b> Vorbereitungshandlungen sind grundsätzlich nicht strafbar, sofern das Gesetz sie nicht besonders unter Strafe stellt. Der Versuch beginnt mit dem unmittelbaren Ansetzen und ist nach § 23 StGB je nach Delikt strafbar.</p></div></LegalSection>
 
